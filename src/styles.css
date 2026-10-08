@@ -142,3 +142,64 @@
     color: var(--color-foreground);
   }
 }
+
+/* ===== Haluts teleop tokens (dark only, from design-system-basics) ===== */
+@theme inline {
+  --font-sans: "Exo", Arial, sans-serif;
+  --color-panel: var(--panel);
+  --color-drawer: var(--drawer);
+  --color-header1: var(--header1);
+  --color-header2: var(--header2);
+  --color-active: var(--active);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-info: var(--info);
+  --color-btn-idle: var(--btn-idle);
+  --color-hud: var(--hud);
+  --color-map-grid: var(--map-grid);
+  --color-map-line: var(--map-line);
+  --color-text-dim: var(--text-dim);
+}
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.31 0 0);          /* #303030 */
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.38 0 0);                /* #424242 */
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.38 0 0);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(0.81 0.09 247);        /* #90CAF9 */
+  --primary-foreground: oklch(0.18 0 0);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(1 0 0 / 9%);
+  --muted-foreground: oklch(1 0 0 / 70%);
+  --accent: oklch(1 0 0 / 8%);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.63 0.21 27);     /* #F44336 */
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 23%);
+  --ring: oklch(0.6 0.17 255);
+  --panel: oklch(0.18 0 0);               /* #121212 */
+  --drawer: oklch(0.27 0 0);              /* #292929 */
+  --header1: oklch(0.38 0 0);
+  --header2: oklch(0.25 0 0);             /* #212121 */
+  --active: oklch(0.6 0.17 255);          /* #2F80ED */
+  --warning: oklch(0.79 0.16 66);         /* #FFA726 */
+  --success: oklch(0.71 0.15 145);        /* #66BB6A */
+  --info: oklch(0.72 0.14 230);           /* #29B6F6 */
+  --btn-idle: oklch(0.27 0 0 / 0.99);     /* #2a2a2afc */
+  --hud: oklch(0 0 0 / 0.55);
+  --map-grid: oklch(0.86 0.03 95);
+  --map-line: oklch(0.65 0.2 15);
+  --text-dim: oklch(1 0 0 / 50%);
+  --gradient-active: radial-gradient(circle, oklch(0.56 0.16 255) 0%, oklch(0.38 0.11 255) 100%);
+  --glow-active: 0 0 12px oklch(0.6 0.17 255 / 0.4);
+  --glow-warning: 0 0 12px oklch(0.79 0.16 66 / 0.5);
+}
+@utility bg-gradient-active { background: var(--gradient-active); }
+@utility shadow-glow-active { box-shadow: var(--glow-active); }
+@utility shadow-glow-warning { box-shadow: var(--glow-warning); }
+@keyframes lock-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@utility animate-lock-fill { animation: lock-fill 800ms linear forwards; transform-origin: bottom; }
