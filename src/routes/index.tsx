@@ -1,24 +1,224 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import {
+  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
+  Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
+  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug, Send,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import camera from "@/assets/camera-feed.jpg";
+import satellite from "@/assets/satellite.jpg";
+import { ImplementControl } from "@/components/teleop/ImplementControl";
+import { ImplementHud } from "@/components/teleop/ImplementHud";
+import { ImplementJog } from "@/components/teleop/ImplementJog";
+import { LIMITS, clamp, type ImplementMode, type ImplementState } from "@/components/teleop/implements";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "LR3 Teleoperation — Blade & Rotor Control" },
+      { name: "description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
+      { property: "og:title", content: "LR3 Teleoperation — Blade & Rotor Control" },
+      { property: "og:description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function useClock() {
+  const [t, setT] = useState("--:--:--");
+  useEffect(() => {
+    const f = () => setT(new Date().toLocaleTimeString("en-GB"));
+    f();
+    const id = setInterval(f, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return t;
+}
+
+function RailBtn({ children, active, className }: { children: React.ReactNode; active?: boolean; className?: string }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+    <button
+      type="button"
+      className={cn(
+        "flex h-11 w-full items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
+        active && "bg-gradient-active text-foreground shadow-glow-active",
+        className,
+      )}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      {children}
+    </button>
+  );
+}
+
+function Index() {
+  const clock = useClock();
+  const [mode, setMode] = useState<ImplementMode>(null);
+  const [locked, setLocked] = useState(true);
+  const [hudMin, setHudMin] = useState(false);
+  const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40 });
+
+  const jogHeight = (dir: 1 | -1) =>
+    setImp((s) =>
+      mode === "blade"
+        ? { ...s, bladeHeight: clamp(s.bladeHeight + dir * LIMITS.bladeHeight.step, LIMITS.bladeHeight.min, LIMITS.bladeHeight.max) }
+        : { ...s, rotorHeight: clamp(s.rotorHeight + dir * LIMITS.rotorHeight.step, LIMITS.rotorHeight.min, LIMITS.rotorHeight.max) },
+    );
+  const jogAngle = (dir: 1 | -1) =>
+    setImp((s) => ({ ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }));
+
+  // Keyboard: arrows jog the active implement, [ ] tilt the blade
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (locked || !mode) return;
+      if (e.key === "ArrowUp") jogHeight(1);
+      else if (e.key === "ArrowDown") jogHeight(-1);
+      else if (mode === "blade" && e.key === "]") jogAngle(1);
+      else if (mode === "blade" && e.key === "[") jogAngle(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  return (
+    <div className="flex h-screen min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
+      {/* Top bar */}
+      <header className="flex h-[52px] items-center bg-header2">
+        <div className="flex h-full w-10 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
+        <div className="flex h-full w-[210px] items-center justify-between bg-header1/70 px-3 text-sm text-muted-foreground">
+          Vehicle <ChevronUp className="h-4 w-4" />
+        </div>
+        <button className="ml-3 flex h-9 w-10 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
+        <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
+          {clock}
+        </div>
+        <div className="flex items-center gap-6 pr-6">
+          <span className="relative"><Bug className="h-6 w-6 text-destructive" /><span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px]">1</span></span>
+          <Bell className="h-6 w-6 text-muted-foreground" />
+        </div>
+      </header>
+
+      {/* Second bar */}
+      <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
+        <div className="flex items-center gap-5 px-5">
+          <Menu className="h-5 w-5" />
+          <Car className="h-6 w-6 text-primary" />
+          <div className="flex flex-col items-center text-[10px] leading-none"><BatteryCharging className="h-5 w-5" />24.0%</div>
+          <div className="flex flex-col items-center text-[10px] leading-none"><Truck className="h-5 w-5" />Payload 1</div>
+        </div>
+        <div className="mx-auto flex items-center gap-3 border-r-2 border-header1 pr-4 text-primary">
+          <Bot className="h-5 w-5" /> <span className="w-40 text-sm">LR3-Sim</span> <ChevronUp className="h-4 w-4 rotate-180" />
+        </div>
+        <div className="flex items-center gap-8 pr-4">
+          <MapPin className="h-5 w-5 text-primary" />
+          <Monitor className="h-5 w-5 text-destructive" />
+          <Bot className="h-5 w-5 text-muted-foreground" />
+          <Wifi className="h-5 w-5 text-muted-foreground" />
+          <span className="h-8 w-px bg-header1" />
+          <Cog className="h-5 w-5" />
+          <Headphones className="h-5 w-5 text-info" />
+          <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
+        </div>
+      </div>
+
+      {/* Main */}
+      <div className="flex min-h-0 flex-1">
+        {/* Left column */}
+        <aside className="flex w-[450px] flex-col border-r-2 border-header2">
+          <div
+            className="relative flex-1 bg-map-grid"
+            style={{
+              backgroundImage:
+                "linear-gradient(var(--background) 0 0), linear-gradient(90deg, oklch(1 0 0/0.9) 1px, transparent 1px), linear-gradient(oklch(1 0 0/0.9) 1px, transparent 1px)",
+              backgroundSize: "0 0, 57px 57px, 57px 57px",
+            }}
+          >
+            <div className="absolute inset-x-0 top-1/2 h-px bg-map-line" />
+            <div className="absolute inset-y-0 left-1/2 w-px bg-map-line" />
+            <div className="absolute left-[48%] top-[44%] h-14 w-7 bg-active" />
+            <div className="absolute left-2 top-2 flex items-center gap-2">
+              <span className="rounded-sm bg-header1 p-1.5"><Factory className="h-5 w-5" /></span>
+              <span className="rounded-sm bg-success/40 px-1.5 py-0.5 text-sm font-semibold text-success">H Quality</span>
+            </div>
+            <span className="absolute right-2 top-2 rounded-sm bg-header1 p-1.5"><Expand className="h-5 w-5" /></span>
+            <span className="absolute right-0 top-1/2 flex h-20 w-10 -translate-y-1/2 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
+            <div className="absolute bottom-1 left-12 flex gap-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
+              {["Traversability", "Vegetation", "Obstacle"].map((l) => (
+                <label key={l} className="flex items-center gap-1.5"><input type="checkbox" defaultChecked className="accent-header2" />{l}</label>
+              ))}
+            </div>
+          </div>
+          <div className="relative h-[300px] overflow-hidden">
+            <img src={satellite} alt="Satellite map" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
+            <div className="absolute left-[44%] top-[58%] flex flex-col items-center text-xs">
+              <span className="font-serif text-foreground">LR3-Sim</span>
+              <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
+            </div>
+            <div className="absolute left-1 top-2 flex flex-col gap-3">
+              {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
+                <span key={i} className={cn("rounded-sm p-1.5", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-5 w-5" /></span>
+              ))}
+            </div>
+            <span className="absolute right-0 top-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
+          </div>
+        </aside>
+
+        {/* Video */}
+        <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
+          <img src={camera} alt="Front camera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute left-3 top-4 flex flex-col gap-3">
+            <span className="flex items-center gap-1"><span className="rounded-sm border border-input bg-panel p-1"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
+          </div>
+
+          {/* Driving gauge */}
+          <div className="absolute left-1/2 top-0 flex -translate-x-1/2 items-start gap-4">
+            <div className="mt-10 text-center"><div className="text-5xl font-bold">0</div><div className="text-xs">Km/h</div></div>
+            <div className="flex flex-col items-center">
+              <span className="rounded-b-sm bg-header1 px-2 text-[11px]">CLICK TO HIDE</span>
+              <div className="mt-1 h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70" />
+              <span className="-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold">070°</span>
+            </div>
+            <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
+          </div>
+
+          {/* Implements HUD — always visible, minimizable */}
+          <div className="absolute bottom-4 left-4">
+            <ImplementHud state={imp} mode={mode} locked={locked} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
+          </div>
+
+          {/* Jog flyout aligned with the rail control */}
+          {mode && !locked && (
+            <div className="absolute right-2 top-[300px]">
+              <ImplementJog mode={mode} onHeight={jogHeight} onAngle={jogAngle} />
+            </div>
+          )}
+        </main>
+
+        {/* Right rail */}
+        <nav className="flex w-[50px] flex-col items-center gap-1 border-l-2 border-header2 bg-panel p-1">
+          <RailBtn><Send className="h-5 w-5 -rotate-45" /></RailBtn>
+          <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
+          <RailBtn><Gamepad2 className="h-5 w-5" /></RailBtn>
+          <RailBtn active><Hand className="h-5 w-5" /></RailBtn>
+          <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
+          <div className="my-1 h-px w-full bg-border" />
+          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} />
+          <div className="mt-auto flex w-full flex-col gap-1">
+            <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn><Bot className="h-5 w-5" /></RailBtn>
+          </div>
+        </nav>
+      </div>
+
+      {/* Status bar */}
+      <footer className="flex h-6 items-center justify-end gap-16 bg-header2 px-4 text-sm">
+        <span>Lat: 32.003445, Lon: 34.911947</span>
+        <span>Lat: 32.003445, Lon: 34.911998</span>
+      </footer>
     </div>
   );
 }
