@@ -185,13 +185,13 @@ function Index() {
           </div>
 
           {/* Implements HUD — always visible, minimizable */}
-          <div className="absolute bottom-4 left-4">
+          <div className="absolute right-3 top-3">
             <ImplementHud state={imp} mode={mode} locked={locked} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </div>
 
           {/* Jog flyout aligned with the rail control */}
           {mode && !locked && (
-            <div className="absolute right-2 top-[300px]">
+            <div className="absolute right-2 top-[330px]">
               <ImplementJog mode={mode} onHeight={jogHeight} onAngle={jogAngle} />
             </div>
           )}
@@ -205,7 +205,7 @@ function Index() {
           <RailBtn active><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} />
+          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} state={imp} />
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
