@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Lock, LockOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
-import type { ImplementMode } from "./implements";
+import type { ImplementMode, ImplementState } from "./implements";
 
 const LONG_PRESS_MS = 800;
 
@@ -11,13 +11,14 @@ interface Props {
   locked: boolean;
   onModeChange: (m: ImplementMode) => void;
   onLockChange: (locked: boolean) => void;
+  state: ImplementState;
 }
 
 /**
  * Right-rail toggle: Blade / Rotor (mutually exclusive).
  * Long-press anywhere on the control locks / unlocks it.
  */
-export function ImplementControl({ mode, locked, onModeChange, onLockChange }: Props) {
+export function ImplementControl({ mode, locked, onModeChange, onLockChange, state }: Props) {
   const [pressing, setPressing] = useState(false);
   const [deniedFlash, setDeniedFlash] = useState(false);
   const timer = useRef<number | null>(null);
@@ -53,7 +54,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange }: P
     onModeChange(mode === m ? null : m);
   };
 
-  const btn = (m: Exclude<ImplementMode, null>, Icon: typeof BladeIcon, label: string) => {
+  const btn = (m: Exclude<ImplementMode, null>, Icon: typeof BladeIcon, label: string, readout: React.ReactNode) => {
     const active = mode === m;
     return (
       <button
@@ -62,13 +63,14 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange }: P
         aria-label={`${label} control`}
         onClick={() => select(m)}
         className={cn(
-          "relative flex h-11 w-full flex-col items-center justify-center gap-0.5 rounded-sm text-[9px] font-semibold uppercase tracking-wide transition-[transform,box-shadow,opacity] duration-100",
+          "relative flex w-full py-1 flex-col items-center justify-center gap-0.5 rounded-sm text-[9px] font-semibold uppercase tracking-wide transition-[transform,box-shadow,opacity] duration-100",
           active ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent",
           locked && "opacity-45",
         )}
       >
         <Icon className="h-5 w-5" />
         {label}
+        <span className="flex flex-col items-center text-[9px] font-medium normal-case leading-tight tracking-normal tabular-nums opacity-80">{readout}</span>
       </button>
     );
   };
@@ -91,9 +93,9 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange }: P
       <div className={cn("relative flex h-5 items-center justify-center", locked ? "text-warning" : "text-success")}>
         {locked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
       </div>
-      {btn("blade", BladeIcon, "Blade")}
+      {btn("blade", BladeIcon, "Blade", <><span className={state.bladeHeight < 0 ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span></>)}
       <div className="mx-1 h-px bg-border" />
-      {btn("rotor", RotorIcon, "Rotor")}
+      {btn("rotor", RotorIcon, "Rotor", <span className={state.rotorHeight < 0 ? "text-destructive" : undefined}>{state.rotorHeight}cm</span>)}
     </div>
   );
 }

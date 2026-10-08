@@ -205,7 +205,7 @@ function Index() {
           <RailBtn active><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} />
+          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} state={imp} />
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
