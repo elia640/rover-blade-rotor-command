@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, RotateCcw, RotateCw, Waves } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ImplementMode, ImplementState } from "./implements";
+import { bladeLowestEdge } from "./implements";
 
 interface Props {
   mode: Exclude<ImplementMode, null>;
@@ -54,7 +55,7 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
       {mode === "blade" && (
         <>
           <div className="mt-1 h-px w-12 bg-border" />
-          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={angle < 0} />
+          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={bladeLowestEdge(state) < 0} />
           <div className="flex gap-1">
             <JogBtn label="Tilt back" onClick={() => onAngle(-1)}>
               <RotateCcw className="h-4 w-4" />
