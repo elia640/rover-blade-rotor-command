@@ -78,22 +78,39 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
 /** Always-on telemetry of both implements, overlaid on the video. */
 export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, focus, onFocus, bladeFloat }: Props) {
   if (minimized) {
+    // Choose which implement to open BEFORE the window opens: each half opens its own view.
+    const open = (m: "blade" | "rotor") => {
+      onFocus(m);
+      onToggleMinimize();
+    };
+    const half = "flex items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-accent";
     return (
-      <button
-        type="button"
-        onClick={onToggleMinimize}
-        aria-label="Show implements telemetry"
-        className="flex items-center gap-2 rounded-lg border border-border bg-hud px-2.5 py-1.5 text-xs text-foreground backdrop-blur-sm hover:border-active"
-      >
-        <span className="font-bold text-primary">BLADE</span>
-        <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
-        <span className="tabular-nums text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
-        {bladeFloat && <FloatBadge />}
-        <span className="h-3 w-px bg-border" />
-        <span className="font-bold text-primary">ROTOR</span>
-        <span className={cn("tabular-nums", neg(state.rotorHeight))}>{state.rotorHeight}cm</span>
-        <Maximize2 className="ml-1 h-3 w-3 text-muted-foreground" />
-      </button>
+      <div className="flex items-center gap-1 rounded-lg border border-border bg-hud p-0.5 text-xs text-foreground backdrop-blur-sm">
+        <button
+          type="button"
+          onClick={() => open("blade")}
+          aria-label="Open blade indicator"
+          className={cn(half, focus === "blade" && "bg-accent", mode === "blade" && "ring-2 ring-active")}
+        >
+          <BladeIcon className="h-4 w-4 text-primary" />
+          <span className="font-bold text-primary">BLADE</span>
+          <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
+          <span className="tabular-nums text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
+          {bladeFloat && <FloatBadge />}
+        </button>
+        <span className="h-4 w-px bg-border" />
+        <button
+          type="button"
+          onClick={() => open("rotor")}
+          aria-label="Open rotor indicator"
+          className={cn(half, focus === "rotor" && "bg-accent", mode === "rotor" && "ring-2 ring-active")}
+        >
+          <RotorIcon className="h-4 w-4 text-primary" />
+          <span className="font-bold text-primary">ROTOR</span>
+          <span className={cn("tabular-nums", neg(state.rotorHeight))}>{state.rotorHeight}cm</span>
+        </button>
+        <Maximize2 className="mx-1 h-3 w-3 text-muted-foreground" />
+      </div>
     );
   }
 
