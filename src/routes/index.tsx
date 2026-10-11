@@ -205,8 +205,8 @@ function Index() {
         <nav className="flex w-[50px] flex-col items-center gap-1 border-l-2 border-header2 bg-panel p-1">
           <RailBtn><Send className="h-5 w-5 -rotate-45" /></RailBtn>
           <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
-          <RailBtn><Gamepad2 className="h-5 w-5" /></RailBtn>
-          <RailBtn active><Hand className="h-5 w-5" /></RailBtn>
+          <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>
+          <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           <ImplementControl mode={mode} locked={locked} onModeChange={(m) => { setMode(m); if (m) setHudFocus(m); }} onLockChange={setLocked} state={imp} bladeFloat={bladeFloat} />
