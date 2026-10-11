@@ -1,9 +1,12 @@
-import { ChevronDown, ChevronUp, RotateCcw, RotateCw } from "lucide-react";
+import { ChevronDown, ChevronUp, RotateCcw, RotateCw, Waves } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ImplementMode } from "./implements";
+import type { ImplementMode, ImplementState } from "./implements";
 
 interface Props {
   mode: Exclude<ImplementMode, null>;
+  state: ImplementState;
+  bladeFloat: boolean;
+  onToggleFloat: () => void;
   onHeight: (dir: 1 | -1) => void;
   onAngle: (dir: 1 | -1) => void;
 }
@@ -21,30 +24,62 @@ function JogBtn({ label, onClick, children }: { label: string; onClick: () => vo
   );
 }
 
-/** Flyout next to the right rail with the jog commands of the active implement. */
-export function ImplementJog({ mode, onHeight, onAngle }: Props) {
+function Readout({ value, unit, label, danger }: { value: string | number; unit: string; label: string; danger?: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-panel/90 p-2 shadow-[0_8px_18px_oklch(0_0_0/0.35)]">
+    <div className="flex flex-col items-center leading-none">
+      <span className={cn("text-sm font-bold tabular-nums", danger ? "text-destructive" : "text-foreground")}>
+        {value}
+        <span className="text-[9px] font-medium text-muted-foreground">{unit}</span>
+      </span>
+      <span className="mt-0.5 text-[9px] uppercase text-text-dim">{label}</span>
+    </div>
+  );
+}
+
+/** Flyout next to the right rail with the jog commands of the active implement. */
+export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight, onAngle }: Props) {
+  const height = mode === "blade" ? state.bladeHeight : state.rotorHeight;
+  const angle = state.bladeAngle;
+  return (
+    <div className="flex w-[92px] flex-col items-center gap-1.5 rounded-lg border border-border bg-panel/90 p-2 shadow-[0_8px_18px_oklch(0_0_0/0.35)]">
       <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">{mode}</span>
       <JogBtn label="Raise" onClick={() => onHeight(1)}>
         <ChevronUp className="h-5 w-5" />
       </JogBtn>
-      <span className="text-[9px] uppercase text-text-dim">Height</span>
+      <Readout value={height} unit="cm" label="Height" danger={height < 0} />
       <JogBtn label="Lower" onClick={() => onHeight(-1)}>
         <ChevronDown className="h-5 w-5" />
       </JogBtn>
-      <div className={cn("mt-1 flex flex-col items-center gap-1.5", mode !== "blade" && "hidden")}>
-        <div className="h-px w-8 bg-border" />
-        <span className="text-[9px] uppercase text-text-dim">Tilt</span>
-        <div className="flex gap-1">
-          <JogBtn label="Tilt back" onClick={() => onAngle(-1)}>
-            <RotateCcw className="h-4 w-4" />
-          </JogBtn>
-          <JogBtn label="Tilt forward" onClick={() => onAngle(1)}>
-            <RotateCw className="h-4 w-4" />
-          </JogBtn>
-        </div>
-      </div>
+
+      {mode === "blade" && (
+        <>
+          <div className="mt-1 h-px w-12 bg-border" />
+          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" />
+          <div className="flex gap-1">
+            <JogBtn label="Tilt back" onClick={() => onAngle(-1)}>
+              <RotateCcw className="h-4 w-4" />
+            </JogBtn>
+            <JogBtn label="Tilt forward" onClick={() => onAngle(1)}>
+              <RotateCw className="h-4 w-4" />
+            </JogBtn>
+          </div>
+          <div className="mt-1 h-px w-12 bg-border" />
+          <button
+            type="button"
+            aria-pressed={bladeFloat}
+            aria-label="Floating blade"
+            onClick={onToggleFloat}
+            className={cn(
+              "flex w-full flex-col items-center gap-0.5 rounded-sm border-2 py-1 text-[9px] font-bold uppercase transition-[box-shadow,border-color] duration-100",
+              bladeFloat ? "border-success bg-success/20 text-success" : "border-input bg-btn-idle text-muted-foreground hover:border-active",
+            )}
+          >
+            <Waves className="h-4 w-4" />
+            <span dir="rtl">כף צפה</span>
+            <span className="text-[8px] font-medium">{bladeFloat ? "ON" : "OFF"}</span>
+          </button>
+        </>
+      )}
     </div>
   );
 }

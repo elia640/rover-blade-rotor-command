@@ -1,4 +1,12 @@
-import { Minus, Maximize2, Lock } from "lucide-react";
+import { Minus, Maximize2, Lock, Waves } from "lucide-react";
+
+function FloatBadge() {
+  return (
+    <span className="flex items-center gap-0.5 rounded-sm bg-success/25 px-1 text-[9px] font-bold uppercase text-success">
+      <Waves className="h-2.5 w-2.5" /> Float
+    </span>
+  );
+}
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
 import { LIMITS, type ImplementMode, type ImplementState } from "./implements";
@@ -9,6 +17,9 @@ interface Props {
   locked: boolean;
   minimized: boolean;
   onToggleMinimize: () => void;
+  focus: "blade" | "rotor";
+  onFocus: (f: "blade" | "rotor") => void;
+  bladeFloat: boolean;
 }
 
 const neg = (v: number) => (v < 0 ? "text-destructive" : "text-foreground");
@@ -64,18 +75,8 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   );
 }
 
-function Header({ icon: Icon, title, sub, active }: { icon: typeof BladeIcon; title: string; sub: string; active: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <Icon className={cn("h-4 w-4", active ? "text-active" : "text-primary")} />
-      <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">{title}</span>
-      <span className="rounded-sm bg-muted px-1 text-[9px] uppercase text-muted-foreground">{sub}</span>
-    </div>
-  );
-}
-
 /** Always-on telemetry of both implements, overlaid on the video. */
-export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize }: Props) {
+export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, focus, onFocus, bladeFloat }: Props) {
   if (minimized) {
     return (
       <button
@@ -87,6 +88,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
         <span className="font-bold text-primary">BLADE</span>
         <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
         <span className="tabular-nums text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
+        {bladeFloat && <FloatBadge />}
         <span className="h-3 w-px bg-border" />
         <span className="font-bold text-primary">ROTOR</span>
         <span className={cn("tabular-nums", neg(state.rotorHeight))}>{state.rotorHeight}cm</span>
@@ -95,16 +97,39 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
     );
   }
 
-  const card = (m: "blade" | "rotor", children: React.ReactNode) => (
-    <div
-      className={cn(
-        "flex flex-col gap-1.5 rounded-sm border-2 px-2.5 py-2 transition-[border-color,box-shadow]",
-        mode === m ? "border-active shadow-glow-active" : "border-transparent",
-      )}
-    >
-      {children}
-    </div>
-  );
+  const tab = (m: "blade" | "rotor", Icon: typeof BladeIcon, label: string) => {
+    const open = focus === m;
+    return (
+      <button
+        type="button"
+        aria-pressed={open}
+        onClick={() => onFocus(m)}
+        className={cn(
+          "flex flex-1 flex-col items-start gap-0.5 rounded-sm border-2 px-2 py-1 text-left transition-[border-color,box-shadow]",
+          open ? "bg-accent" : "hover:bg-accent",
+          mode === m ? "border-active shadow-glow-active" : open ? "border-input" : "border-transparent",
+        )}
+      >
+        <span className="flex items-center gap-1">
+          <Icon className={cn("h-4 w-4", mode === m ? "text-active" : "text-primary")} />
+          <span className={cn("text-[11px] font-bold uppercase tracking-wider", open ? "text-foreground" : "text-muted-foreground")}>{label}</span>
+          {m === "blade" && bladeFloat && <FloatBadge />}
+        </span>
+        {!open && (
+          <span className="text-xs tabular-nums leading-none">
+            {m === "blade" ? (
+              <>
+                <span className={neg(state.bladeHeight)}>{state.bladeHeight}cm</span>
+                <span className="ml-1.5 text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
+              </>
+            ) : (
+              <span className={neg(state.rotorHeight)}>{state.rotorHeight}cm</span>
+            )}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
     <div className="w-[250px] rounded-lg border border-border bg-hud text-foreground backdrop-blur-sm">
@@ -123,11 +148,14 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
           </button>
         </div>
       </div>
-      <div className="flex flex-col gap-1 p-1.5">
-        {card(
-          "blade",
-          <>
-            <Header icon={BladeIcon} title="Blade" sub="Front" active={mode === "blade"} />
+      <div className="flex gap-1 p-1.5 pb-0">
+        {tab("blade", BladeIcon, "Blade")}
+        {tab("rotor", RotorIcon, "Rotor")}
+      </div>
+      <div className="p-1.5">
+        {focus === "blade" ? (
+          <div className="flex flex-col gap-1.5 px-1.5 py-1">
+            <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
             <div className="flex items-center gap-3">
               <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
               <div className="ml-auto flex flex-col gap-1.5 leading-none">
@@ -135,7 +163,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
                   <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
                     {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
                   </div>
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">{bladeFloat ? "Height · above ground" : "Height"}</div>
                 </div>
                 <div>
                   <div className="text-lg font-bold tabular-nums">{fmtAngle(state.bladeAngle)}</div>
@@ -143,13 +171,15 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
                 </div>
               </div>
             </div>
-          </>,
-        )}
-        <div className="mx-2 h-px bg-border" />
-        {card(
-          "rotor",
-          <>
-            <Header icon={RotorIcon} title="Rotor" sub="Rear" active={mode === "rotor"} />
+            {bladeFloat && (
+              <div className="flex items-center gap-1.5 rounded-sm bg-success/15 px-2 py-1 text-[10px] font-semibold text-success">
+                <Waves className="h-3.5 w-3.5" /> <span dir="rtl">כף צפה פעילה — שומרת גובה מהקרקע</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-1.5 px-1.5 py-1">
+            <span className="text-[9px] uppercase text-muted-foreground">Rear implement</span>
             <div className="flex items-center gap-3">
               <HeightBar value={state.rotorHeight} {...LIMITS.rotorHeight} active={mode === "rotor"} />
               <div className="leading-none">
@@ -159,7 +189,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
                 <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
               </div>
             </div>
-          </>,
+          </div>
         )}
       </div>
     </div>

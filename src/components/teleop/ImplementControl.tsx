@@ -12,13 +12,14 @@ interface Props {
   onModeChange: (m: ImplementMode) => void;
   onLockChange: (locked: boolean) => void;
   state: ImplementState;
+  bladeFloat: boolean;
 }
 
 /**
  * Right-rail toggle: Blade / Rotor (mutually exclusive).
  * Long-press anywhere on the control locks / unlocks it.
  */
-export function ImplementControl({ mode, locked, onModeChange, onLockChange, state }: Props) {
+export function ImplementControl({ mode, locked, onModeChange, onLockChange, state, bladeFloat }: Props) {
   const [pressing, setPressing] = useState(false);
   const [deniedFlash, setDeniedFlash] = useState(false);
   const timer = useRef<number | null>(null);
@@ -93,7 +94,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, sta
       <div className={cn("relative flex h-5 items-center justify-center", locked ? "text-warning" : "text-success")}>
         {locked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
       </div>
-      {btn("blade", BladeIcon, "Blade", <><span className={state.bladeHeight < 0 ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span></>)}
+      {btn("blade", BladeIcon, "Blade", <><span className={state.bladeHeight < 0 ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span>{bladeFloat && <span className="mt-0.5 rounded-sm bg-success/25 px-1 text-[8px] font-bold uppercase text-success">Float</span>}</>)}
       <div className="mx-1 h-px bg-border" />
       {btn("rotor", RotorIcon, "Rotor", <span className={state.rotorHeight < 0 ? "text-destructive" : undefined}>{state.rotorHeight}cm</span>)}
     </div>
