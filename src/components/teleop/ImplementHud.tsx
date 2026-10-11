@@ -75,16 +75,6 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   );
 }
 
-function Header({ icon: Icon, title, sub, active }: { icon: typeof BladeIcon; title: string; sub: string; active: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <Icon className={cn("h-4 w-4", active ? "text-active" : "text-primary")} />
-      <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">{title}</span>
-      <span className="rounded-sm bg-muted px-1 text-[9px] uppercase text-muted-foreground">{sub}</span>
-    </div>
-  );
-}
-
 /** Always-on telemetry of both implements, overlaid on the video. */
 export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, focus, onFocus, bladeFloat }: Props) {
   if (minimized) {
