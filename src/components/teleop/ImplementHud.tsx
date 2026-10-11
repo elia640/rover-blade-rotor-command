@@ -25,6 +25,19 @@ interface Props {
 const neg = (v: number) => (v < 0 ? "text-destructive" : "text-foreground");
 const fmtAngle = (a: number) => `${a > 0 ? "+" : ""}${a}°`;
 
+/** Front view of the blade: right tilt = right edge down. */
+function BladeFront({ state, active }: { state: ImplementState; active: boolean }) {
+  const below = bladeLowestEdge(state) < 0;
+  return (
+    <svg viewBox="0 0 44 14" className="mt-1 h-3.5 w-11" aria-hidden>
+      <line x1="0" y1="11" x2="44" y2="11" className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 2" />
+      <g transform={`rotate(${state.bladeAngle} 22 6)`} style={{ transition: "transform 150ms" }}>
+        <rect x="4" y="4" width="36" height="4" rx="1" className={below ? "fill-destructive" : active ? "fill-active" : "fill-primary/70"} />
+      </g>
+    </svg>
+  );
+}
+
 /** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
 function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode }) {
   const G = 66; // ground line
@@ -61,7 +74,7 @@ function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode
       <g className={bladeCls} style={t}>
         <path d={`M50 ${G - 9} L30 ${bY - 5}`} strokeWidth="3" fill="none" />
         <path d={`M52 ${G - 24} L30 ${bY - 16}`} strokeWidth="1.6" fill="none" />
-        <g transform={`rotate(${state.bladeAngle} 27 ${bY - 11})`} style={t}>
+        <g>
           <path d={`M32 ${bY - 25} Q18 ${bY - 14} 22 ${bY} H33 Q26 ${bY - 12} 35 ${bY - 22} Z`} strokeWidth="0.8" />
         </g>
       </g>
@@ -146,6 +159,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             <div>
               <div className={cn("text-lg font-bold tabular-nums", neg(bladeLowestEdge(state)))}>{fmtAngle(state.bladeAngle)}</div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
+              <BladeFront state={state} active={mode === "blade"} />
             </div>
             {bladeFloat && <FloatBadge />}
           </div>
