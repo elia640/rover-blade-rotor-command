@@ -75,7 +75,7 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
             )}
           >
             <Waves className="h-4 w-4" />
-            כף צפה
+            <span dir="rtl">כף צפה</span>
             <span className="text-[8px] font-medium">{bladeFloat ? "ON" : "OFF"}</span>
           </button>
         </>
