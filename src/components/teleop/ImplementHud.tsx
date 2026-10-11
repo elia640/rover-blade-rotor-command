@@ -55,7 +55,7 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   const half = BLADE_HALF_WIDTH_CM * ((bottom - top) / (max - min));
   const ticks = [min, 0, max / 2, max];
   return (
-    <svg viewBox="0 0 96 56" className="h-14 w-24 shrink-0" aria-hidden>
+    <svg viewBox="0 0 96 56" className="h-auto min-w-0 flex-1" aria-hidden>
       {/* scale */}
       <line x1="10" y1={top} x2="10" y2={bottom} className="stroke-muted" strokeWidth="4" strokeLinecap="round" />
       {ticks.map((t) => (
@@ -147,9 +147,9 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
         {focus === "blade" ? (
           <div className="flex flex-col gap-1.5 px-1.5 py-1">
             <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
-              <div className="ml-auto flex flex-col gap-1.5 leading-none">
+              <div className="flex shrink-0 flex-col gap-1.5 leading-none">
                 <div>
                   <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
                     {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
