@@ -25,25 +25,6 @@ interface Props {
 const neg = (v: number) => (v < 0 ? "text-destructive" : "text-foreground");
 const fmtAngle = (a: number) => `${a > 0 ? "+" : ""}${a}°`;
 
-function HeightBar({ value, min, max, active }: { value: number; min: number; max: number; active: boolean }) {
-  const pct = (v: number) => ((v - min) / (max - min)) * 100;
-  const zero = pct(0);
-  const cur = pct(value);
-  const below = value < 0;
-  return (
-    <div className="relative h-full w-2 shrink-0 rounded-sm bg-muted">
-      <div className="absolute inset-x-[-3px] h-px bg-muted-foreground" style={{ bottom: `${zero}%` }} />
-      <div
-        className={cn(
-          "absolute inset-x-0 rounded-sm transition-all duration-200",
-          below ? "bg-destructive" : active ? "bg-active" : "bg-primary/60",
-        )}
-        style={below ? { bottom: `${cur}%`, height: `${zero - cur}%` } : { bottom: `${zero}%`, height: `${cur - zero}%` }}
-      />
-    </div>
-  );
-}
-
 /** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
 function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode }) {
   const G = 64; // ground line
