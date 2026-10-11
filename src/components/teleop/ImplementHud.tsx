@@ -145,7 +145,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           )}
         </div>
         {focus === "blade" ? (
-          <div className="flex h-[124px] flex-col gap-1.5 px-1.5 py-1">
+          <div className="flex h-[136px] flex-col gap-1.5 px-1.5 py-1">
             <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
             <div className="flex h-20 items-center gap-2">
               <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
@@ -169,7 +169,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             )}
           </div>
         ) : (
-          <div className="flex h-[124px] flex-col gap-1.5 px-1.5 py-1">
+          <div className="flex h-[136px] flex-col gap-1.5 px-1.5 py-1">
             <span className="text-[9px] uppercase text-muted-foreground">Rear implement</span>
             <div className="flex h-20 items-center gap-3">
               <HeightBar value={state.rotorHeight} {...LIMITS.rotorHeight} active={mode === "rotor"} />
