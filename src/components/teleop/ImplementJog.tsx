@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, RotateCcw, RotateCw, Waves } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import type { ImplementMode, ImplementState } from "./implements";
 import { bladeLowestEdge } from "./implements";
@@ -13,11 +14,32 @@ interface Props {
 }
 
 function JogBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  // Press = one step; hold = fast repeat after a short delay.
+  const fn = useRef(onClick);
+  fn.current = onClick;
+  const timers = useRef<{ d?: number; i?: number }>({});
+  const stop = () => {
+    clearTimeout(timers.current.d);
+    clearInterval(timers.current.i);
+  };
+  useEffect(() => stop, []);
+  const start = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    stop();
+    fn.current();
+    timers.current.d = window.setTimeout(() => {
+      timers.current.i = window.setInterval(() => fn.current(), 70);
+    }, 400);
+  };
   return (
     <button
       type="button"
       aria-label={label}
-      onClick={onClick}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onClick={(e) => { if (e.detail === 0) onClick(); }}
       className="flex h-9 w-9 items-center justify-center rounded-sm border-2 border-input bg-btn-idle text-foreground transition-[transform,box-shadow] duration-100 hover:-translate-y-px hover:border-active hover:shadow-glow-active active:bg-gradient-active"
     >
       {children}
@@ -57,10 +79,10 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
           <div className="mt-1 h-px w-12 bg-border" />
           <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={bladeLowestEdge(state) < 0} />
           <div className="flex gap-1">
-            <JogBtn label="Tilt back" onClick={() => onAngle(-1)}>
+            <JogBtn label="Tilt left (left edge down)" onClick={() => onAngle(-1)}>
               <RotateCcw className="h-4 w-4" />
             </JogBtn>
-            <JogBtn label="Tilt forward" onClick={() => onAngle(1)}>
+            <JogBtn label="Tilt right (right edge down)" onClick={() => onAngle(1)}>
               <RotateCw className="h-4 w-4" />
             </JogBtn>
           </div>
