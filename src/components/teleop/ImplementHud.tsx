@@ -154,7 +154,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             </div>
             {bladeFloat && (
               <div className="flex items-center gap-1.5 rounded-sm bg-success/15 px-2 py-1 text-[10px] font-semibold text-success">
-                <Waves className="h-3.5 w-3.5" /> <span dir="rtl">כף צפה פעילה — שומרת גובה מהקרקע</span>
+                <Waves className="h-3.5 w-3.5" /> Float Blade Active
               </div>
             )}
           </div>
