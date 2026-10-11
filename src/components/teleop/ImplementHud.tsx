@@ -55,7 +55,7 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   const half = BLADE_HALF_WIDTH_CM * ((bottom - top) / (max - min));
   const ticks = [min, 0, max / 2, max];
   return (
-    <svg viewBox="0 0 96 56" className="h-full min-w-0 flex-1" aria-hidden>
+    <svg viewBox="0 0 96 56" preserveAspectRatio="xMinYMid meet" className="h-full min-w-0 flex-1" aria-hidden>
       {/* scale */}
       <line x1="10" y1={top} x2="10" y2={bottom} className="stroke-muted" strokeWidth="4" strokeLinecap="round" />
       {ticks.map((t) => (
@@ -145,9 +145,9 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           )}
         </div>
         {focus === "blade" ? (
-          <div className="flex h-[136px] flex-col gap-1.5 px-1.5 py-1">
+          <div className="flex h-[136px] flex-col gap-1 px-1.5 py-0.5">
             <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
-            <div className="flex h-20 items-center gap-2">
+            <div className="flex h-[88px] items-center gap-2">
               <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
               <div className="flex shrink-0 flex-col gap-1.5 leading-none">
                 <div>
@@ -169,9 +169,9 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             )}
           </div>
         ) : (
-          <div className="flex h-[136px] flex-col gap-1.5 px-1.5 py-1">
+          <div className="flex h-[136px] flex-col gap-1 px-1.5 py-0.5">
             <span className="text-[9px] uppercase text-muted-foreground">Rear implement</span>
-            <div className="flex h-20 items-center gap-3">
+            <div className="flex h-[88px] items-center gap-3">
               <HeightBar value={state.rotorHeight} {...LIMITS.rotorHeight} active={mode === "rotor"} />
               <div className="leading-none">
                 <div className={cn("text-xl font-bold tabular-nums", neg(state.rotorHeight))}>
