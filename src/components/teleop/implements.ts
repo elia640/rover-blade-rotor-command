@@ -20,3 +20,10 @@ export const BLADE_HALF_WIDTH_CM = 60;
 /** Height (cm) of the lowest blade edge, accounting for tilt. */
 export const bladeLowestEdge = (s: Pick<ImplementState, "bladeHeight" | "bladeAngle">) =>
   s.bladeHeight - BLADE_HALF_WIDTH_CM * Math.sin((Math.abs(s.bladeAngle) * Math.PI) / 180);
+
+/** Tilt is flagged only when it is the tilt that pushes an edge below ground (height itself is not negative). */
+export const bladeTiltBelow = (s: Pick<ImplementState, "bladeHeight" | "bladeAngle">) =>
+  s.bladeHeight >= 0 && bladeLowestEdge(s) < 0;
+/** Height is flagged when the blade is below ground, directly or because of tilt. */
+export const bladeHeightBelow = (s: Pick<ImplementState, "bladeHeight" | "bladeAngle">) =>
+  s.bladeHeight < 0 || bladeTiltBelow(s);

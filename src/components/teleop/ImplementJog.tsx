@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, RotateCcw, RotateCw, Waves } from "lucide-react
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import type { ImplementMode, ImplementState } from "./implements";
-import { bladeLowestEdge } from "./implements";
+import { bladeTiltBelow, bladeHeightBelow } from "./implements";
 
 interface Props {
   mode: Exclude<ImplementMode, null>;
@@ -69,7 +69,7 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
       <JogBtn label="Raise" onClick={() => onHeight(1)}>
         <ChevronUp className="h-5 w-5" />
       </JogBtn>
-      <Readout value={height} unit="cm" label="Height" danger={height < 0} />
+      <Readout value={height} unit="cm" label="Height" danger={mode === "blade" ? bladeHeightBelow(state) : height < 0} />
       <JogBtn label="Lower" onClick={() => onHeight(-1)}>
         <ChevronDown className="h-5 w-5" />
       </JogBtn>
@@ -77,7 +77,7 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
       {mode === "blade" && (
         <>
           <div className="mt-1 h-px w-12 bg-border" />
-          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={bladeLowestEdge(state) < 0} />
+          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={bladeTiltBelow(state)} />
           <div className="flex gap-1">
             <JogBtn label="Tilt left (left edge down)" onClick={() => onAngle(-1)}>
               <RotateCcw className="h-4 w-4" />
