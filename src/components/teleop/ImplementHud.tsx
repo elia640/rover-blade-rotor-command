@@ -77,20 +77,26 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
 
 /** Always-on telemetry of both implements, overlaid on the video. */
 export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, focus, onFocus, bladeFloat }: Props) {
-  if (minimized) {
-    // Choose which implement to open BEFORE the window opens: each half opens its own view.
-    const open = (m: "blade" | "rotor") => {
+  // The header strip is identical whether the window is open or closed; only the body below changes.
+  const pick = (m: "blade" | "rotor") => {
+    if (minimized) {
       onFocus(m);
       onToggleMinimize();
-    };
-    const half = "flex items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-accent";
-    return (
-      <div className="flex items-center gap-1 rounded-lg border border-border bg-hud p-0.5 text-xs text-foreground backdrop-blur-sm">
+    } else if (focus === m) onToggleMinimize();
+    else onFocus(m);
+  };
+  const half = "flex items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-accent";
+  const sel = (m: "blade" | "rotor") => !minimized && focus === m && "bg-accent";
+
+  return (
+    <div className="w-fit rounded-lg border border-border bg-hud text-xs text-foreground backdrop-blur-sm">
+      <div className="flex items-center gap-1 p-0.5">
         <button
           type="button"
-          onClick={() => open("blade")}
+          onClick={() => pick("blade")}
           aria-label="Open blade indicator"
-          className={cn(half, focus === "blade" && "bg-accent", mode === "blade" && "ring-2 ring-active")}
+          aria-pressed={!minimized && focus === "blade"}
+          className={cn(half, sel("blade"), mode === "blade" && "ring-2 ring-active")}
         >
           <BladeIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">BLADE</span>
@@ -101,75 +107,33 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
         <span className="h-4 w-px bg-border" />
         <button
           type="button"
-          onClick={() => open("rotor")}
+          onClick={() => pick("rotor")}
           aria-label="Open rotor indicator"
-          className={cn(half, focus === "rotor" && "bg-accent", mode === "rotor" && "ring-2 ring-active")}
+          aria-pressed={!minimized && focus === "rotor"}
+          className={cn(half, sel("rotor"), mode === "rotor" && "ring-2 ring-active")}
         >
           <RotorIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">ROTOR</span>
           <span className={cn("tabular-nums", neg(state.rotorHeight))}>{state.rotorHeight}cm</span>
         </button>
-        <Maximize2 className="mx-1 h-3 w-3 text-muted-foreground" />
+        <button
+          type="button"
+          onClick={onToggleMinimize}
+          aria-label={minimized ? "Expand" : "Minimize"}
+          className="mx-0.5 rounded-sm p-1 text-muted-foreground hover:bg-accent"
+        >
+          {minimized ? <Maximize2 className="h-3 w-3" /> : <Minus className="h-3.5 w-3.5" />}
+        </button>
       </div>
-    );
-  }
-
-  const tab = (m: "blade" | "rotor", Icon: typeof BladeIcon, label: string) => {
-    const open = focus === m;
-    return (
-      <button
-        type="button"
-        aria-pressed={open}
-        onClick={() => onFocus(m)}
-        className={cn(
-          "flex flex-1 flex-col items-start gap-0.5 rounded-sm border-2 px-2 py-1 text-left transition-[border-color,box-shadow]",
-          open ? "bg-accent" : "hover:bg-accent",
-          mode === m ? "border-active shadow-glow-active" : open ? "border-input" : "border-transparent",
-        )}
-      >
-        <span className="flex items-center gap-1">
-          <Icon className={cn("h-4 w-4", mode === m ? "text-active" : "text-primary")} />
-          <span className={cn("text-[11px] font-bold uppercase tracking-wider", open ? "text-foreground" : "text-muted-foreground")}>{label}</span>
-          {m === "blade" && bladeFloat && <FloatBadge />}
-        </span>
-        {!open && (
-          <span className="text-xs tabular-nums leading-none">
-            {m === "blade" ? (
-              <>
-                <span className={neg(state.bladeHeight)}>{state.bladeHeight}cm</span>
-                <span className="ml-1.5 text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
-              </>
-            ) : (
-              <span className={neg(state.rotorHeight)}>{state.rotorHeight}cm</span>
-            )}
-          </span>
-        )}
-      </button>
-    );
-  };
-
-  return (
-    <div className="w-[250px] rounded-lg border border-border bg-hud text-foreground backdrop-blur-sm">
-      <div className="flex items-center justify-between border-b border-border px-2.5 py-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">Implements</span>
-        <div className="flex items-center gap-2">
+      {!minimized && (
+      <div className="border-t border-border p-1.5">
+        <div className="flex justify-end px-1.5">
           {locked ? (
-            <span className="flex items-center gap-1 text-[10px] text-warning">
-              <Lock className="h-3 w-3" /> LOCKED
-            </span>
+            <span className="flex items-center gap-1 text-[10px] text-warning"><Lock className="h-3 w-3" /> LOCKED</span>
           ) : (
             <span className="text-[10px] text-success">{mode ? `${mode.toUpperCase()} ACTIVE` : "READY"}</span>
           )}
-          <button type="button" onClick={onToggleMinimize} aria-label="Minimize" className="rounded-sm p-0.5 text-muted-foreground hover:bg-accent">
-            <Minus className="h-3.5 w-3.5" />
-          </button>
         </div>
-      </div>
-      <div className="flex gap-1 p-1.5 pb-0">
-        {tab("blade", BladeIcon, "Blade")}
-        {tab("rotor", RotorIcon, "Rotor")}
-      </div>
-      <div className="p-1.5">
         {focus === "blade" ? (
           <div className="flex flex-col gap-1.5 px-1.5 py-1">
             <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
@@ -209,6 +173,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
