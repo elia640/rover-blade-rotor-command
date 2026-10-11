@@ -33,15 +33,33 @@ function HeightBar({ value, min, max, active }: { value: number; min: number; ma
   );
 }
 
-/** Horizontal tilt gauge: flat line at 0°, rotates with the blade angle. */
-function TiltGauge({ angle }: { angle: number }) {
+/** Combined blade gauge: vertical position = height, rotation = tilt. */
+function BladeGauge({ height, angle, active }: { height: number; angle: number; active: boolean }) {
+  const { min, max } = LIMITS.bladeHeight;
+  const top = 6, bottom = 50;
+  const y = (v: number) => bottom - ((v - min) / (max - min)) * (bottom - top);
+  const zeroY = y(0);
+  const curY = y(height);
+  const below = height < 0;
+  const ticks = [min, 0, max / 2, max];
   return (
-    <svg viewBox="0 0 64 32" className="h-8 w-16" aria-hidden>
-      <line x1="4" y1="16" x2="60" y2="16" className="stroke-muted-foreground" strokeWidth="1" strokeDasharray="2 3" />
-      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: "32px 16px", transition: "transform 200ms" }}>
-        <line x1="8" y1="16" x2="56" y2="16" className="stroke-primary" strokeWidth="3" strokeLinecap="round" />
+    <svg viewBox="0 0 96 56" className="h-14 w-24 shrink-0" aria-hidden>
+      {/* scale */}
+      <line x1="10" y1={top} x2="10" y2={bottom} className="stroke-muted" strokeWidth="4" strokeLinecap="round" />
+      {ticks.map((t) => (
+        <line key={t} x1="6" x2="14" y1={y(t)} y2={y(t)} className="stroke-muted-foreground" strokeWidth="1" />
+      ))}
+      {/* ground (0) */}
+      <line x1="16" y1={zeroY} x2="92" y2={zeroY} className="stroke-muted-foreground" strokeWidth="1" strokeDasharray="2 3" />
+      {/* below-ground zone */}
+      <rect x="16" y={zeroY} width="76" height={bottom - zeroY} className="fill-destructive/10" />
+      {/* marker on scale */}
+      <circle cx="10" cy={curY} r="3" className={below ? "fill-destructive" : active ? "fill-active" : "fill-primary"} />
+      {/* blade line: positioned at height, rotated by tilt */}
+      <g style={{ transform: `translateY(${curY}px) rotate(${angle}deg)`, transformOrigin: "54px 0px", transition: "transform 200ms" }}>
+        <line x1="26" y1="0" x2="82" y2="0" className={below ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
+        <circle cx="54" cy="0" r="2" className="fill-foreground" />
       </g>
-      <circle cx="32" cy="16" r="2" className="fill-foreground" />
     </svg>
   );
 }
@@ -111,17 +129,18 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize 
           <>
             <Header icon={BladeIcon} title="Blade" sub="Front" active={mode === "blade"} />
             <div className="flex items-center gap-3">
-              <HeightBar value={state.bladeHeight} {...LIMITS.bladeHeight} active={mode === "blade"} />
-              <div className="leading-none">
-                <div className={cn("text-xl font-bold tabular-nums", neg(state.bladeHeight))}>
-                  {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
+              <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
+              <div className="ml-auto flex flex-col gap-1.5 leading-none">
+                <div>
+                  <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
+                    {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
                 </div>
-                <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
-              </div>
-              <div className="ml-auto flex flex-col items-center leading-none">
-                <TiltGauge angle={state.bladeAngle} />
-                <span className="text-sm font-bold tabular-nums">{fmtAngle(state.bladeAngle)}</span>
-                <span className="mt-0.5 text-[10px] text-muted-foreground">Tilt</span>
+                <div>
+                  <div className="text-lg font-bold tabular-nums">{fmtAngle(state.bladeAngle)}</div>
+                  <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
+                </div>
               </div>
             </div>
           </>,
