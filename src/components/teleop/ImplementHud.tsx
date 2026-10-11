@@ -9,7 +9,7 @@ function FloatBadge() {
 }
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
-import { LIMITS, type ImplementMode, type ImplementState } from "./implements";
+import { LIMITS, BLADE_HALF_WIDTH_CM, bladeLowestEdge, type ImplementMode, type ImplementState } from "./implements";
 
 interface Props {
   state: ImplementState;
@@ -52,6 +52,7 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   const zeroY = y(0);
   const curY = y(height);
   const below = height < 0;
+  const half = BLADE_HALF_WIDTH_CM * ((bottom - top) / (max - min));
   const ticks = [min, 0, max / 2, max];
   return (
     <svg viewBox="0 0 96 56" className="h-14 w-24 shrink-0" aria-hidden>
@@ -66,11 +67,20 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
       <rect x="16" y={zeroY} width="76" height={bottom - zeroY} className="fill-destructive/10" />
       {/* marker on scale */}
       <circle cx="10" cy={curY} r="3" className={below ? "fill-destructive" : active ? "fill-active" : "fill-primary"} />
-      {/* blade line: positioned at height, rotated by tilt */}
-      <g style={{ transform: `translateY(${curY}px) rotate(${angle}deg)`, transformOrigin: "54px 0px", transition: "transform 200ms" }}>
-        <line x1="26" y1="0" x2="82" y2="0" className={below || angle < 0 ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
-        <circle cx="54" cy="0" r="2" className="fill-foreground" />
-      </g>
+      {/* blade line: positioned at height, rotated by tilt; any part below ground is drawn red */}
+      <defs>
+        <clipPath id="blade-below-ground">
+          <rect x="0" y={zeroY} width="96" height={56 - zeroY} />
+        </clipPath>
+      </defs>
+      {[false, true].map((red) => (
+        <g key={String(red)} clipPath={red ? "url(#blade-below-ground)" : undefined}>
+          <g style={{ transform: `translateY(${curY}px) rotate(${angle}deg)`, transformOrigin: "54px 0px", transition: "transform 200ms" }}>
+            <line x1={54 - half} y1="0" x2={54 + half} y2="0" className={red ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
+            {!red && <circle cx="54" cy="0" r="2" className="fill-foreground" />}
+          </g>
+        </g>
+      ))}
     </svg>
   );
 }
@@ -101,7 +111,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           <BladeIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">BLADE</span>
           <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
-          <span className={cn("tabular-nums", state.bladeAngle < 0 ? "text-destructive" : "text-muted-foreground")}>{fmtAngle(state.bladeAngle)}</span>
+          <span className={cn("tabular-nums", bladeLowestEdge(state) < 0 ? "text-destructive" : "text-muted-foreground")}>{fmtAngle(state.bladeAngle)}</span>
           {bladeFloat && <FloatBadge />}
         </button>
         <span className="h-4 w-px bg-border" />
@@ -147,7 +157,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
                   <div className="mt-0.5 text-[10px] text-muted-foreground">{bladeFloat ? "Height · above ground" : "Height"}</div>
                 </div>
                 <div>
-                  <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeAngle))}>{fmtAngle(state.bladeAngle)}</div>
+                  <div className={cn("text-lg font-bold tabular-nums", neg(bladeLowestEdge(state)))}>{fmtAngle(state.bladeAngle)}</div>
                   <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
                 </div>
               </div>

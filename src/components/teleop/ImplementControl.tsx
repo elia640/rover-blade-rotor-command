@@ -3,6 +3,7 @@ import { Lock, LockOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
 import type { ImplementMode, ImplementState } from "./implements";
+import { bladeLowestEdge } from "./implements";
 
 const LONG_PRESS_MS = 800;
 
@@ -94,7 +95,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, sta
       <div className={cn("relative flex h-5 items-center justify-center", locked ? "text-warning" : "text-success")}>
         {locked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
       </div>
-      {btn("blade", BladeIcon, "Blade", <><span className={state.bladeHeight < 0 ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span className={state.bladeAngle < 0 ? "text-destructive" : undefined}>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span>{bladeFloat && <span className="mt-0.5 rounded-sm bg-success/25 px-1 text-[8px] font-bold uppercase text-success">Float</span>}</>)}
+      {btn("blade", BladeIcon, "Blade", <><span className={state.bladeHeight < 0 ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span className={bladeLowestEdge(state) < 0 ? "text-destructive" : undefined}>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span>{bladeFloat && <span className="mt-0.5 rounded-sm bg-success/25 px-1 text-[8px] font-bold uppercase text-success">Float</span>}</>)}
       <div className="mx-1 h-px bg-border" />
       {btn("rotor", RotorIcon, "Rotor", <span className={state.rotorHeight < 0 ? "text-destructive" : undefined}>{state.rotorHeight}cm</span>)}
     </div>

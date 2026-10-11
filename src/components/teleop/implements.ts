@@ -13,3 +13,10 @@ export const LIMITS = {
 } as const;
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+/** Assumed half-width of the blade (cm) used to compute how low its edges reach when tilted. */
+export const BLADE_HALF_WIDTH_CM = 60;
+
+/** Height (cm) of the lowest blade edge, accounting for tilt. */
+export const bladeLowestEdge = (s: Pick<ImplementState, "bladeHeight" | "bladeAngle">) =>
+  s.bladeHeight - BLADE_HALF_WIDTH_CM * Math.sin((Math.abs(s.bladeAngle) * Math.PI) / 180);
