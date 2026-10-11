@@ -55,7 +55,7 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
   const half = BLADE_HALF_WIDTH_CM * ((bottom - top) / (max - min));
   const ticks = [min, 0, max / 2, max];
   return (
-    <svg viewBox="0 0 96 56" preserveAspectRatio="none" className="h-24 min-w-0 flex-1" aria-hidden>
+    <svg viewBox="0 0 96 56" className="h-auto min-w-0 flex-1" aria-hidden>
       {/* scale */}
       <line x1="10" y1={top} x2="10" y2={bottom} className="stroke-muted" strokeWidth="4" strokeLinecap="round" />
       {ticks.map((t) => (
