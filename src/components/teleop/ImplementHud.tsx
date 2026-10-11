@@ -68,7 +68,7 @@ function BladeGauge({ height, angle, active }: { height: number; angle: number; 
       <circle cx="10" cy={curY} r="3" className={below ? "fill-destructive" : active ? "fill-active" : "fill-primary"} />
       {/* blade line: positioned at height, rotated by tilt */}
       <g style={{ transform: `translateY(${curY}px) rotate(${angle}deg)`, transformOrigin: "54px 0px", transition: "transform 200ms" }}>
-        <line x1="26" y1="0" x2="82" y2="0" className={below ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
+        <line x1="26" y1="0" x2="82" y2="0" className={below || angle < 0 ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
         <circle cx="54" cy="0" r="2" className="fill-foreground" />
       </g>
     </svg>
@@ -101,7 +101,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           <BladeIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">BLADE</span>
           <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
-          <span className="tabular-nums text-muted-foreground">{fmtAngle(state.bladeAngle)}</span>
+          <span className={cn("tabular-nums", state.bladeAngle < 0 ? "text-destructive" : "text-muted-foreground")}>{fmtAngle(state.bladeAngle)}</span>
           {bladeFloat && <FloatBadge />}
         </button>
         <span className="h-4 w-px bg-border" />
@@ -147,7 +147,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
                   <div className="mt-0.5 text-[10px] text-muted-foreground">{bladeFloat ? "Height · above ground" : "Height"}</div>
                 </div>
                 <div>
-                  <div className="text-lg font-bold tabular-nums">{fmtAngle(state.bladeAngle)}</div>
+                  <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeAngle))}>{fmtAngle(state.bladeAngle)}</div>
                   <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
                 </div>
               </div>

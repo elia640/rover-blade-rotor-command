@@ -54,7 +54,7 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
       {mode === "blade" && (
         <>
           <div className="mt-1 h-px w-12 bg-border" />
-          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" />
+          <Readout value={`${angle > 0 ? "+" : ""}${angle}`} unit="°" label="Tilt" danger={angle < 0} />
           <div className="flex gap-1">
             <JogBtn label="Tilt back" onClick={() => onAngle(-1)}>
               <RotateCcw className="h-4 w-4" />

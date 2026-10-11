@@ -196,7 +196,7 @@ function Index() {
           {/* Jog flyout aligned with the rail control */}
           {mode && !locked && (
             <div className="absolute right-2 top-[330px]">
-              <ImplementJog mode={mode} state={imp} bladeFloat={bladeFloat} onToggleFloat={() => setBladeFloat((v) => !v)} onHeight={jogHeight} onAngle={jogAngle} />
+              <ImplementJog mode={mode} state={imp} bladeFloat={bladeFloat} onToggleFloat={() => setBladeFloat((v) => { if (!v) setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 })); return !v; })} onHeight={jogHeight} onAngle={jogAngle} />
             </div>
           )}
         </main>
