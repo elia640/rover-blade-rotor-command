@@ -9,7 +9,7 @@ function FloatBadge() {
 }
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
-import { LIMITS, BLADE_HALF_WIDTH_CM, bladeLowestEdge, type ImplementMode, type ImplementState } from "./implements";
+import { bladeLowestEdge, type ImplementMode, type ImplementState } from "./implements";
 
 interface Props {
   state: ImplementState;
@@ -44,43 +44,45 @@ function HeightBar({ value, min, max, active }: { value: number; min: number; ma
   );
 }
 
-/** Combined blade gauge: vertical position = height, rotation = tilt. */
-function BladeGauge({ height, angle, active }: { height: number; angle: number; active: boolean }) {
-  const { min, max } = LIMITS.bladeHeight;
-  const top = 6, bottom = 50;
-  const y = (v: number) => bottom - ((v - min) / (max - min)) * (bottom - top);
-  const zeroY = y(0);
-  const curY = y(height);
-  const below = height < 0;
-  const half = BLADE_HALF_WIDTH_CM * ((bottom - top) / (max - min));
-  const ticks = [min, 0, max / 2, max];
+/** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
+function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode }) {
+  const G = 64; // ground line
+  const k = 0.16; // px per cm
+  const bY = G - state.bladeHeight * k;
+  const rY = G - state.rotorHeight * k;
+  const bladeCls = bladeLowestEdge(state) < 0 ? "stroke-destructive" : mode === "blade" ? "stroke-active" : "stroke-muted-foreground";
+  const rotorCls = state.rotorHeight < 0 ? "stroke-destructive" : mode === "rotor" ? "stroke-active" : "stroke-muted-foreground";
+  const t = { transition: "all 200ms" };
   return (
-    <svg viewBox="0 0 96 56" preserveAspectRatio="xMinYMid meet" className="h-full min-w-0 flex-1" aria-hidden>
-      {/* scale */}
-      <line x1="10" y1={top} x2="10" y2={bottom} className="stroke-muted" strokeWidth="4" strokeLinecap="round" />
-      {ticks.map((t) => (
-        <line key={t} x1="6" x2="14" y1={y(t)} y2={y(t)} className="stroke-muted-foreground" strokeWidth="1" />
-      ))}
-      {/* ground (0) */}
-      <line x1="16" y1={zeroY} x2="92" y2={zeroY} className="stroke-muted-foreground" strokeWidth="1" strokeDasharray="2 3" />
-      {/* below-ground zone */}
-      <rect x="16" y={zeroY} width="76" height={bottom - zeroY} className="fill-destructive/10" />
-      {/* marker on scale */}
-      <circle cx="10" cy={curY} r="3" className={below ? "fill-destructive" : active ? "fill-active" : "fill-primary"} />
-      {/* blade line: positioned at height, rotated by tilt; any part below ground is drawn red */}
-      <defs>
-        <clipPath id="blade-below-ground">
-          <rect x="0" y={zeroY} width="96" height={56 - zeroY} />
-        </clipPath>
-      </defs>
-      {[false, true].map((red) => (
-        <g key={String(red)} clipPath={red ? "url(#blade-below-ground)" : undefined}>
-          <g style={{ transform: `translateY(${curY}px) rotate(${angle}deg)`, transformOrigin: "54px 0px", transition: "transform 200ms" }}>
-            <line x1={54 - half} y1="0" x2={54 + half} y2="0" className={red ? "stroke-destructive" : "stroke-primary"} strokeWidth="3" strokeLinecap="round" />
-            {!red && <circle cx="54" cy="0" r="2" className="fill-foreground" />}
-          </g>
+    <svg viewBox="0 0 170 80" className="h-full min-w-0 flex-1" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* ground */}
+      <line x1="0" y1={G} x2="170" y2={G} className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
+      <rect x="0" y={G} width="170" height={80 - G} className="fill-destructive/10" />
+      {/* vehicle body */}
+      <g className="stroke-muted-foreground" strokeWidth="1.5">
+        <rect x="46" y={G - 12} width="80" height="12" rx="6" />
+        {[54, 66, 78, 90, 102, 114].map((x) => <circle key={x} cx={x} cy={G - 6} r="3" />)}
+        <path d={`M50 ${G - 12} V${G - 26} H96 V${G - 12}`} />
+        <path d={`M96 ${G - 26} V${G - 46} H122 L124 ${G - 26} Z`} />
+        <line x1="100" y1={G - 42} x2="118" y2={G - 42} />
+        <path d={`M58 ${G - 26} V${G - 36}`} />
+        <path d={`M96 ${G - 26} H126 V${G - 12}`} />
+      </g>
+      {/* blade */}
+      <g className={bladeCls} strokeWidth="2" style={t}>
+        <line x1="50" y1={G - 8} x2="30" y2={bY - 4} />
+        <line x1="54" y1={G - 22} x2="30" y2={bY - 14} strokeWidth="1.2" />
+        <g style={{ ...t, transform: `rotate(${state.bladeAngle}deg)`, transformOrigin: `26px ${bY - 10}px`, transformBox: "view-box" }}>
+          <path d={`M30 ${bY - 22} Q20 ${bY - 12} 24 ${bY} L32 ${bY}`} strokeWidth="2.5" />
         </g>
-      ))}
+      </g>
+      {/* rotor / ripper */}
+      <g className={rotorCls} strokeWidth="2" style={t}>
+        <line x1="126" y1={G - 10} x2="146" y2={rY - 20} />
+        <line x1="126" y1={G - 20} x2="146" y2={rY - 28} />
+        <line x1="146" y1={rY - 30} x2="146" y2={rY - 2} strokeWidth="3" />
+        <path d={`M146 ${rY - 2} L141 ${rY}`} strokeWidth="2.5" />
+      </g>
     </svg>
   );
 }
@@ -144,44 +146,32 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             <span className="text-[10px] text-success">{mode ? `${mode.toUpperCase()} ACTIVE` : "READY"}</span>
           )}
         </div>
-        {focus === "blade" ? (
-          <div className="flex h-[136px] flex-col gap-1 px-1.5 py-0.5">
-            <span className="text-[9px] uppercase text-muted-foreground">Front implement</span>
-            <div className="flex h-[88px] items-center gap-2">
-              <BladeGauge height={state.bladeHeight} angle={state.bladeAngle} active={mode === "blade"} />
-              <div className="flex shrink-0 flex-col gap-1.5 leading-none">
-                <div>
-                  <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
-                    {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
-                  </div>
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">{bladeFloat ? "Height · above ground" : "Height"}</div>
-                </div>
-                <div>
-                  <div className={cn("text-lg font-bold tabular-nums", neg(bladeLowestEdge(state)))}>{fmtAngle(state.bladeAngle)}</div>
-                  <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
-                </div>
+        <div className="flex h-[136px] items-center gap-2 px-1.5 py-0.5">
+          <div className="flex w-14 shrink-0 flex-col gap-2 leading-none">
+            <span className="text-[9px] uppercase text-muted-foreground">Blade</span>
+            <div>
+              <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
+                {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
               </div>
+              <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
             </div>
-            {bladeFloat && (
-              <div className="flex items-center gap-1.5 rounded-sm bg-success/15 px-2 py-1 text-[10px] font-semibold text-success">
-                <Waves className="h-3.5 w-3.5" /> Float Blade Active
-              </div>
-            )}
+            <div>
+              <div className={cn("text-lg font-bold tabular-nums", neg(bladeLowestEdge(state)))}>{fmtAngle(state.bladeAngle)}</div>
+              <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
+            </div>
+            {bladeFloat && <FloatBadge />}
           </div>
-        ) : (
-          <div className="flex h-[136px] flex-col gap-1 px-1.5 py-0.5">
-            <span className="text-[9px] uppercase text-muted-foreground">Rear implement</span>
-            <div className="flex h-[88px] items-center gap-3">
-              <HeightBar value={state.rotorHeight} {...LIMITS.rotorHeight} active={mode === "rotor"} />
-              <div className="leading-none">
-                <div className={cn("text-xl font-bold tabular-nums", neg(state.rotorHeight))}>
-                  {state.rotorHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
-                </div>
-                <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
+          <D9Profile state={state} mode={mode} />
+          <div className="flex w-14 shrink-0 flex-col gap-2 text-right leading-none">
+            <span className="text-[9px] uppercase text-muted-foreground">Rotor</span>
+            <div>
+              <div className={cn("text-lg font-bold tabular-nums", neg(state.rotorHeight))}>
+                {state.rotorHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
               </div>
+              <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
             </div>
           </div>
-        )}
+        </div>
       </div>
       )}
     </div>
