@@ -9,7 +9,7 @@ function FloatBadge() {
 }
 import { cn } from "@/lib/utils";
 import { BladeIcon, RotorIcon } from "./icons";
-import { bladeLowestEdge, type ImplementMode, type ImplementState } from "./implements";
+import { bladeLowestEdge, bladeTiltBelow, bladeHeightBelow, type ImplementMode, type ImplementState } from "./implements";
 
 interface Props {
   state: ImplementState;
@@ -113,8 +113,8 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
         >
           <BladeIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">BLADE</span>
-          <span className={cn("tabular-nums", neg(state.bladeHeight))}>{state.bladeHeight}cm</span>
-          <span className={cn("tabular-nums", bladeLowestEdge(state) < 0 ? "text-destructive" : "text-muted-foreground")}>{fmtAngle(state.bladeAngle)}</span>
+          <span className={cn("tabular-nums", bladeHeightBelow(state) ? "text-destructive" : "text-foreground")}>{state.bladeHeight}cm</span>
+          <span className={cn("tabular-nums", bladeTiltBelow(state) ? "text-destructive" : "text-muted-foreground")}>{fmtAngle(state.bladeAngle)}</span>
           {bladeFloat && <FloatBadge />}
         </button>
         <span className="h-4 w-px bg-border" />
@@ -151,13 +151,13 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           <div className="flex w-11 shrink-0 flex-col gap-2 leading-none">
             <span className="text-[9px] uppercase text-muted-foreground">Blade</span>
             <div>
-              <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
+              <div className={cn("text-lg font-bold tabular-nums", bladeHeightBelow(state) ? "text-destructive" : "text-foreground")}>
                 {state.bladeHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
               </div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
             </div>
             <div>
-              <div className={cn("text-lg font-bold tabular-nums", neg(bladeLowestEdge(state)))}>{fmtAngle(state.bladeAngle)}</div>
+              <div className={cn("text-lg font-bold tabular-nums", bladeTiltBelow(state) ? "text-destructive" : "text-foreground")}>{fmtAngle(state.bladeAngle)}</div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">Tilt</div>
               <BladeFront state={state} active={mode === "blade"} />
             </div>
