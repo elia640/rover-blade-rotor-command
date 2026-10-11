@@ -58,14 +58,18 @@ function Index() {
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
+  const [hudFocus, setHudFocus] = useState<"blade" | "rotor">("blade");
+  const [bladeFloat, setBladeFloat] = useState(false);
   const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40 });
 
-  const jogHeight = (dir: 1 | -1) =>
+  const jogHeight = (dir: 1 | -1) => {
+    if (mode === "blade") setBladeFloat(false); // manual height change exits float mode
     setImp((s) =>
       mode === "blade"
         ? { ...s, bladeHeight: clamp(s.bladeHeight + dir * LIMITS.bladeHeight.step, LIMITS.bladeHeight.min, LIMITS.bladeHeight.max) }
         : { ...s, rotorHeight: clamp(s.rotorHeight + dir * LIMITS.rotorHeight.step, LIMITS.rotorHeight.min, LIMITS.rotorHeight.max) },
     );
+  };
   const jogAngle = (dir: 1 | -1) =>
     setImp((s) => ({ ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }));
 
@@ -186,13 +190,13 @@ function Index() {
 
           {/* Implements HUD — always visible, minimizable */}
           <div className="absolute right-3 top-3">
-            <ImplementHud state={imp} mode={mode} locked={locked} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
+            <ImplementHud state={imp} mode={mode} locked={locked} focus={hudFocus} onFocus={setHudFocus} bladeFloat={bladeFloat} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </div>
 
           {/* Jog flyout aligned with the rail control */}
           {mode && !locked && (
             <div className="absolute right-2 top-[330px]">
-              <ImplementJog mode={mode} onHeight={jogHeight} onAngle={jogAngle} />
+              <ImplementJog mode={mode} state={imp} bladeFloat={bladeFloat} onToggleFloat={() => setBladeFloat((v) => !v)} onHeight={jogHeight} onAngle={jogAngle} />
             </div>
           )}
         </main>
@@ -205,7 +209,7 @@ function Index() {
           <RailBtn active><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <ImplementControl mode={mode} locked={locked} onModeChange={setMode} onLockChange={setLocked} state={imp} />
+          <ImplementControl mode={mode} locked={locked} onModeChange={(m) => { setMode(m); if (m) setHudFocus(m); }} onLockChange={setLocked} state={imp} bladeFloat={bladeFloat} />
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
