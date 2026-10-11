@@ -27,42 +27,49 @@ const fmtAngle = (a: number) => `${a > 0 ? "+" : ""}${a}°`;
 
 /** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
 function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode }) {
-  const G = 64; // ground line
+  const G = 66; // ground line
   const k = 0.16; // px per cm
   const bY = G - state.bladeHeight * k;
   const rY = G - state.rotorHeight * k;
-  const bladeCls = bladeLowestEdge(state) < 0 ? "stroke-destructive" : mode === "blade" ? "stroke-active" : "stroke-muted-foreground";
-  const rotorCls = state.rotorHeight < 0 ? "stroke-destructive" : mode === "rotor" ? "stroke-active" : "stroke-muted-foreground";
+  const tone = (below: boolean, active: boolean) =>
+    below ? "fill-destructive stroke-destructive" : active ? "fill-active stroke-active" : "fill-primary/70 stroke-primary/70";
+  const bladeCls = tone(bladeLowestEdge(state) < 0, mode === "blade");
+  const rotorCls = tone(state.rotorHeight < 0, mode === "rotor");
   const t = { transition: "all 200ms" };
   return (
-    <svg viewBox="0 0 170 80" className="h-full min-w-0 flex-1" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
-      {/* ground */}
-      <line x1="0" y1={G} x2="170" y2={G} className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
+    <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" aria-hidden strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <linearGradient id="d9-body" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--muted-foreground)" stopOpacity="0.95" />
+          <stop offset="1" stopColor="var(--muted)" stopOpacity="0.95" />
+        </linearGradient>
+      </defs>
       <rect x="0" y={G} width="170" height={80 - G} className="fill-destructive/10" />
-      {/* vehicle body */}
-      <g className="stroke-muted-foreground" strokeWidth="1.5">
-        <rect x="46" y={G - 12} width="80" height="12" rx="6" />
-        {[54, 66, 78, 90, 102, 114].map((x) => <circle key={x} cx={x} cy={G - 6} r="3" />)}
-        <path d={`M50 ${G - 12} V${G - 26} H96 V${G - 12}`} />
-        <path d={`M96 ${G - 26} V${G - 46} H122 L124 ${G - 26} Z`} />
-        <line x1="100" y1={G - 42} x2="118" y2={G - 42} />
-        <path d={`M58 ${G - 26} V${G - 36}`} />
-        <path d={`M96 ${G - 26} H126 V${G - 12}`} />
-      </g>
-      {/* blade */}
-      <g className={bladeCls} strokeWidth="2" style={t}>
-        <line x1="50" y1={G - 8} x2="30" y2={bY - 4} />
-        <line x1="54" y1={G - 22} x2="30" y2={bY - 14} strokeWidth="1.2" />
-        <g style={{ ...t, transform: `rotate(${state.bladeAngle}deg)`, transformOrigin: `26px ${bY - 10}px`, transformBox: "view-box" }}>
-          <path d={`M30 ${bY - 22} Q20 ${bY - 12} 24 ${bY} L32 ${bY}`} strokeWidth="2.5" />
+      <line x1="0" y1={G} x2="170" y2={G} className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
+      {/* tracks */}
+      <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-background stroke-muted-foreground" strokeWidth="1.2" />
+      {[51, 63, 75, 87, 99, 111, 121].map((x) => <circle key={x} cx={x} cy={G - 6.5} r="3.6" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />)}
+      <path d={`M50 ${G - 13} L72 ${G - 22} H104 L122 ${G - 13} Z`} className="fill-muted-foreground/60" />
+      {/* engine hood + cab */}
+      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill="url(#d9-body)" />
+      <rect x="56" y={G - 38} width="3" height="8" rx="1" className="fill-muted-foreground" />
+      {[60, 68, 76, 84].map((x) => <line key={x} x1={x} y1={G - 28} x2={x} y2={G - 16} className="stroke-background/60" strokeWidth="1" />)}
+      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill="url(#d9-body)" />
+      <path d={`M100 ${G - 46} H121 L123 ${G - 33} H100 Z`} className="fill-info/30 stroke-background/70" strokeWidth="0.8" />
+      <line x1="94" y1={G - 51} x2="127" y2={G - 51} className="stroke-muted-foreground" strokeWidth="2" />
+      {/* blade: push arm + moldboard rotated by tilt */}
+      <g className={bladeCls} style={t}>
+        <path d={`M50 ${G - 9} L30 ${bY - 5}`} strokeWidth="3" fill="none" />
+        <path d={`M52 ${G - 24} L30 ${bY - 16}`} strokeWidth="1.6" fill="none" />
+        <g transform={`rotate(${state.bladeAngle} 27 ${bY - 11})`} style={t}>
+          <path d={`M32 ${bY - 25} Q18 ${bY - 14} 22 ${bY} H33 Q26 ${bY - 12} 35 ${bY - 22} Z`} strokeWidth="0.8" />
         </g>
       </g>
       {/* rotor / ripper */}
-      <g className={rotorCls} strokeWidth="2" style={t}>
-        <line x1="126" y1={G - 10} x2="146" y2={rY - 20} />
-        <line x1="126" y1={G - 20} x2="146" y2={rY - 28} />
-        <line x1="146" y1={rY - 30} x2="146" y2={rY - 2} strokeWidth="3" />
-        <path d={`M146 ${rY - 2} L141 ${rY}`} strokeWidth="2.5" />
+      <g className={rotorCls} style={t}>
+        <path d={`M127 ${G - 10} L146 ${rY - 20}`} strokeWidth="3" fill="none" />
+        <path d={`M127 ${G - 22} L146 ${rY - 28}`} strokeWidth="2" fill="none" />
+        <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
       </g>
     </svg>
   );
@@ -127,8 +134,8 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             <span className="text-[10px] text-success">{mode ? `${mode.toUpperCase()} ACTIVE` : "READY"}</span>
           )}
         </div>
-        <div className="flex h-[136px] items-center gap-2 px-1.5 py-0.5">
-          <div className="flex w-14 shrink-0 flex-col gap-2 leading-none">
+        <div className="flex h-[136px] items-center justify-between gap-1 px-1 py-0.5">
+          <div className="flex w-11 shrink-0 flex-col gap-2 leading-none">
             <span className="text-[9px] uppercase text-muted-foreground">Blade</span>
             <div>
               <div className={cn("text-lg font-bold tabular-nums", neg(state.bladeHeight))}>
@@ -143,7 +150,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             {bladeFloat && <FloatBadge />}
           </div>
           <D9Profile state={state} mode={mode} />
-          <div className="flex w-14 shrink-0 flex-col gap-2 text-right leading-none">
+          <div className="flex w-11 shrink-0 flex-col gap-2 text-right leading-none">
             <span className="text-[9px] uppercase text-muted-foreground">Rotor</span>
             <div>
               <div className={cn("text-lg font-bold tabular-nums", neg(state.rotorHeight))}>
