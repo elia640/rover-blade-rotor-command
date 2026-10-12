@@ -38,14 +38,25 @@ function BladeFront({ state, active }: { state: ImplementState; active: boolean 
   );
 }
 
-/** Rear view of the rotor shank: positive angle swings the tip to the vehicle's right. */
+/** Rear view: two cylinders hold the rotor; one extends while the other retracts, tilting the rotor side to side. */
 function RotorFront({ state, active }: { state: ImplementState; active: boolean }) {
-  const cls = state.rotorHeight < 0 ? "fill-destructive" : active ? "fill-active" : "fill-primary/70";
+  const cls = state.rotorHeight < 0 ? "fill-destructive stroke-destructive" : active ? "fill-active stroke-active" : "fill-primary/70 stroke-primary/70";
+  const a = (state.rotorAngle * Math.PI) / 180;
+  const cx = 22, cy = 13, half = 14; // rotor beam centre / half-length
+  const lx = cx - half * Math.cos(a), ly = cy - half * Math.sin(a);
+  const rx = cx + half * Math.cos(a), ry = cy + half * Math.sin(a);
   return (
-    <svg viewBox="0 0 44 16" className="ml-auto mt-1 h-4 w-11" aria-hidden>
-      <rect x="10" y="1" width="24" height="3" rx="1" className="fill-muted-foreground/60" />
-      <g transform={`rotate(${-state.rotorAngle} 22 3)`} style={{ transition: "transform 150ms" }}>
-        <rect x="20.5" y="3" width="3" height="12" rx="1" className={cls} />
+    <svg viewBox="0 0 44 20" className="ml-auto mt-1 h-5 w-11" aria-hidden strokeLinecap="round">
+      <rect x="4" y="1" width="36" height="3" rx="1" className="fill-muted-foreground/60" />
+      {/* cylinders: body (fixed) + rod (length follows the rotor) */}
+      {([[8, lx, ly], [36, rx, ry]] as const).map(([x, ex, ey], i) => (
+        <g key={i}>
+          <line x1={x} y1="4" x2={ex} y2={ey} className="stroke-muted-foreground" strokeWidth="1" />
+          <line x1={x} y1="4" x2={x + (ex - x) * 0.45} y2={4 + (ey - 4) * 0.45} className="stroke-muted-foreground" strokeWidth="3" />
+        </g>
+      ))}
+      <g className={cls} style={{ transition: "all 150ms" }}>
+        <line x1={lx} y1={ly} x2={rx} y2={ry} strokeWidth="3" />
       </g>
     </svg>
   );

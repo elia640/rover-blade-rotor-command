@@ -79,10 +79,10 @@ export function ImplementJog({ mode, state, bladeFloat, onToggleFloat, onHeight,
           <div className="mt-1 h-px w-12 bg-border" />
           <Readout value={`${state.rotorAngle > 0 ? "+" : ""}${state.rotorAngle}`} unit="°" label="Angle" />
           <div className="flex gap-1">
-            <JogBtn label="Rotor tip left" onClick={() => onAngle(-1)}>
+            <JogBtn label="Rotor tilt left (left cylinder extends)" onClick={() => onAngle(-1)}>
               <RotateCcw className="h-4 w-4" />
             </JogBtn>
-            <JogBtn label="Rotor tip right" onClick={() => onAngle(1)}>
+            <JogBtn label="Rotor tilt right (right cylinder extends)" onClick={() => onAngle(1)}>
               <RotateCw className="h-4 w-4" />
             </JogBtn>
           </div>
