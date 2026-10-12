@@ -38,6 +38,19 @@ function BladeFront({ state, active }: { state: ImplementState; active: boolean 
   );
 }
 
+/** Rear view of the rotor shank: positive angle swings the tip to the vehicle's right. */
+function RotorFront({ state, active }: { state: ImplementState; active: boolean }) {
+  const cls = state.rotorHeight < 0 ? "fill-destructive" : active ? "fill-active" : "fill-primary/70";
+  return (
+    <svg viewBox="0 0 44 16" className="ml-auto mt-1 h-4 w-11" aria-hidden>
+      <rect x="10" y="1" width="24" height="3" rx="1" className="fill-muted-foreground/60" />
+      <g transform={`rotate(${-state.rotorAngle} 22 3)`} style={{ transition: "transform 150ms" }}>
+        <rect x="20.5" y="3" width="3" height="12" rx="1" className={cls} />
+      </g>
+    </svg>
+  );
+}
+
 /** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
 function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode }) {
   const G = 66; // ground line
@@ -82,9 +95,7 @@ function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode
       <g className={rotorCls} style={t}>
         <path d={`M127 ${G - 10} L146 ${rY - 20}`} strokeWidth="3" fill="none" />
         <path d={`M127 ${G - 22} L146 ${rY - 28}`} strokeWidth="2" fill="none" />
-        <g transform={`rotate(${-state.rotorAngle} 146.5 ${rY - 29})`} style={t}>
-          <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
-        </g>
+        <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
       </g>
     </svg>
   );
@@ -178,6 +189,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             <div>
               <div className="text-lg font-bold tabular-nums text-foreground">{fmtAngle(state.rotorAngle)}</div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">Angle</div>
+              <RotorFront state={state} active={mode === "rotor"} />
             </div>
           </div>
         </div>
