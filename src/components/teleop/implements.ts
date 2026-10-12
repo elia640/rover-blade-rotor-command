@@ -4,12 +4,14 @@ export interface ImplementState {
   bladeHeight: number; // cm, relative to ground (negative = below ground)
   bladeAngle: number; // deg, tilt (positive = forward)
   rotorHeight: number; // cm
+  rotorAngle: number; // deg, shank pitch (positive = tooth forward)
 }
 
 export const LIMITS = {
-  bladeHeight: { min: -30, max: 120, step: 5 },
+  bladeHeight: { min: -30, max: 120, step: 2 },
   bladeAngle: { min: -20, max: 20, step: 1 },
   rotorHeight: { min: -30, max: 80, step: 5 },
+  rotorAngle: { min: -20, max: 20, step: 1 },
 } as const;
 
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));

@@ -60,7 +60,7 @@ function Index() {
   const [hudMin, setHudMin] = useState(false);
   const [hudFocus, setHudFocus] = useState<"blade" | "rotor">("blade");
   const [bladeFloat, setBladeFloat] = useState(false);
-  const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40 });
+  const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40, rotorAngle: 0 });
 
   const jogHeight = (dir: 1 | -1) => {
     if (mode === "blade") setBladeFloat(false); // manual height change exits float mode
@@ -70,8 +70,14 @@ function Index() {
         : { ...s, rotorHeight: clamp(s.rotorHeight + dir * LIMITS.rotorHeight.step, LIMITS.rotorHeight.min, LIMITS.rotorHeight.max) },
     );
   };
-  const jogAngle = (dir: 1 | -1) =>
-    setImp((s) => ({ ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }));
+  const jogAngle = (dir: 1 | -1) => {
+    if (mode === "blade") setBladeFloat(false); // manual tilt change exits float mode
+    setImp((s) =>
+      mode === "blade"
+        ? { ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }
+        : { ...s, rotorAngle: clamp(s.rotorAngle + dir * LIMITS.rotorAngle.step, LIMITS.rotorAngle.min, LIMITS.rotorAngle.max) },
+    );
+  };
 
   // Clicking anywhere outside the implement control / jog flyout closes the open implement
   useEffect(() => {
@@ -90,8 +96,8 @@ function Index() {
       if (locked || !mode) return;
       if (e.key === "ArrowUp") jogHeight(1);
       else if (e.key === "ArrowDown") jogHeight(-1);
-      else if (mode === "blade" && e.key === "]") jogAngle(1);
-      else if (mode === "blade" && e.key === "[") jogAngle(-1);
+      else if (e.key === "]") jogAngle(1);
+      else if (e.key === "[") jogAngle(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
