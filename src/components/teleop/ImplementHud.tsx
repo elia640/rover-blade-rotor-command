@@ -38,26 +38,16 @@ function BladeFront({ state, active }: { state: ImplementState; active: boolean 
   );
 }
 
-/** Rear view: two cylinders hold the rotor; one extends while the other retracts, tilting the rotor side to side. */
+/** Rotor seen face-on: the top is fixed, only the lower tip swings left/right with the angle. */
 function RotorFront({ state, active }: { state: ImplementState; active: boolean }) {
-  const cls = state.rotorHeight < 0 ? "fill-destructive stroke-destructive" : active ? "fill-active stroke-active" : "fill-primary/70 stroke-primary/70";
-  const a = (state.rotorAngle * Math.PI) / 180;
-  const cx = 22, cy = 13, half = 14; // rotor beam centre / half-length
-  const lx = cx - half * Math.cos(a), ly = cy - half * Math.sin(a);
-  const rx = cx + half * Math.cos(a), ry = cy + half * Math.sin(a);
+  const cls = state.rotorHeight < 0 ? "fill-destructive" : active ? "fill-active" : "fill-primary/70";
   return (
-    <svg viewBox="0 0 44 20" className="ml-auto mt-1 h-5 w-11" aria-hidden strokeLinecap="round">
-      <rect x="4" y="1" width="36" height="3" rx="1" className="fill-muted-foreground/60" />
-      {/* cylinders: body (fixed) + rod (length follows the rotor) */}
-      {([[8, lx, ly], [36, rx, ry]] as const).map(([x, ex, ey], i) => (
-        <g key={i}>
-          <line x1={x} y1="4" x2={ex} y2={ey} className="stroke-muted-foreground" strokeWidth="1" />
-          <line x1={x} y1="4" x2={x + (ex - x) * 0.45} y2={4 + (ey - 4) * 0.45} className="stroke-muted-foreground" strokeWidth="3" />
-        </g>
-      ))}
-      <g className={cls} style={{ transition: "all 150ms" }}>
-        <line x1={lx} y1={ly} x2={rx} y2={ry} strokeWidth="3" />
+    <svg viewBox="0 0 44 24" className="ml-auto mt-1 h-6 w-11" aria-hidden>
+      <line x1="22" y1="23" x2="22" y2="2" className="stroke-muted-foreground/50" strokeWidth="0.6" strokeDasharray="1.5 1.5" />
+      <g transform={`rotate(${-state.rotorAngle} 22 3)`} style={{ transition: "transform 150ms" }}>
+        <path d="M19 1 H25 V17 L23.5 23 H20.5 L19 17 Z" className={cls} />
       </g>
+      <circle cx="22" cy="3" r="1.3" className="fill-foreground" />
     </svg>
   );
 }
