@@ -4,7 +4,7 @@ export interface ImplementState {
   bladeHeight: number; // cm, relative to ground (negative = below ground)
   bladeAngle: number; // deg, tilt (positive = forward)
   rotorHeight: number; // cm
-  rotorAngle: number; // deg, side tilt via two opposing cylinders (positive = right side down)
+  rotorAngle: number; // deg, lower tip swing (positive = tip to the right)
 }
 
 export const LIMITS = {
