@@ -97,7 +97,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, sta
       </div>
       {btn("blade", BladeIcon, "Blade", <><span className={bladeHeightBelow(state) ? "text-destructive" : undefined}>{state.bladeHeight}cm</span><span className={bladeTiltBelow(state) ? "text-destructive" : undefined}>{state.bladeAngle > 0 ? "+" : ""}{state.bladeAngle}°</span>{bladeFloat && <span className="mt-0.5 rounded-sm bg-success/25 px-1 text-[8px] font-bold uppercase text-success">Float</span>}</>)}
       <div className="mx-1 h-px bg-border" />
-      {btn("rotor", RotorIcon, "Rotor", <span className={state.rotorHeight < 0 ? "text-destructive" : undefined}>{state.rotorHeight}cm</span>)}
+      {btn("rotor", RotorIcon, "Rotor", <><span className={state.rotorHeight < 0 ? "text-destructive" : undefined}>{state.rotorHeight}cm</span><span>{state.rotorAngle > 0 ? "+" : ""}{state.rotorAngle}°</span></>)}
     </div>
   );
 }

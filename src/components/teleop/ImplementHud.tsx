@@ -82,7 +82,9 @@ function D9Profile({ state, mode }: { state: ImplementState; mode: ImplementMode
       <g className={rotorCls} style={t}>
         <path d={`M127 ${G - 10} L146 ${rY - 20}`} strokeWidth="3" fill="none" />
         <path d={`M127 ${G - 22} L146 ${rY - 28}`} strokeWidth="2" fill="none" />
-        <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
+        <g transform={`rotate(${-state.rotorAngle} 146.5 ${rY - 29})`} style={t}>
+          <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
+        </g>
       </g>
     </svg>
   );
@@ -128,6 +130,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           <RotorIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">ROTOR</span>
           <span className={cn("tabular-nums", neg(state.rotorHeight))}>{state.rotorHeight}cm</span>
+          <span className="tabular-nums text-muted-foreground">{fmtAngle(state.rotorAngle)}</span>
         </button>
         <button
           type="button"
@@ -171,6 +174,10 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
                 {state.rotorHeight}<span className="ml-0.5 text-xs font-medium text-muted-foreground">cm</span>
               </div>
               <div className="mt-0.5 text-[10px] text-muted-foreground">Height</div>
+            </div>
+            <div>
+              <div className="text-lg font-bold tabular-nums text-foreground">{fmtAngle(state.rotorAngle)}</div>
+              <div className="mt-0.5 text-[10px] text-muted-foreground">Angle</div>
             </div>
           </div>
         </div>
