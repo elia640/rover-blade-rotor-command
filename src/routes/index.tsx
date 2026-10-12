@@ -73,6 +73,17 @@ function Index() {
   const jogAngle = (dir: 1 | -1) =>
     setImp((s) => ({ ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }));
 
+  // Clicking anywhere outside the implement control / jog flyout closes the open implement
+  useEffect(() => {
+    if (!mode) return;
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as Element | null)?.closest?.("[data-implement-ui]")) return;
+      setMode(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [mode]);
+
   // Keyboard: arrows jog the active implement, [ ] tilt the blade
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -195,7 +206,7 @@ function Index() {
 
           {/* Jog flyout aligned with the rail control */}
           {mode && !locked && (
-            <div className="absolute right-2 top-[330px]">
+            <div data-implement-ui className="absolute right-2 top-[330px]">
               <ImplementJog mode={mode} state={imp} bladeFloat={bladeFloat} onToggleFloat={() => setBladeFloat((v) => { if (!v) setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 })); return !v; })} onHeight={jogHeight} onAngle={jogAngle} />
             </div>
           )}
@@ -209,7 +220,7 @@ function Index() {
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <ImplementControl mode={mode} locked={locked} onModeChange={(m) => { setMode(m); if (m) setHudFocus(m); }} onLockChange={setLocked} state={imp} bladeFloat={bladeFloat} />
+          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={(m) => { setMode(m); if (m) setHudFocus(m); }} onLockChange={setLocked} state={imp} bladeFloat={bladeFloat} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
