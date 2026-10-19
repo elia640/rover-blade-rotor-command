@@ -36,7 +36,7 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
         <div className="border-t border-border" />
         {(["pitch", "roll"] as const).map((key) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="capitalize text-muted-foreground">Vehicle {key}</span><output className="tabular-nums">{attitude[key]}°</output>
-          <input aria-label={`Vehicle ${key}`} type="range" min={-20} max={20} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
+          <input aria-label={`Vehicle ${key}`} type="range" min={key === "pitch" ? -40 : -60} max={key === "pitch" ? 40 : 60} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
         </label>)}
       </div>
       <svg viewBox="0 0 64 34" className="mx-auto mt-2 h-10 w-20 text-primary" aria-label="Rotor simulation preview">

@@ -21,10 +21,13 @@ describe("Blade command selection", () => {
 
 describe("Vehicle attitude visualization", () => {
   it("pitch rotates the D9 around its track center", () => {
-    expect(vehicleProfileTransform({ pitch: 12, roll: 0 })).toContain("rotate(-12)");
+    expect(vehicleProfileTransform({ pitch: 12, roll: 0 })).toContain("rotate(-12");
   });
-  it("roll changes the projected profile", () => {
-    expect(vehicleProfileTransform({ pitch: 0, roll: 15 })).toContain("skewX(15)");
-    expect(vehicleProfileTransform({ pitch: 0, roll: 15 })).not.toBe(vehicleProfileTransform({ pitch: 0, roll: 0 }));
+  it("roll does not change the side profile", () => {
+    expect(vehicleProfileTransform({ pitch: 0, roll: 15 })).toBe(vehicleProfileTransform({ pitch: 0, roll: 0 }));
   });
 });
+import { pitchExceeded, rollExceeded } from "@/components/teleop/implements";
+import { test as t2, expect as e2 } from "vitest";
+t2("pitch red beyond ±25°", () => { e2(pitchExceeded(25)).toBe(false); e2(pitchExceeded(26)).toBe(true); e2(pitchExceeded(-26)).toBe(true); });
+t2("roll red beyond ±45°", () => { e2(rollExceeded(45)).toBe(false); e2(rollExceeded(46)).toBe(true); e2(rollExceeded(-46)).toBe(true); });
