@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import {
   X, ChevronLeft, ChevronRight, Video, Expand, Shrink, UserRound, ArrowUp, ArrowDown,
-  ArrowLeft, ArrowRight, Plus, Minus, Home, Lock, Unlock, Sun, Thermometer, VideoOff,
+  ArrowLeft, ArrowRight, Plus, Minus, Home, Lock, Unlock, Sun, Thermometer, VideoOff, Contrast,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import popFeed from "@/assets/pop-feed.jpg";
 import rotorFeed from "@/assets/rotor-feed.jpg";
 
 export type CameraSource = "pop" | "rotor";
-type Palette = "hot" | "cold" | "black" | "white";
+/** Thermal polarity: "white" = hot shown white, "black" = hot shown black. */
+type Polarity = "white" | "black";
 
 interface Props {
   rotorOnly: boolean;
@@ -20,41 +21,59 @@ interface Props {
 }
 
 const BASE_W = 340;
-const VEHICLE_HEADING = 70; // simulated vehicle heading (deg, field)
-const PAL_FILTER: Record<Palette, string> = {
-  white: "grayscale(1)",
-  black: "grayscale(1) invert(1)",
-  hot: "grayscale(1) sepia(1) saturate(4) hue-rotate(-20deg)",
-  cold: "grayscale(1) sepia(1) saturate(3) hue-rotate(170deg)",
-};
+const VEHICLE_HEADING = 332; // simulated vehicle heading (deg, field)
+const pad3 = (n: number) => String(Math.round(((n % 360) + 360) % 360)).padStart(3, "0");
 
-/** Top-down compass: static vehicle, camera azimuth vs vehicle and FOV vs field (360°). */
-function AzimuthDial({ az, fov }: { az: number; fov: number }) {
-  const field = (VEHICLE_HEADING + az + 360) % 360;
-  const r = 34, c = 40;
-  const pt = (deg: number, rad: number) => {
-    const a = ((deg - 90) * Math.PI) / 180;
-    return `${c + rad * Math.cos(a)},${c + rad * Math.sin(a)}`;
-  };
-  const wedge = `M${c},${c} L${pt(field - fov / 2, r)} A${r},${r} 0 0 1 ${pt(field + fov / 2, r)} Z`;
+/** Top-down D9 silhouette, nose (blade) up. */
+function D9Top({ c }: { c: number }) {
   return (
-    <div className="flex flex-col items-center">
-      <svg viewBox="0 0 80 80" className="h-24 w-24">
-        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--muted-foreground)" strokeWidth={1} />
-        {[0, 90, 180, 270].map((d, i) => (
-          <text key={d} x={pt(d, r - 6).split(",")[0]} y={Number(pt(d, r - 6).split(",")[1] ?? 0) + 2.5} fontSize={7} textAnchor="middle" fill="var(--muted-foreground)">{"NESW"[i]}</text>
-        ))}
-        <path d={wedge} fill="var(--active)" fillOpacity={0.35} stroke="var(--active)" strokeWidth={0.8} />
-        <line x1={c} y1={c} x2={pt(field, r).split(",")[0]} y2={pt(field, r).split(",")[1]} stroke="var(--primary)" strokeWidth={1.4} />
-        <g transform={`rotate(${VEHICLE_HEADING} ${c} ${c})`}>
-          <rect x={c - 5} y={c - 9} width={10} height={18} rx={1.5} fill="var(--header1)" stroke="var(--foreground)" strokeWidth={0.8} />
-          <rect x={c - 7} y={c - 12} width={14} height={2.5} fill="var(--foreground)" />
+    <g stroke="var(--foreground)" strokeWidth={0.6} strokeLinejoin="round">
+      <rect x={c - 11} y={c - 13} width={22} height={4} rx={1} fill="var(--info)" />
+      <rect x={c - 8} y={c - 9} width={4} height={18} rx={1} fill="var(--header1)" />
+      <rect x={c + 4} y={c - 9} width={4} height={18} rx={1} fill="var(--header1)" />
+      <rect x={c - 4} y={c - 8} width={8} height={9} fill="var(--active)" />
+      <rect x={c - 4.5} y={c + 1} width={9} height={7} rx={0.8} fill="var(--primary)" />
+      <rect x={c - 2} y={c + 8} width={4} height={3} fill="var(--header1)" />
+    </g>
+  );
+}
+
+/** Compass in vehicle frame: vehicle nose fixed up, compass rotates with heading. */
+function AzimuthDial({ az, fov }: { az: number; fov: number }) {
+  const r = 46, c = 50;
+  const pt = (deg: number, rad: number): [number, number] => {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return [c + rad * Math.cos(a), c + rad * Math.sin(a)];
+  };
+  const [x1, y1] = pt(az - fov / 2, r);
+  const [x2, y2] = pt(az + fov / 2, r);
+  const [ax, ay] = pt(az, r - 6);
+  const field = VEHICLE_HEADING + az;
+  return (
+    <div className="relative h-[124px] w-[124px] shrink-0">
+      <svg viewBox="0 0 100 100" className="h-full w-full">
+        <circle cx={c} cy={c} r={r} fill="var(--background)" stroke="var(--active)" strokeOpacity={0.6} />
+        <g transform={`rotate(${-VEHICLE_HEADING} ${c} ${c})`}>
+          {Array.from({ length: 36 }, (_, i) => {
+            const [a, b] = pt(i * 10, r);
+            const [d, e] = pt(i * 10, r - (i % 9 === 0 ? 5 : 2.5));
+            return <line key={i} x1={a} y1={b} x2={d} y2={e} stroke="var(--muted-foreground)" strokeWidth={0.5} />;
+          })}
+          {["N", "E", "S", "W"].map((l, i) => {
+            const [x, y] = pt(i * 90, r - 10);
+            return <text key={l} x={x} y={y + 2.5} fontSize={8} fontWeight={700} textAnchor="middle" fill="var(--muted-foreground)" transform={`rotate(${VEHICLE_HEADING} ${x} ${y})`}>{l}</text>;
+          })}
         </g>
+        <path d={`M${c},${c} L${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`} fill="var(--success)" fillOpacity={0.3} stroke="var(--success)" strokeWidth={0.8} />
+        <line x1={c} y1={c} x2={ax} y2={ay} stroke="var(--active)" strokeWidth={1.6} />
+        <circle cx={ax} cy={ay} r={2} fill="var(--active)" />
+        <circle cx={c} cy={c} r={15} fill="var(--panel)" stroke="var(--success)" strokeWidth={1.2} />
+        <D9Top c={c} />
       </svg>
-      <div className="text-[10px] leading-tight text-muted-foreground">
-        AZ <b className="text-foreground">{String(Math.round((az + 360) % 360)).padStart(3, "0")}°</b> veh ·
-        {" "}<b className="text-foreground">{String(Math.round(field)).padStart(3, "0")}°</b> field
-      </div>
+      <div className="pointer-events-none absolute -left-1 top-0 text-[9px] leading-tight text-muted-foreground">From<br /><b className="text-success">{pad3(field - fov / 2)}°</b></div>
+      <div className="pointer-events-none absolute -right-1 top-0 text-right text-[9px] leading-tight text-muted-foreground">To<br /><b className="text-success">{pad3(field + fov / 2)}°</b></div>
+      <div className="pointer-events-none absolute -left-1 bottom-0 text-[9px] leading-tight text-muted-foreground">Nose<br /><b className="text-foreground">{pad3(VEHICLE_HEADING)}°</b></div>
+      <div className="pointer-events-none absolute -right-1 bottom-0 text-right text-[9px] leading-tight text-muted-foreground">Cam<br /><b className="text-active">{pad3(az)}°</b></div>
     </div>
   );
 }
@@ -66,10 +85,9 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   const [big, setBig] = useState(false);
   const [zoom, setZoom] = useState(1.5);
   const [az, setAz] = useState(0);
-  const [tilt, setTilt] = useState(0);
   const [stowed, setStowed] = useState(false);
   const [thermal, setThermal] = useState(false);
-  const [palette, setPalette] = useState<Palette>("white");
+  const [polarity, setPolarity] = useState<Polarity>("white");
   const [contrast, setContrast] = useState(100);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
   const controlOpen = hasControl && src === "pop";
@@ -90,13 +108,17 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   const onUp = () => { drag.current = null; };
   const toggle = () => setSrc((s) => (s === "pop" ? "rotor" : "pop"));
 
-  const pad = (Icon: typeof ArrowUp, label: string, onClick: () => void) => (
-    <Button variant="outline" size="icon" aria-label={label} disabled={stowed} onClick={onClick} className="h-9 w-9 border-active/60 bg-panel text-foreground">
+  const key = "h-10 w-10 rounded-md border border-active/60 bg-gradient-to-b from-header1 to-panel text-foreground shadow-inner [&_svg]:size-5";
+  const btn = (Icon: typeof ArrowUp, label: string, onClick: () => void, opts?: { disabled?: boolean; pressed?: boolean; className?: string }) => (
+    <Button variant="ghost" size="icon" aria-label={label} title={label} aria-pressed={opts?.pressed} disabled={opts?.disabled ?? stowed} onClick={onClick}
+      className={cn(key, opts?.pressed && "border-active bg-gradient-active shadow-glow-active", opts?.className)}>
       <Icon />
     </Button>
   );
   const popStowed = src === "pop" && stowed;
-  const filter = src === "pop" && thermal ? `${PAL_FILTER[palette]} contrast(${contrast}%)` : `contrast(${contrast}%)`;
+  const filter = src === "pop" && thermal
+    ? `grayscale(1) ${polarity === "black" ? "invert(1)" : ""} contrast(${contrast}%)`
+    : `contrast(${contrast}%)`;
 
   return (
     <div className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: big ? BASE_W * 1.3 : BASE_W }}>
@@ -108,7 +130,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
         <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-8 w-8"><ChevronLeft /></Button>
         <Video className="mx-1 h-4 w-4 text-muted-foreground" />
         <Button variant="ghost" size="icon" aria-label="Next camera" onClick={toggle} className="h-8 w-8"><ChevronRight /></Button>
-        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "ROTOR"}{src === "pop" && thermal && <span className="ml-2 text-xs text-warning">IR · {palette.toUpperCase()}</span>}</span>
+        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "ROTOR"}{src === "pop" && thermal && <span className="ml-2 text-xs text-warning">IR · {polarity === "white" ? "WHITE HOT" : "BLACK HOT"}</span>}</span>
         <Button variant="ghost" size="icon" aria-label={big ? "Shrink card" : "Enlarge card"} aria-pressed={big} onClick={() => setBig((b) => !b)} className="h-9 w-10 rounded-none border-l border-info/60">
           {big ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
         </Button>
@@ -135,43 +157,46 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
         </div>
       )}
       {controlOpen && (
-        <div className="space-y-2 border-t-2 border-info bg-drawer p-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="grid grid-cols-3 gap-1">
-              <span />{pad(ArrowUp, "Tilt up", () => setTilt((t) => Math.min(30, t + 5)))}<span />
-              {pad(ArrowLeft, "Pan left", () => setAz((a) => (a - 10 + 360) % 360))}
-              <Button variant="outline" size="icon" aria-label={stowed ? "Unlock camera" : "Lock and stow camera"} aria-pressed={stowed} onClick={() => setStowed((s) => !s)}
-                className={cn("h-9 w-9 border-active/60", stowed ? "bg-destructive/30 text-destructive" : "bg-panel text-active")}>
-                {stowed ? <Lock /> : <Unlock />}
-              </Button>
-              {pad(ArrowRight, "Pan right", () => setAz((a) => (a + 10) % 360))}
-              <span />{pad(ArrowDown, "Tilt down", () => setTilt((t) => Math.max(-90, t - 5)))}<span />
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              {pad(Plus, "Zoom in", () => setZoom((z) => Math.min(30, +(z + 0.5).toFixed(1))))}
-              <span className="text-xs font-bold">x{zoom}</span>
-              {pad(Minus, "Zoom out", () => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1))))}
-            </div>
-            <AzimuthDial az={az} fov={fov} />
-          </div>
-          <div className="flex items-center gap-1">
-            <Button variant="outline" size="sm" disabled={stowed} aria-pressed={thermal} onClick={() => setThermal((t) => !t)} className="h-8 gap-1 border-active/60 bg-panel px-2 text-xs">
-              {thermal ? <><Thermometer /> IR</> : <><Sun /> Day</>}
+        <div className="flex items-center justify-between gap-2 overflow-x-auto border-t-2 border-info bg-drawer p-2">
+          {/* 3×3 pad */}
+          <div className="grid shrink-0 grid-cols-3 gap-1.5">
+            {btn(Home, "Home — face vehicle front", () => setAz(0))}
+            {btn(ArrowUp, "Tilt up", () => {})}
+            {btn(thermal ? Thermometer : Sun, thermal ? "Thermal camera (switch to day)" : "Day camera (switch to thermal)", () => setThermal((t) => !t), { pressed: thermal })}
+            {btn(ArrowLeft, "Pan left", () => setAz((a) => (a - 10 + 360) % 360))}
+            {btn(stowed ? Lock : Unlock, stowed ? "Unlock camera" : "Lock and stow camera", () => setStowed((s) => !s), {
+              disabled: false, pressed: stowed, className: stowed ? "border-destructive text-destructive bg-destructive/20 shadow-none" : "text-active",
+            })}
+            {btn(ArrowRight, "Pan right", () => setAz((a) => (a + 10) % 360))}
+            <Button variant="ghost" size="icon" disabled={stowed || !thermal} onClick={() => setPolarity((p) => (p === "white" ? "black" : "white"))}
+              aria-label={polarity === "white" ? "White hot (switch to black hot)" : "Black hot (switch to white hot)"} title="Thermal polarity"
+              className={cn(key, "relative overflow-hidden p-0")}>
+              <span className={cn("absolute inset-y-1 left-1 w-1/2 rounded-l-sm", polarity === "white" ? "bg-foreground" : "bg-background")} />
+              <span className={cn("absolute inset-y-1 right-1 w-1/2 rounded-r-sm", polarity === "white" ? "bg-background" : "bg-foreground")} />
+              <span className="relative text-[8px] font-bold text-warning">HOT</span>
             </Button>
-            {(["hot", "cold", "black", "white"] as Palette[]).map((p) => (
-              <Button key={p} variant="outline" size="sm" disabled={stowed || !thermal} aria-pressed={palette === p} onClick={() => setPalette(p)}
-                className={cn("h-8 flex-1 px-1 text-[10px] uppercase", palette === p && thermal ? "bg-gradient-active text-foreground" : "border-active/40 bg-panel text-muted-foreground")}>
-                {p}
-              </Button>
-            ))}
-            {pad(Home, "Home — face vehicle front", () => { setAz(0); setTilt(0); })}
+            {btn(ArrowDown, "Tilt down", () => {})}
+            <span />
           </div>
-          <label className="flex items-center gap-2 text-[10px] uppercase text-muted-foreground">
-            Contrast
-            <input type="range" min={50} max={200} value={contrast} disabled={stowed} onChange={(e) => setContrast(+e.target.value)} className="flex-1 accent-[var(--active)]" aria-label="Contrast" />
-            <span className="w-8 text-right text-foreground">{contrast}%</span>
-          </label>
-          <div className="text-[10px] text-muted-foreground">Tilt <b className="text-foreground">{tilt}°</b> · FOV <b className="text-foreground">{fov}°</b></div>
+
+          <AzimuthDial az={az} fov={fov} />
+
+          {/* Contrast bar */}
+          <div className="flex shrink-0 flex-col items-center gap-1">
+            <Contrast className="h-4 w-4 text-muted-foreground" />
+            <input type="range" min={50} max={200} value={contrast} disabled={stowed} onChange={(e) => setContrast(+e.target.value)} aria-label="Contrast"
+              className="h-24 w-4 accent-[var(--active)] [writing-mode:vertical-lr] [direction:rtl]" />
+            <span className="text-[9px] text-muted-foreground">{contrast}%</span>
+          </div>
+
+          {/* Zoom */}
+          <div className="flex shrink-0 flex-col items-center gap-1.5">
+            {btn(Plus, "Zoom in", () => setZoom((z) => Math.min(30, +(z + 0.5).toFixed(1))))}
+            <div className="flex h-10 w-10 flex-col items-center justify-center rounded-md border border-active/40 bg-panel text-[10px] leading-tight">
+              <b className="text-xs">x{zoom}</b>Zoom
+            </div>
+            {btn(Minus, "Zoom out", () => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1))))}
+          </div>
         </div>
       )}
     </div>
