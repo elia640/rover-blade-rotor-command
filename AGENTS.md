@@ -11,3 +11,5 @@
 
 - Keep blade subcommand transitions in the browser-safe implements module so exclusivity and tilt cycling are testable independently of rendering.
 - Keep vehicle attitude separate from implement state and pass it into the video HUD; rotor telemetry must not drive the HUD profile.
+- Keep simulation inputs in a separate in-page panel, with rotor preview confined to that panel, so operator controls and blade-only telemetry retain their meaning.
+- Reuse CommandIcon for rail subcommands and selected-command HUD feedback so their visual language stays consistent.

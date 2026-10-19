@@ -12,6 +12,7 @@ export const vehicleProfileTransform = ({ pitch, roll }: VehicleAttitude) =>
 export interface ImplementState {
   bladeHeight: number; // cm, relative to ground (negative = below ground)
   bladeAngle: number; // deg, tilt (positive = forward)
+  bladePitch?: number; // deg, fore/aft moldboard pitch
   rotorHeight: number; // cm
   rotorAngle: number; // deg, lower tip swing (positive = tip to the right)
 }
