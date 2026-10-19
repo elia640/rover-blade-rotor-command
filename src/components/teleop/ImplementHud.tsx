@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BladeIcon } from "./icons";
 import { CommandIcon } from "./CommandIcon";
+import { D9Model } from "./D9Model";
 import type { BladeCommand } from "./implements";
 import { bladeLowestEdge, bladeTiltBelow, bladeHeightBelow, type ImplementMode, type ImplementState, type VehicleAttitude, vehicleProfileTransform, pitchExceeded, rollExceeded } from "./implements";
 
@@ -49,63 +50,6 @@ function VehicleRear({ roll }: { roll: number }) {
       <g transform={`rotate(${roll} 22 20)`} className={bad ? "fill-destructive" : "fill-muted-foreground"} style={{ transition: "transform 200ms" }}>
         <rect x="6" y="15" width="8" height="5" rx="1" /><rect x="30" y="15" width="8" height="5" rx="1" />
         <rect x="9" y="10" width="26" height="5" rx="1" /><rect x="15" y="3" width="14" height="7" rx="1" opacity="0.8" />
-      </g>
-    </svg>
-  );
-}
-
-/** Side profile of the D9: blade (front, left) and rotor (rear, right) move with their heights. */
-function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: ImplementMode; attitude: VehicleAttitude }) {
-  const G = 66; // ground line
-  const k = 0.16; // px per cm
-  const bY = G - state.bladeHeight * k;
-  const rY = G - 8; // rotor height is intentionally not visualized
-  const tone = (below: boolean, active: boolean) =>
-    below ? "fill-destructive stroke-destructive" : active ? "fill-active stroke-active" : "fill-primary/70 stroke-primary/70";
-  const bladeCls = tone(bladeLowestEdge(state) < 0, mode === "blade");
-  const rotorCls = tone(false, mode === "rotor");
-  const t = { transition: "all 200ms" };
-  const danger = pitchExceeded(attitude.pitch) || rollExceeded(attitude.roll);
-  return (
-    <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" style={{ transform: `perspective(220px) rotateX(${-attitude.roll}deg)`, transition: "transform 200ms" }} aria-hidden strokeLinecap="round" strokeLinejoin="round">
-      <defs>
-        <linearGradient id="d9-body" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--muted-foreground)" stopOpacity="0.95" />
-          <stop offset="1" stopColor="var(--muted)" stopOpacity="0.95" />
-        </linearGradient>
-      </defs>
-      <g transform={vehicleProfileTransform(attitude)} className="motion-safe:transition-transform motion-safe:duration-200">
-      <line x1="-60" y1={G} x2="230" y2={G} className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
-      {/* far side (3D depth), revealed by roll */}
-      {attitude.roll !== 0 && <g transform={`translate(${Math.abs(attitude.roll) * 0.12} ${-attitude.roll * 0.22})`} opacity="0.55" style={t}>
-        <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />
-        <path d={`M48 ${G - 13} V${G - 31} H98 V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} className="fill-muted-foreground/50" />
-      </g>}
-      {/* tracks */}
-      <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-background" stroke={danger ? "var(--destructive)" : "var(--muted-foreground)"} strokeWidth={danger ? 2.4 : 1.2} />
-      {[51, 63, 75, 87, 99, 111, 121].map((x) => <circle key={x} cx={x} cy={G - 6.5} r="3.6" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />)}
-      <path d={`M50 ${G - 13} L72 ${G - 22} H104 L122 ${G - 13} Z`} className="fill-muted-foreground/60" />
-      {/* engine hood + cab */}
-      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="2.4" />
-      <rect x="56" y={G - 38} width="3" height="8" rx="1" className="fill-muted-foreground" />
-      {[60, 68, 76, 84].map((x) => <line key={x} x1={x} y1={G - 28} x2={x} y2={G - 16} className="stroke-background/60" strokeWidth="1" />)}
-      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="2.4" />
-      <path d={`M100 ${G - 46} H121 L123 ${G - 33} H100 Z`} className="fill-info/30 stroke-background/70" strokeWidth="0.8" />
-      <line x1="94" y1={G - 51} x2="127" y2={G - 51} className="stroke-muted-foreground" strokeWidth="2" />
-      {/* blade: push arm + moldboard rotated by tilt */}
-      <g className={bladeCls} style={t}>
-        <path d={`M50 ${G - 9} L30 ${bY - 5}`} strokeWidth="3" fill="none" />
-        <path d={`M52 ${G - 24} L30 ${bY - 16}`} strokeWidth="1.6" fill="none" />
-        <g transform={`rotate(${state.bladePitch ?? 0} 28 ${bY - 12})`}>
-          <path d={`M32 ${bY - 25} Q18 ${bY - 14} 22 ${bY} H33 Q26 ${bY - 12} 35 ${bY - 22} Z`} strokeWidth="0.8" />
-        </g>
-      </g>
-      {/* rotor / ripper */}
-      <g className={rotorCls} style={t}>
-        <path d={`M127 ${G - 10} L146 ${rY - 20}`} strokeWidth="3" fill="none" />
-        <path d={`M127 ${G - 22} L146 ${rY - 28}`} strokeWidth="2" fill="none" />
-        <path d={`M144 ${rY - 31} H149 V${rY - 3} L141 ${rY} L144 ${rY - 5} Z`} strokeWidth="0.6" />
-      </g>
       </g>
     </svg>
   );
@@ -151,7 +95,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
               </div>
             </div>
             <div className="flex w-[150px] shrink-0 flex-col items-center self-center">
-              <D9Profile state={state} mode={mode} attitude={attitude} />
+              <D9Model state={state} mode={mode} attitude={attitude} />
               {command && <div aria-label="Selected blade command" className={cn("flex h-7 items-center gap-1 text-[9px] font-semibold", command === "float" ? "text-success" : "text-primary")}>
                 <CommandIcon command={command} className="h-7 w-7" />
                 {command === "float" ? "Float Blade Active" : command === "pitch" ? "Blade pitch" : command === "tilt-left" ? "Tilt left" : "Tilt both directions"}
