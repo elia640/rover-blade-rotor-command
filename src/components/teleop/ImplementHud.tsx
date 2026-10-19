@@ -67,7 +67,7 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
   const t = { transition: "all 200ms" };
   const danger = pitchExceeded(attitude.pitch);
   return (
-    <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" aria-hidden strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" style={{ transform: `perspective(220px) rotateX(${-attitude.roll}deg)`, transition: "transform 200ms" }} aria-hidden strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <linearGradient id="d9-body" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--muted-foreground)" stopOpacity="0.95" />
@@ -82,10 +82,10 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
       {[51, 63, 75, 87, 99, 111, 121].map((x) => <circle key={x} cx={x} cy={G - 6.5} r="3.6" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />)}
       <path d={`M50 ${G - 13} L72 ${G - 22} H104 L122 ${G - 13} Z`} className="fill-muted-foreground/60" />
       {/* engine hood + cab */}
-      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill={danger ? "var(--destructive)" : "url(#d9-body)"} />
+      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="1.4" />
       <rect x="56" y={G - 38} width="3" height="8" rx="1" className="fill-muted-foreground" />
       {[60, 68, 76, 84].map((x) => <line key={x} x1={x} y1={G - 28} x2={x} y2={G - 16} className="stroke-background/60" strokeWidth="1" />)}
-      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill={danger ? "var(--destructive)" : "url(#d9-body)"} />
+      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="1.4" />
       <path d={`M100 ${G - 46} H121 L123 ${G - 33} H100 Z`} className="fill-info/30 stroke-background/70" strokeWidth="0.8" />
       <line x1="94" y1={G - 51} x2="127" y2={G - 51} className="stroke-muted-foreground" strokeWidth="2" />
       {/* blade: push arm + moldboard rotated by tilt */}
@@ -131,7 +131,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             {locked ? <span className="flex items-center gap-1 text-[10px] text-warning"><Lock className="h-3 w-3" /> LOCKED</span>
               : <span className="text-[10px] text-success">{bladeFloat ? "FLOAT BLADE ACTIVE" : mode ? `${mode.toUpperCase()} ACTIVE` : "READY"}</span>}
           </div>
-          <div className="flex h-[136px] items-center justify-between gap-1 px-1 py-0.5">
+          <div className="flex h-[136px] items-start justify-between gap-1 px-1 py-0.5">
             <div className="flex w-11 shrink-0 flex-col gap-2 leading-none">
               <span className="text-[9px] uppercase text-muted-foreground">Blade</span>
               <div>
@@ -146,7 +146,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
                 <BladeFront state={state} active={mode === "blade"} />
               </div>
             </div>
-            <div className="flex w-[150px] shrink-0 flex-col items-center">
+            <div className="flex w-[150px] shrink-0 flex-col items-center self-center">
               <D9Profile state={state} mode={mode} attitude={attitude} />
               {command && <div aria-label="Selected blade command" className={cn("flex h-7 items-center gap-1 text-[9px] font-semibold", command === "float" ? "text-success" : "text-primary")}>
                 <CommandIcon command={command} className="h-7 w-7" />
@@ -156,7 +156,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
             <div className="flex w-11 shrink-0 flex-col gap-3 text-right leading-none">
               <span className="text-[9px] uppercase text-muted-foreground">Vehicle</span>
               <div><div className={cn("text-lg font-bold tabular-nums", pitchExceeded(attitude.pitch) && "text-destructive")}>{fmtAngle(attitude.pitch)}</div><div className="mt-1 text-[10px] text-muted-foreground">Pitch</div></div>
-              <div><div className={cn("text-lg font-bold tabular-nums", rollExceeded(attitude.roll) && "text-destructive")}>{fmtAngle(attitude.roll)}</div><div className="mt-1 text-[10px] text-muted-foreground">Roll</div><VehicleRear roll={attitude.roll} /></div>
+              <div><div className={cn("text-lg font-bold tabular-nums", rollExceeded(attitude.roll) && "text-destructive")}>{fmtAngle(attitude.roll)}</div><div className="mt-1 text-[10px] text-muted-foreground">Roll</div></div>
             </div>
           </div>
         </div>
