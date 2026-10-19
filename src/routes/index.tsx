@@ -11,6 +11,8 @@ import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
+import { CameraPanel } from "@/components/teleop/CameraPanel";
+import { RotorIcon } from "@/components/teleop/icons";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
@@ -40,10 +42,13 @@ function useClock() {
   return t;
 }
 
-function RailBtn({ children, active, className }: { children: React.ReactNode; active?: boolean; className?: string }) {
+function RailBtn({ children, active, className, onClick, label }: { children: React.ReactNode; active?: boolean; className?: string; onClick?: () => void; label?: string }) {
   return (
     <button
       type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={onClick ? !!active : undefined}
       className={cn(
         "flex h-11 w-full items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
         active && "bg-gradient-active text-foreground shadow-glow-active",
@@ -64,7 +69,9 @@ function Index() {
   const bladeFloat = command === "float";
   const [attitude, setAttitude] = useState<VehicleAttitude>({ pitch: 0, roll: 0 });
   const [simulationOpen, setSimulationOpen] = useState(false);
-  const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); };
+  const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
+  const [camControl, setCamControl] = useState(false);
+  const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); if (next) setCamControl(false); };
   const changeCommand = (requested: "float" | "tilt" | "pitch") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
@@ -247,10 +254,15 @@ function Index() {
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={setLocked} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
-            <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
-            <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Rotor camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Bot className="h-5 w-5" /></RailBtn>
           </div>
+          {camPanel && (
+            <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
+              onTakeControl={(take) => { setCamControl(take); if (take) { setMode(null); setCommand(null); } }}
+              onClose={() => { setCamPanel(null); setCamControl(false); }} />
+          )}
         </nav>
       </div>
 
