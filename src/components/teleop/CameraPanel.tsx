@@ -130,7 +130,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
         <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-8 w-8"><ChevronLeft /></Button>
         <Video className="mx-1 h-4 w-4 text-muted-foreground" />
         <Button variant="ghost" size="icon" aria-label="Next camera" onClick={toggle} className="h-8 w-8"><ChevronRight /></Button>
-        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "ROTOR"}{src === "pop" && thermal && <span className="ml-2 text-xs text-warning">IR · {polarity === "white" ? "WHITE HOT" : "BLACK HOT"}</span>}</span>
+        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "ROTOR"}</span>
         <Button variant="ghost" size="icon" aria-label={big ? "Shrink card" : "Enlarge card"} aria-pressed={big} onClick={() => setBig((b) => !b)} className="h-9 w-10 rounded-none border-l border-info/60">
           {big ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
         </Button>
