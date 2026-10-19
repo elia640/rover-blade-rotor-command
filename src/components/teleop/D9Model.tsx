@@ -2,7 +2,7 @@ import { bladeLowestEdge, pitchExceeded, rollExceeded, type ImplementMode, type 
 
 type V = [number, number, number];
 type P2 = [number, number];
-type Part = { poly: P2[]; z: [number, number]; fill: string; frame?: boolean; tilt?: boolean };
+type Part = { poly: P2[]; z: [number, number]; fill: string; frame?: boolean; tilt?: boolean; track?: boolean };
 const box = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -16,7 +16,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const danger = pitchExceeded(attitude.pitch) || rollExceeded(attitude.roll);
   const bY = state.bladeHeight * 0.012;
   const bladeFill = bladeLowestEdge(state) < 0 ? "var(--destructive)" : mode === "blade" ? "var(--active)" : "var(--primary)";
-  const T = (zz: [number, number]): Part => ({ poly: [[-3.5, 0.6], [-3.0, 0], [2.9, 0], [3.4, 0.6], [2.5, 2.0], [-3.0, 1.15]], z: zz, fill: "var(--muted)", frame: true });
+  const T = (zz: [number, number]): Part => ({ poly: [[-3.5, 0.6], [-3.0, 0], [2.9, 0], [3.4, 0.6], [2.5, 2.0], [-3.0, 1.15]], z: zz, fill: "var(--muted)", frame: true, track: true });
   const parts: Part[] = [
     T([-2, -1.2]),
     { poly: [[-3.1, 1.1], [1, 1.1], [1, 2.7], [-2.6, 2.7], [-3.1, 2.3]], z: [-1.1, 1.1], fill: "var(--muted-foreground)", frame: true },
@@ -38,12 +38,12 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
     if (tilt) { v = [v[0], v[1] - bY - 0.8, v[2]]; v = rotX(v, rad(-state.bladeAngle)); v = [v[0], v[1] + bY + 0.8, v[2]]; }
     v = rotZ(v, rad(-attitude.pitch));
     v = rotX(v, rad(-attitude.roll));
-    v = rotY(v, rad(-10));
-    return rotX(v, rad(8));
+    v = rotY(v, rad(0));
+    return rotX(v, rad(0));
   };
   const S = 14, CX = 80, CY = 68;
   const toS = (v: V) => `${(CX + v[0] * S).toFixed(1)},${(CY - v[1] * S).toFixed(1)}`;
-  const faces: { pts: string; z: number; fill: string; op: number; frame?: boolean }[] = [];
+  const faces: { pts: string; z: number; fill: string; op: number; frame?: boolean; track?: boolean }[] = [];
   for (const part of parts) {
     const n0 = part.poly.length;
     const vs: V[] = [...part.poly.map(([x, y]) => xf([x, y, part.z[0]], part.tilt)), ...part.poly.map(([x, y]) => xf([x, y, part.z[1]], part.tilt))];
@@ -56,7 +56,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
       const len = Math.hypot(...n) || 1;
       if (Math.abs(n[2] / len) < 1e-3) continue;
       const light = Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / len;
-      faces.push({ pts: f.map((i) => toS(vs[i]!)).join(" "), z: f.reduce((s, i) => s + vs[i]![2], 0) / f.length, fill: part.fill, op: 0.35 + 0.6 * light, frame: !!part.frame });
+      faces.push({ pts: f.map((i) => toS(vs[i]!)).join(" "), z: f.reduce((s, i) => s + vs[i]![2], 0) / f.length, fill: part.fill, op: 0.35 + 0.6 * light, frame: !!part.frame, track: !!part.track });
     }
   }
   const wheel = (cx: number, cy: number, r: number) => Array.from({ length: 14 }, (_, i) => toS(xf([cx + r * Math.cos(i * Math.PI / 7), cy + r * Math.sin(i * Math.PI / 7), 2.02]))).join(" ");
@@ -68,9 +68,9 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
       <polygon points={ground} fill="none" className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
       {faces.map((f, i) => (
         <polygon key={i} points={f.pts} fill={f.fill} fillOpacity={f.op}
-          stroke={danger && f.frame ? "var(--destructive)" : "var(--background)"} strokeWidth={danger && f.frame ? 1.6 : 0.3} strokeOpacity={danger && f.frame ? 1 : 0.6} />
+          stroke={danger && f.frame ? "var(--destructive)" : f.track ? "var(--foreground)" : "var(--background)"} strokeWidth={danger && f.frame ? 1.6 : f.track ? 1.1 : 0.3} strokeOpacity={danger && f.frame ? 1 : f.track ? 0.85 : 0.6} />
       ))}
-      {wheels.map(([x, y, r]) => <polygon key={`${x}${y}`} points={wheel(x, y, r)} fill="var(--muted-foreground)" fillOpacity="0.8" stroke="var(--background)" strokeWidth="0.4" />)}
+      {wheels.map(([x, y, r]) => <polygon key={`${x}${y}`} points={wheel(x, y, r)} fill="var(--muted-foreground)" fillOpacity="0.9" stroke="var(--foreground)" strokeOpacity="0.7" strokeWidth="0.6" />)}
     </svg>
   );
 }
