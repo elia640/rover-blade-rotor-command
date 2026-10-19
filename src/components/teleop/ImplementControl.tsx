@@ -100,8 +100,8 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, com
       {btn("rotor", RotorIcon, "Rotor")}
       <div className="mx-1 h-px bg-border" />
       {btn("blade", BladeIcon, "Blade")}
+      {mode === "blade" && !locked && <ImplementJog command={command} onCommand={onCommand} />}
     </div>
-    {mode === "blade" && !locked && <ImplementJog command={command} onCommand={onCommand} />}
     </div>
   );
 }

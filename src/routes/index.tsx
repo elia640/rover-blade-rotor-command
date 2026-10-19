@@ -10,6 +10,9 @@ import camera from "@/assets/camera-feed.jpg";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
+import { SimulationPanel } from "@/components/teleop/SimulationPanel";
+import { Button } from "@/components/ui/button";
+import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
 
 export const Route = createFileRoute("/")({
@@ -59,11 +62,13 @@ function Index() {
   const [hudMin, setHudMin] = useState(false);
   const [command, setCommand] = useState<BladeCommand>(null);
   const bladeFloat = command === "float";
-  const [attitude] = useState<VehicleAttitude>({ pitch: 0, roll: 0 });
+  const [attitude, setAttitude] = useState<VehicleAttitude>({ pitch: 0, roll: 0 });
+  const [simulationOpen, setSimulationOpen] = useState(false);
   const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); };
   const changeCommand = (requested: "float" | "tilt" | "pitch") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
+    if (next) setHudMin(false);
     if (next === "float") setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 }));
   };
   const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40, rotorAngle: 0 });
@@ -215,7 +220,20 @@ function Index() {
 
           {/* Implements HUD — always visible, minimizable */}
           <div className="absolute right-3 top-3">
-            <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
+            <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
+          </div>
+          <div data-implement-ui className="absolute bottom-3 right-3 max-w-[calc(100%-24px)]">
+            {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
+              onImplement={(key, value) => {
+                if (key === "bladeHeight" || key === "bladeAngle" || key === "bladePitch") {
+                  if (bladeFloat) setCommand(null);
+                }
+                setImp((s) => ({ ...s, [key]: value }));
+              }}
+              onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
+              onClose={() => setSimulationOpen(false)}
+              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); }}
+            /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
         </main>

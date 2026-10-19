@@ -1,0 +1,50 @@
+import { RotateCcw, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LIMITS, type ImplementState, type VehicleAttitude } from "./implements";
+
+interface Props {
+  state: ImplementState;
+  attitude: VehicleAttitude;
+  onImplement: (key: keyof ImplementState, value: number) => void;
+  onAttitude: (key: keyof VehicleAttitude, value: number) => void;
+  onReset: () => void;
+  onClose: () => void;
+}
+
+export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose }: Props) {
+  const fields = [
+    { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
+    { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
+    { key: "bladePitch" as const, label: "Blade pitch", unit: "°", min: -20, max: 20, step: 1 },
+    { key: "rotorHeight" as const, label: "Rotor height", unit: "cm", ...LIMITS.rotorHeight },
+    { key: "rotorAngle" as const, label: "Rotor angle", unit: "°", ...LIMITS.rotorAngle },
+  ];
+  return (
+    <section aria-label="Value simulation" data-implement-ui className="w-[280px] max-w-full rounded-md border border-input bg-panel/95 p-3 text-xs shadow-glow-active backdrop-blur-sm">
+      <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
+        <span className="font-semibold text-primary">SIMULATION</span>
+        <div className="flex gap-1">
+          <Button variant="ghost" size="icon" className="size-6" aria-label="Reset simulation" title="Reset simulation" onClick={onReset}><RotateCcw /></Button>
+          <Button variant="ghost" size="icon" className="size-6" aria-label="Close simulation" title="Close simulation" onClick={onClose}><X /></Button>
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        {fields.map(({ key, label, unit, min, max, step }) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
+          <span className="text-muted-foreground">{label}</span><output className="tabular-nums">{state[key] ?? 0}{unit}</output>
+          <input aria-label={label} type="range" min={min} max={max} step={step} value={state[key] ?? 0} onChange={(e) => onImplement(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
+        </label>)}
+        <div className="border-t border-border" />
+        {(["pitch", "roll"] as const).map((key) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
+          <span className="capitalize text-muted-foreground">Vehicle {key}</span><output className="tabular-nums">{attitude[key]}°</output>
+          <input aria-label={`Vehicle ${key}`} type="range" min={-20} max={20} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
+        </label>)}
+      </div>
+      <svg viewBox="0 0 64 34" className="mx-auto mt-2 h-10 w-20 text-primary" aria-label="Rotor simulation preview">
+        <line x1="5" y1="28" x2="59" y2="28" className="stroke-muted-foreground" strokeDasharray="2 2" />
+        <g transform={`translate(0 ${-state.rotorHeight * .08}) rotate(${-state.rotorAngle} 32 5)`} className={state.rotorHeight < 0 ? "fill-destructive" : "fill-primary"}>
+          <path d="M29 4 H35 V22 L33 28 H31 L29 22 Z" />
+        </g>
+      </svg>
+    </section>
+  );
+}

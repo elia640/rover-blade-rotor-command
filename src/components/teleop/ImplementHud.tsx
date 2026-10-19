@@ -10,6 +10,8 @@ function FloatBadge() {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BladeIcon } from "./icons";
+import { CommandIcon } from "./CommandIcon";
+import type { BladeCommand } from "./implements";
 import { bladeLowestEdge, bladeTiltBelow, bladeHeightBelow, type ImplementMode, type ImplementState, type VehicleAttitude, vehicleProfileTransform } from "./implements";
 
 interface Props {
@@ -20,6 +22,7 @@ interface Props {
   onToggleMinimize: () => void;
   attitude: VehicleAttitude;
   bladeFloat: boolean;
+  command: BladeCommand;
 }
 
 const fmtAngle = (a: number) => `${a > 0 ? "+" : ""}${a}°`;
@@ -74,7 +77,7 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
       <g className={bladeCls} style={t}>
         <path d={`M50 ${G - 9} L30 ${bY - 5}`} strokeWidth="3" fill="none" />
         <path d={`M52 ${G - 24} L30 ${bY - 16}`} strokeWidth="1.6" fill="none" />
-        <g>
+        <g transform={`rotate(${state.bladePitch ?? 0} 28 ${bY - 12})`}>
           <path d={`M32 ${bY - 25} Q18 ${bY - 14} 22 ${bY} H33 Q26 ${bY - 12} 35 ${bY - 22} Z`} strokeWidth="0.8" />
         </g>
       </g>
@@ -90,7 +93,7 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
 }
 
 /** Always-on telemetry of both implements, overlaid on the video. */
-export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, attitude, bladeFloat }: Props) {
+export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize, attitude, bladeFloat, command }: Props) {
   return (
     <div className="w-fit rounded-lg border border-border bg-hud text-xs text-foreground backdrop-blur-sm">
       <div className="flex items-center justify-between gap-1 p-0.5">
@@ -128,7 +131,13 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
                 <BladeFront state={state} active={mode === "blade"} />
               </div>
             </div>
-            <D9Profile state={state} mode={mode} attitude={attitude} />
+            <div className="flex w-[150px] shrink-0 flex-col items-center">
+              <D9Profile state={state} mode={mode} attitude={attitude} />
+              {command && <div aria-label="Selected blade command" className={cn("flex h-7 items-center gap-1 text-[9px] font-semibold", command === "float" ? "text-success" : "text-primary")}>
+                <CommandIcon command={command} className="h-7 w-7" />
+                {command === "float" ? "Float Blade Active" : command === "pitch" ? "Blade pitch" : command === "tilt-left" ? "Tilt left" : "Tilt both directions"}
+              </div>}
+            </div>
             <div className="flex w-11 shrink-0 flex-col gap-3 text-right leading-none">
               <span className="text-[9px] uppercase text-muted-foreground">Vehicle</span>
               <div><div className="text-lg font-bold tabular-nums">{fmtAngle(attitude.pitch)}</div><div className="mt-1 text-[10px] text-muted-foreground">Pitch</div></div>
