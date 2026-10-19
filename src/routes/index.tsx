@@ -252,7 +252,7 @@ function Index() {
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={setLocked} command={command} onCommand={changeCommand} /></div>
+          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Rotor camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
@@ -260,7 +260,7 @@ function Index() {
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
-              onTakeControl={(take) => { setCamControl(take); if (take) { setMode(null); setCommand(null); } }}
+              onTakeControl={(take) => { setCamControl(take); if (take) { setMode(null); setCommand(null); setLocked(true); } }}
               onClose={() => { setCamPanel(null); setCamControl(false); }} />
           )}
         </nav>
