@@ -42,7 +42,7 @@ function AzimuthDial({ az, fov }: { az: number; fov: number }) {
       <svg viewBox="0 0 80 80" className="h-24 w-24">
         <circle cx={c} cy={c} r={r} fill="none" stroke="var(--muted-foreground)" strokeWidth={1} />
         {[0, 90, 180, 270].map((d, i) => (
-          <text key={d} x={pt(d, r - 6).split(",")[0]} y={+pt(d, r - 6).split(",")[1] + 2.5} fontSize={7} textAnchor="middle" fill="var(--muted-foreground)">{"NESW"[i]}</text>
+          <text key={d} x={pt(d, r - 6).split(",")[0]} y={Number(pt(d, r - 6).split(",")[1] ?? 0) + 2.5} fontSize={7} textAnchor="middle" fill="var(--muted-foreground)">{"NESW"[i]}</text>
         ))}
         <path d={wedge} fill="var(--active)" fillOpacity={0.35} stroke="var(--active)" strokeWidth={0.8} />
         <line x1={c} y1={c} x2={pt(field, r).split(",")[0]} y2={pt(field, r).split(",")[1]} stroke="var(--primary)" strokeWidth={1.4} />
