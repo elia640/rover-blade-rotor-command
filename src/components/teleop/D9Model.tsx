@@ -48,14 +48,19 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   ];
   const xf = (p: V, tilt?: boolean): V => {
     let v = p;
-    if (tilt) { v = [v[0], v[1] - bY - 0.8, v[2]]; v = rotX(v, rad(-state.bladeAngle)); v = [v[0], v[1] + bY + 0.8, v[2]]; }
+    if (tilt) { v = [v[0], v[1] - bY - 0.8, v[2]]; v = rotX(v, rad(-state.bladeAngle)); v = [v[0] + 4.5, v[1] + 0.5, v[2]]; v = rotZ(v, rad(state.bladePitch ?? 0)); v = [v[0] - 4.5, v[1] + bY + 0.3, v[2]]; }
     v = rotZ(v, rad(-attitude.pitch));
     v = rotX(v, rad(-attitude.roll));
     v = rotY(v, rad(0));
     return rotX(v, rad(0));
   };
   const S = 12, CX = 86, CY = 69;
-  const toS = (v: V) => `${(CX + v[0] * S).toFixed(1)},${(CY - v[1] * S).toFixed(1)}`;
+  const bb = [Infinity, Infinity, -Infinity, -Infinity];
+  const toS = (v: V) => {
+    const x = CX + v[0] * S, y = CY - v[1] * S;
+    bb[0] = Math.min(bb[0]!, x); bb[1] = Math.min(bb[1]!, y); bb[2] = Math.max(bb[2]!, x); bb[3] = Math.max(bb[3]!, y);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  };
   const faces: { pts: string; z: number; fill: string; op: number; frame?: boolean; track?: boolean }[] = [];
   for (const part of parts) {
     const n0 = part.poly.length;
@@ -75,9 +80,10 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const wheel = (cx: number, cy: number, r: number) => Array.from({ length: 14 }, (_, i) => toS(xf([cx + r * Math.cos(i * Math.PI / 7), cy + r * Math.sin(i * Math.PI / 7), 2.02]))).join(" ");
   const wheels: [number, number, number][] = [[-3.0, 0.6, 0.5], [2.9, 0.6, 0.45], [2.55, 1.65, 0.62], ...[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((x): [number, number, number] => [x, 0.34, 0.28])];
   faces.sort((a, b) => a.z - b.z);
+  const pad = 3, fit = [bb[0]! - pad, bb[1]! - pad, bb[2]! - bb[0]! + pad * 2, bb[3]! - bb[1]! + pad * 2];
   const ground = ([[-6, 0, -3], [5, 0, -3], [5, 0, 3], [-6, 0, 3]] as V[]).map((p) => toS(xf(p))).join(" ");
   return (
-    <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" aria-label="Vehicle 3D view" strokeLinejoin="round">
+    <svg viewBox={fit.map((n) => n.toFixed(1)).join(" ")} className="h-[96px] w-[150px] shrink-0 overflow-hidden" aria-label="Vehicle 3D view" strokeLinejoin="round">
       <polygon points={ground} fill="none" className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
       {faces.map((f, i) => (
         <polygon key={i} points={f.pts} fill={`color-mix(in srgb, ${f.fill} ${Math.round(f.op * 100)}%, var(--background))`}
