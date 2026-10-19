@@ -45,7 +45,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
     const vs: V[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => xf([i & 4 ? x1 : x0, i & 2 ? y1 : y0, i & 1 ? z1 : z0], part.tilt));
     for (const f of FACES) {
       const [a, b, c] = f.map((i) => vs[i]!) as [V, V, V];
-      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const u: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w: V = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const n: V = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
       const len = Math.hypot(...n) || 1;
       const nz = n[2] / len;
