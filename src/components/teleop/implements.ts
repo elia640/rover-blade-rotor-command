@@ -6,8 +6,12 @@ export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt
   return current === command ? null : command;
 };
 export interface VehicleAttitude { pitch: number; roll: number }
-export const vehicleProfileTransform = ({ pitch, roll }: VehicleAttitude) =>
-  `translate(86 53) rotate(${-pitch}) scale(1 ${Math.cos(roll * Math.PI / 180)}) skewX(${roll}) translate(-86 -53)`;
+export const vehicleProfileTransform = ({ pitch }: VehicleAttitude) =>
+  `rotate(${-pitch} 86 53)`;
+export const PITCH_LIMIT_DEG = 25;
+export const ROLL_LIMIT_DEG = 45;
+export const pitchExceeded = (pitch: number) => Math.abs(pitch) > PITCH_LIMIT_DEG;
+export const rollExceeded = (roll: number) => Math.abs(roll) > ROLL_LIMIT_DEG;
 
 export interface ImplementState {
   bladeHeight: number; // cm, relative to ground (negative = below ground)
