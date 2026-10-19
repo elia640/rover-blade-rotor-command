@@ -68,7 +68,6 @@ function Index() {
   const changeCommand = (requested: "float" | "tilt" | "pitch") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
-    if (next) setHudMin(false);
     if (next === "float") setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 }));
   };
   const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40, rotorAngle: 0 });
