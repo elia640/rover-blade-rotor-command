@@ -65,7 +65,7 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
   const bladeCls = tone(bladeLowestEdge(state) < 0, mode === "blade");
   const rotorCls = tone(false, mode === "rotor");
   const t = { transition: "all 200ms" };
-  const danger = pitchExceeded(attitude.pitch);
+  const danger = pitchExceeded(attitude.pitch) || rollExceeded(attitude.roll);
   return (
     <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" style={{ transform: `perspective(220px) rotateX(${-attitude.roll}deg)`, transition: "transform 200ms" }} aria-hidden strokeLinecap="round" strokeLinejoin="round">
       <defs>
