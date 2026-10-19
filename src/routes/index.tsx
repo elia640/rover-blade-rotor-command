@@ -10,8 +10,7 @@ import camera from "@/assets/camera-feed.jpg";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
-import { ImplementJog } from "@/components/teleop/ImplementJog";
-import { LIMITS, clamp, type ImplementMode, type ImplementState } from "@/components/teleop/implements";
+import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -58,12 +57,19 @@ function Index() {
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
-  const [hudFocus, setHudFocus] = useState<"blade" | "rotor">("blade");
-  const [bladeFloat, setBladeFloat] = useState(false);
+  const [command, setCommand] = useState<BladeCommand>(null);
+  const bladeFloat = command === "float";
+  const [attitude] = useState<VehicleAttitude>({ pitch: 0, roll: 0 });
+  const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); };
+  const changeCommand = (requested: "float" | "tilt" | "pitch") => {
+    const next = nextBladeCommand(command, requested);
+    setCommand(next);
+    if (next === "float") setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 }));
+  };
   const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40, rotorAngle: 0 });
 
   const jogHeight = (dir: 1 | -1) => {
-    if (mode === "blade") setBladeFloat(false); // manual height change exits float mode
+    if (mode === "blade") setCommand(null); // manual height change exits float mode
     setImp((s) =>
       mode === "blade"
         ? { ...s, bladeHeight: clamp(s.bladeHeight + dir * LIMITS.bladeHeight.step, LIMITS.bladeHeight.min, LIMITS.bladeHeight.max) }
@@ -71,7 +77,7 @@ function Index() {
     );
   };
   const jogAngle = (dir: 1 | -1) => {
-    if (mode === "blade") setBladeFloat(false); // manual tilt change exits float mode
+    if (bladeFloat) setCommand(null); // manual tilt exits float mode
     setImp((s) =>
       mode === "blade"
         ? { ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }
@@ -85,6 +91,7 @@ function Index() {
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element | null)?.closest?.("[data-implement-ui]")) return;
       setMode(null);
+      setCommand(null);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
@@ -94,10 +101,11 @@ function Index() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (locked || !mode) return;
-      if (e.key === "ArrowUp") jogHeight(1);
-      else if (e.key === "ArrowDown") jogHeight(-1);
-      else if (e.key === "]") jogAngle(1);
-      else if (e.key === "[") jogAngle(-1);
+      if (mode !== "blade") return;
+      if (command === "tilt-both" || command === "tilt-left") {
+        const dir = e.key === "ArrowLeft" || e.key === "[" ? -1 : e.key === "ArrowRight" || e.key === "]" ? 1 : 0;
+        if (dir && (command === "tilt-both" || dir === -1)) jogAngle(dir);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -207,15 +215,9 @@ function Index() {
 
           {/* Implements HUD — always visible, minimizable */}
           <div className="absolute right-3 top-3">
-            <ImplementHud state={imp} mode={mode} locked={locked} focus={hudFocus} onFocus={setHudFocus} bladeFloat={bladeFloat} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
+            <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </div>
 
-          {/* Jog flyout aligned with the rail control */}
-          {mode && !locked && (
-            <div data-implement-ui className="absolute right-2 top-[330px]">
-              <ImplementJog mode={mode} state={imp} bladeFloat={bladeFloat} onToggleFloat={() => setBladeFloat((v) => { if (!v) setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 })); return !v; })} onHeight={jogHeight} onAngle={jogAngle} />
-            </div>
-          )}
         </main>
 
         {/* Right rail */}
@@ -226,7 +228,7 @@ function Index() {
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={(m) => { setMode(m); if (m) setHudFocus(m); }} onLockChange={setLocked} state={imp} bladeFloat={bladeFloat} /></div>
+          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={setLocked} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn><Navigation className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Crosshair className="h-5 w-5 text-success" /></RailBtn>
