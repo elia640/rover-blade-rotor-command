@@ -1,3 +1,3 @@
-- [ ] Update exclusive blade modes and rotor selection.
-- [ ] Update blade-only HUD and vehicle attitude visualization.
-- [ ] Test mode rules and verify operator flow.
+- [x] Update exclusive blade modes and rotor selection.
+- [x] Update blade-only HUD and vehicle attitude visualization.
+- [x] Test mode rules and verify operator flow.
