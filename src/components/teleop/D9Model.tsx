@@ -42,9 +42,9 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const faces: { pts: string; z: number; fill: string; op: number; frame?: boolean }[] = [];
   for (const part of parts) {
     const [x0, x1, y0, y1, z0, z1] = part.box;
-    const vs = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => xf([i & 4 ? x1 : x0, i & 2 ? y1 : y0, i & 1 ? z1 : z0], part.tilt));
+    const vs: V[] = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => xf([i & 4 ? x1 : x0, i & 2 ? y1 : y0, i & 1 ? z1 : z0], part.tilt));
     for (const f of FACES) {
-      const [a, b, c] = f.map((i) => vs[i]);
+      const [a, b, c] = f.map((i) => vs[i]!) as [V, V, V];
       const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       const n: V = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
       const len = Math.hypot(...n) || 1;
@@ -52,7 +52,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
       if (Math.abs(nz) < 1e-3) continue;
       const sign = Math.sign(nz);
       const light = Math.max(0, sign * (n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / len);
-      faces.push({ pts: f.map((i) => toS(vs[i])).join(" "), z: f.reduce((s, i) => s + vs[i][2], 0) / 4, fill: part.fill, op: 0.35 + 0.6 * light, frame: part.frame });
+      faces.push({ pts: f.map((i) => toS(vs[i]!)).join(" "), z: f.reduce((s, i) => s + vs[i]![2], 0) / 4, fill: part.fill, op: 0.35 + 0.6 * light, frame: !!part.frame });
     }
   }
   faces.sort((a, b) => a.z - b.z);
