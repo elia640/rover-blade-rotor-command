@@ -23,6 +23,8 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const parts: Part[] = [
     T([-2, -1.2]),
     { poly: [[-3.1, 1.1], [0.4, 1.1], [0.4, 3.0], [-2.8, 3.0]], z: [-1.1, 1.1], fill: body, frame: true },
+    { poly: box(-3.4, -2.9, 1.0, 3.0), z: [-1.0, 1.0], fill: body, frame: true },
+    { poly: box(-3.0, 1.0, 0.9, 1.3), z: [-1.9, 1.9], fill: body },
     { poly: box(0.2, 3.3, 1.1, 2.7), z: [-1.3, 1.3], fill: body, frame: true },
     { poly: box(-3.0, -2.3, 1.1, 3.7), z: [-1.4, -1.0], fill: body },
     { poly: box(-3.0, -2.3, 1.1, 3.7), z: [1.0, 1.4], fill: body },
@@ -67,7 +69,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
       const len = Math.hypot(...n) || 1;
       if (Math.abs(n[2] / len) < 1e-3) continue;
       const light = Math.abs(n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / len;
-      faces.push({ pts: f.map((i) => toS(vs[i]!)).join(" "), z: f.reduce((s, i) => s + vs[i]![2], 0) / f.length, fill: part.fill, op: 0.35 + 0.6 * light, frame: !!part.frame, track: !!part.track });
+      faces.push({ pts: f.map((i) => toS(vs[i]!)).join(" "), z: f.reduce((s, i) => s + vs[i]![2], 0) / f.length, fill: part.fill, op: 0.55 + 0.45 * light, frame: !!part.frame, track: !!part.track });
     }
   }
   const wheel = (cx: number, cy: number, r: number) => Array.from({ length: 14 }, (_, i) => toS(xf([cx + r * Math.cos(i * Math.PI / 7), cy + r * Math.sin(i * Math.PI / 7), 2.02]))).join(" ");
@@ -78,10 +80,10 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
     <svg viewBox="8 6 150 70" className="h-[96px] w-[150px] shrink-0" aria-label="Vehicle 3D view" strokeLinejoin="round">
       <polygon points={ground} fill="none" className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
       {faces.map((f, i) => (
-        <polygon key={i} points={f.pts} fill={f.fill} fillOpacity={f.op}
-          stroke={danger && f.frame ? "var(--destructive)" : f.track ? "var(--foreground)" : "var(--background)"} strokeWidth={danger && f.frame ? 1.6 : f.track ? 1.1 : 0.3} strokeOpacity={danger && f.frame ? 1 : f.track ? 0.85 : 0.6} />
+        <polygon key={i} points={f.pts} fill={`color-mix(in srgb, ${f.fill} ${Math.round(f.op * 100)}%, var(--background))`}
+          stroke={danger && f.frame ? "var(--destructive)" : f.track ? "var(--foreground)" : "var(--background)"} strokeWidth={danger && f.frame ? 1.6 : f.track ? 1.2 : 0.5} strokeOpacity={danger && f.frame ? 1 : f.track ? 0.85 : 0.6} />
       ))}
-      {wheels.map(([x, y, r]) => <polygon key={`${x}${y}`} points={wheel(x, y, r)} fill="var(--muted-foreground)" fillOpacity="0.9" stroke="var(--foreground)" strokeOpacity="0.7" strokeWidth="0.6" />)}
+      {wheels.map(([x, y, r]) => <polygon key={`${x}${y}`} points={wheel(x, y, r)} fill="var(--muted-foreground)" fillOpacity="1" stroke="var(--foreground)" strokeOpacity="0.7" strokeWidth="0.6" />)}
     </svg>
   );
 }
