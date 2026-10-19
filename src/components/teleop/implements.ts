@@ -1,5 +1,14 @@
 export type ImplementMode = "blade" | "rotor" | null;
 
+export type BladeCommand = "float" | "tilt-both" | "tilt-left" | "pitch" | null;
+export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt" | "pitch"): BladeCommand => {
+  if (command === "tilt") return current === "tilt-both" ? "tilt-left" : current === "tilt-left" ? null : "tilt-both";
+  return current === command ? null : command;
+};
+export interface VehicleAttitude { pitch: number; roll: number }
+export const vehicleProfileTransform = ({ pitch, roll }: VehicleAttitude) =>
+  `translate(86 53) rotate(${-pitch}) scale(1 ${Math.cos(roll * Math.PI / 180)}) skewX(${roll}) translate(-86 -53)`;
+
 export interface ImplementState {
   bladeHeight: number; // cm, relative to ground (negative = below ground)
   bladeAngle: number; // deg, tilt (positive = forward)
