@@ -19,7 +19,10 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const T = (zz: [number, number]): Part => ({ poly: [[-3.5, 0.6], [-3.0, 0], [2.9, 0], [3.5, 0.6], [2.6, 2.3], [-3.0, 1.15]], z: zz, fill: "var(--muted)", frame: true, track: true });
   const body = "var(--muted-foreground)";
   const arm: P2[] = [[-4.4, 0.35 + bY * 0.6], [1.3, 0.5], [1.3, 0.85], [-4.4, 0.75 + bY * 0.6]];
-  const lift: P2[] = [[-2.7, 3.4], [-2.4, 3.3], [-4.3, 1.9 + bY], [-4.6, 2.0 + bY]];
+  // Upper (pitch) cylinder: its blade end follows the moldboard as it pitches, so the rod extends/retracts.
+  const pa = rad(state.bladePitch ?? 0);
+  const onBlade = (x: number, y: number): P2 => [-4.5 + x * Math.cos(pa) - y * Math.sin(pa), bY + 0.3 + x * Math.sin(pa) + y * Math.cos(pa)];
+  const lift: P2[] = [[-2.7, 3.4], [-2.4, 3.3], onBlade(0.2, 1.6), onBlade(-0.1, 1.7)];
   const parts: Part[] = [
     T([-2, -1.2]),
     { poly: [[-3.1, 1.1], [0.4, 1.1], [0.4, 3.0], [-2.8, 3.0]], z: [-1.1, 1.1], fill: body, frame: true },
