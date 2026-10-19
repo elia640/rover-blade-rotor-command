@@ -1,3 +1,6 @@
 - [x] Update exclusive blade modes and rotor selection.
 - [x] Update blade-only HUD and vehicle attitude visualization.
 - [x] Test mode rules and verify operator flow.
+- [ ] Add interactive value simulation for blade, rotor, and vehicle attitude.
+- [ ] Integrate blade subcontrols into parent frame with clearer icons and selected-mode HUD visualization.
+- [ ] Verify simulation and selection flows.
