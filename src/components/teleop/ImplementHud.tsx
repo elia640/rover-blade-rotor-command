@@ -75,17 +75,21 @@ function D9Profile({ state, mode, attitude }: { state: ImplementState; mode: Imp
         </linearGradient>
       </defs>
       <g transform={vehicleProfileTransform(attitude)} className="motion-safe:transition-transform motion-safe:duration-200">
-      <rect x="-60" y={G} width="290" height="80" className="fill-destructive/10" />
       <line x1="-60" y1={G} x2="230" y2={G} className="stroke-muted-foreground" strokeWidth="0.8" strokeDasharray="2 3" />
+      {/* far side (3D depth), revealed by roll */}
+      {attitude.roll !== 0 && <g transform={`translate(${Math.abs(attitude.roll) * 0.12} ${-attitude.roll * 0.22})`} opacity="0.55" style={t}>
+        <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />
+        <path d={`M48 ${G - 13} V${G - 31} H98 V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} className="fill-muted-foreground/50" />
+      </g>}
       {/* tracks */}
-      <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-background stroke-muted-foreground" strokeWidth="1.2" />
+      <rect x="44" y={G - 13} width="84" height="13" rx="6.5" className="fill-background" stroke={danger ? "var(--destructive)" : "var(--muted-foreground)"} strokeWidth={danger ? 2.4 : 1.2} />
       {[51, 63, 75, 87, 99, 111, 121].map((x) => <circle key={x} cx={x} cy={G - 6.5} r="3.6" className="fill-muted stroke-muted-foreground" strokeWidth="0.8" />)}
       <path d={`M50 ${G - 13} L72 ${G - 22} H104 L122 ${G - 13} Z`} className="fill-muted-foreground/60" />
       {/* engine hood + cab */}
-      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="1.4" />
+      <path d={`M48 ${G - 13} V${G - 28} Q48 ${G - 31} 52 ${G - 31} H98 V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="2.4" />
       <rect x="56" y={G - 38} width="3" height="8" rx="1" className="fill-muted-foreground" />
       {[60, 68, 76, 84].map((x) => <line key={x} x1={x} y1={G - 28} x2={x} y2={G - 16} className="stroke-background/60" strokeWidth="1" />)}
-      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="1.4" />
+      <path d={`M96 ${G - 13} V${G - 50} H124 L127 ${G - 30} V${G - 13} Z`} fill="url(#d9-body)" stroke={danger ? "var(--destructive)" : "none"} strokeWidth="2.4" />
       <path d={`M100 ${G - 46} H121 L123 ${G - 33} H100 Z`} className="fill-info/30 stroke-background/70" strokeWidth="0.8" />
       <line x1="94" y1={G - 51} x2="127" y2={G - 51} className="stroke-muted-foreground" strokeWidth="2" />
       {/* blade: push arm + moldboard rotated by tilt */}
