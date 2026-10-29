@@ -77,7 +77,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
         <div className="border-t border-border p-1.5">
           <div className="flex justify-end px-1.5">
             {locked ? <span className="flex items-center gap-1 text-[10px] text-warning"><Lock className="h-3 w-3" /> LOCKED</span>
-              : <span className="text-[10px] text-success">{bladeFloat ? "FLOAT BLADE ACTIVE" : mode ? `${mode.toUpperCase()} ACTIVE` : "READY"}</span>}
+              : <span className="text-[10px] text-success">{bladeFloat ? "FLOAT BLADE ACTIVE" : mode ? `${mode === "rotor" ? "RIPER" : "BLADE"} ACTIVE` : "READY"}</span>}
           </div>
           <div className="flex h-[136px] items-start justify-between gap-1 px-1 py-0.5">
             <div className="flex w-11 shrink-0 flex-col gap-2 leading-none">

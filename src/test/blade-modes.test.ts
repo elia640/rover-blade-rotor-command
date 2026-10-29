@@ -31,3 +31,5 @@ import { pitchExceeded, rollExceeded } from "@/components/teleop/implements";
 import { test as t2, expect as e2 } from "vitest";
 t2("pitch red beyond ±25°", () => { e2(pitchExceeded(25)).toBe(false); e2(pitchExceeded(26)).toBe(true); e2(pitchExceeded(-26)).toBe(true); });
 t2("roll red beyond ±45°", () => { e2(rollExceeded(45)).toBe(false); e2(rollExceeded(46)).toBe(true); e2(rollExceeded(-46)).toBe(true); });
+import { LIMITS as L3 } from "@/components/teleop/implements";
+t2("blade height range is -40 to +170 cm", () => { e2(L3.bladeHeight.min).toBe(-40); e2(L3.bladeHeight.max).toBe(170); });

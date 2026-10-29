@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
@@ -10,6 +10,7 @@ import camera from "@/assets/camera-feed.jpg";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
+import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon } from "@/components/teleop/icons";
@@ -20,10 +21,10 @@ import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeComma
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LR3 Teleoperation — Blade & Rotor Control" },
-      { name: "description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
-      { property: "og:title", content: "LR3 Teleoperation — Blade & Rotor Control" },
-      { property: "og:description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
+      { title: "LR3 Teleoperation — Blade & Riper Control" },
+      { name: "description", content: "Remote driving console for the robotic engineering vehicle with blade and riper control." },
+      { property: "og:title", content: "LR3 Teleoperation — Blade & Riper Control" },
+      { property: "og:description", content: "Remote driving console for the robotic engineering vehicle with blade and riper control." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -62,6 +63,7 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
 
 function Index() {
   const clock = useClock();
+  const hAnchor = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
@@ -210,7 +212,7 @@ function Index() {
           <img src={camera} alt="Front camera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1"><span className="rounded-sm border border-input bg-panel p-1"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
+            <span ref={hAnchor} className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
           </div>
 
           {/* Driving gauge */}
@@ -224,10 +226,10 @@ function Index() {
             <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
 
-          {/* Implements HUD — always visible, minimizable */}
-          <div className="absolute right-3 top-3">
+          {/* Implements HUD — always visible, minimizable, draggable anywhere; starts under the H */}
+          <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
-          </div>
+          </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-w-[calc(100%-24px)]">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               onImplement={(key, value) => {
@@ -254,7 +256,7 @@ function Index() {
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
-            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Rotor camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Bot className="h-5 w-5" /></RailBtn>
           </div>
