@@ -98,7 +98,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
               <D9Model state={state} mode={mode} attitude={attitude} />
               {command && <div aria-label="Selected blade command" className={cn("flex h-7 items-center gap-1 text-[9px] font-semibold", command === "float" ? "text-success" : "text-primary")}>
                 <CommandIcon command={command} className="h-7 w-7" />
-                {command === "float" ? "Float Blade Active" : command === "pitch" ? "Blade pitch" : command === "tilt-left" ? "Tilt left" : "Tilt both directions"}
+                {command === "float" ? "Float Blade Active" : command === "tilt-left" ? "Tilt left" : "Tilt both directions"}
               </div>}
             </div>
             <div className="flex w-11 shrink-0 flex-col gap-3 text-right leading-none">

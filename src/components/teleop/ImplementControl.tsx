@@ -15,7 +15,7 @@ interface Props {
   onModeChange: (m: ImplementMode) => void;
   onLockChange: (locked: boolean) => void;
   command: BladeCommand;
-  onCommand: (command: "float" | "tilt" | "pitch") => void;
+  onCommand: (command: "float" | "tilt") => void;
 }
 
 /**

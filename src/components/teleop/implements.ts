@@ -1,7 +1,7 @@
 export type ImplementMode = "blade" | "rotor" | null;
 
-export type BladeCommand = "float" | "tilt-both" | "tilt-left" | "pitch" | null;
-export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt" | "pitch"): BladeCommand => {
+export type BladeCommand = "float" | "tilt-both" | "tilt-left" | null;
+export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt"): BladeCommand => {
   if (command === "tilt") return current === "tilt-both" ? "tilt-left" : current === "tilt-left" ? null : "tilt-both";
   return current === command ? null : command;
 };
