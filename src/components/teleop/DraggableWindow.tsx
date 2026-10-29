@@ -37,17 +37,25 @@ export function DraggableWindow({ anchor, children, label }: { anchor: RefObject
       style={pos ? { left: pos.x, top: pos.y } : { visibility: "hidden" }}
       onPointerDown={(e) => {
         if (!pos || e.button !== 0) return;
-        drag.current = { sx: e.clientX, sy: e.clientY, dx: e.clientX - pos.x, dy: e.clientY - pos.y, moving: false };
+        const d = { sx: e.clientX, sy: e.clientY, dx: e.clientX - pos.x, dy: e.clientY - pos.y, moving: false };
+        drag.current = d;
+        // Track on window so a fast drag that leaves the window still follows the pointer.
+        const move = (ev: PointerEvent) => {
+          if (!d.moving && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 4) return;
+          d.moving = true;
+          setPos(keepInside(ev.clientX - d.dx, ev.clientY - d.dy));
+        };
+        const up = () => {
+          justDragged.current = d.moving;
+          drag.current = null;
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          window.removeEventListener("pointercancel", up);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+        window.addEventListener("pointercancel", up);
       }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d) return;
-        if (!d.moving && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
-        if (!d.moving) { d.moving = true; e.currentTarget.setPointerCapture(e.pointerId); }
-        setPos(keepInside(e.clientX - d.dx, e.clientY - d.dy));
-      }}
-      onPointerUp={() => { justDragged.current = !!drag.current?.moving; drag.current = null; }}
-      onPointerCancel={() => { drag.current = null; }}
       onClickCapture={(e) => { if (justDragged.current) { e.stopPropagation(); e.preventDefault(); justDragged.current = false; } }}
     >
       {children}
