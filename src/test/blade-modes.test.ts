@@ -7,15 +7,14 @@ describe("Blade command selection", () => {
     expect(nextBladeCommand("tilt-both", "tilt")).toBe("tilt-left");
     expect(nextBladeCommand("tilt-left", "tilt")).toBe(null);
   });
-  it("selecting pitch replaces float", () => {
-    expect(nextBladeCommand("float", "pitch")).toBe("pitch");
+  it("selecting tilt replaces float", () => {
+    expect(nextBladeCommand("float", "tilt")).toBe("tilt-both");
   });
   it("selecting float replaces tilt", () => {
     expect(nextBladeCommand("tilt-left", "float")).toBe("float");
   });
   it("pressing an active mode turns it off", () => {
-    expect(nextBladeCommand("pitch", "pitch")).toBe(null);
-    expect(nextBladeCommand("float", "float")).toBe(null);
+        expect(nextBladeCommand("float", "float")).toBe(null);
   });
 });
 

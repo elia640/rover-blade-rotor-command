@@ -1,20 +1,29 @@
 import type { BladeCommand } from "./implements";
 
-/** Implement silhouettes paired with the actual direction of movement. */
+/**
+ * Blade command icons, outline style from the operator's reference sheet:
+ * - float: articulated arm (lamp-like) holding the blade at a free height
+ * - tilt: blade moldboard with a pivot dot; two arrows = both directions, one arrow = left only
+ */
 export function CommandIcon({ command, className }: { command: Exclude<BladeCommand, null>; className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 32 32" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {command === "float" ? <>
-        <path d="M5 11 Q16 7 27 11 L25 19 Q16 22 7 19 Z" fill="currentColor" fillOpacity=".16" />
-        <path d="M3 25 Q6 22 9 25 T15 25 T21 25 T29 25 M16 3 V7 M13 5 L16 8 L19 5" />
-      </> : command === "pitch" ? <>
-        <path d="M17 8 Q9 14 12 24 H20 Q15 16 23 10 Z" fill="currentColor" fillOpacity=".16" />
-        <path d="M5 11 A12 12 0 0 1 22 4 M19 2 L23 4 L21 8 M27 21 A12 12 0 0 1 10 28 M13 30 L9 28 L11 24" />
+        <path d="M7 28 H19 M13 28 V25" />
+        <path d="M13 25 L6 11 L19 5" />
+        <circle cx="6" cy="11" r="1.3" fill="currentColor" />
+        <path d="M18 3 L25 10 L21.5 12.5 Z" />
       </> : <>
-        <path d="M6 14 L26 11 V20 L6 23 Z" fill="currentColor" fillOpacity=".16" />
-        <path d="M4 4 V10 M1 7 L4 10 L7 7" />
-        {command === "tilt-both" && <path d="M28 22 V28 M25 25 L28 22 L31 25" />}
-        <path d="M11 28 H21" strokeDasharray="2 2" />
+        <path d="M11 9 V5 M21 9 V5" />
+        <path d="M6 9 H26 V20 L28 25 H4 L6 20 Z" />
+        {command === "tilt-both" ? <>
+          <circle cx="16" cy="17" r="1.7" fill="currentColor" stroke="none" />
+          <path d="M19.5 20.5 Q22.5 17 19.5 13.5 M17.8 13.2 L19.5 13.5 L19.3 15.3" />
+          <path d="M12.5 20.5 Q9.5 17 12.5 13.5 M14.2 13.2 L12.5 13.5 L12.7 15.3" />
+        </> : <>
+          <circle cx="13.5" cy="17" r="1.7" fill="currentColor" stroke="none" />
+          <path d="M17.5 20.5 Q20.5 17 17.5 13.5 M15.8 13.2 L17.5 13.5 L17.3 15.3" />
+        </>}
       </>}
     </svg>
   );

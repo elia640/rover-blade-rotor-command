@@ -74,7 +74,7 @@ function Index() {
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
   const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); if (next) setCamControl(false); };
-  const changeCommand = (requested: "float" | "tilt" | "pitch") => {
+  const changeCommand = (requested: "float" | "tilt") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
     if (next === "float") setImp((s) => ({ ...s, bladeHeight: 0, bladeAngle: 0 }));
