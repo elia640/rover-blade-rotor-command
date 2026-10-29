@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
@@ -10,6 +10,7 @@ import camera from "@/assets/camera-feed.jpg";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
+import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon } from "@/components/teleop/icons";
@@ -62,6 +63,7 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
 
 function Index() {
   const clock = useClock();
+  const hAnchor = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
