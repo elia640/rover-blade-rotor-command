@@ -1,4 +1,4 @@
-import { bladeLowestEdge, pitchExceeded, rollExceeded, type ImplementMode, type ImplementState, type VehicleAttitude } from "./implements";
+import { LIMITS, bladeLowestEdge, pitchExceeded, rollExceeded, type ImplementMode, type ImplementState, type VehicleAttitude } from "./implements";
 
 type V = [number, number, number];
 type P2 = [number, number];
@@ -19,9 +19,8 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const T = (zz: [number, number]): Part => ({ poly: [[-3.5, 0.6], [-3.0, 0], [2.9, 0], [3.5, 0.6], [2.6, 2.3], [-3.0, 1.15]], z: zz, fill: "var(--muted)", frame: true, track: true });
   const body = "var(--muted-foreground)";
   const arm: P2[] = [[-4.4, 0.35 + bY * 0.6], [1.3, 0.5], [1.3, 0.85], [-4.4, 0.75 + bY * 0.6]];
-  // Upper (pitch) cylinder: its blade end follows the moldboard as it pitches, so the rod extends/retracts.
-  const pa = rad(state.bladePitch ?? 0);
-  const onBlade = (x: number, y: number): P2 => [-4.5 + x * Math.cos(pa) - y * Math.sin(pa), bY + 0.3 + x * Math.sin(pa) + y * Math.cos(pa)];
+  // Blade pitch is intentionally not drawn: the moldboard keeps its pose; only height and tilt move it.
+  const onBlade = (x: number, y: number): P2 => [-4.5 + x, bY + 0.3 + y];
   const lift: P2[] = [[-2.7, 3.4], [-2.4, 3.3], onBlade(0.2, 1.6), onBlade(-0.1, 1.7)];
   const parts: Part[] = [
     T([-2, -1.2]),
@@ -51,7 +50,7 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   ];
   const xf = (p: V, tilt?: boolean): V => {
     let v = p;
-    if (tilt) { v = [v[0], v[1] - bY - 0.8, v[2]]; v = rotX(v, rad(-state.bladeAngle)); v = [v[0] + 4.5, v[1] + 0.5, v[2]]; v = rotZ(v, rad(state.bladePitch ?? 0)); v = [v[0] - 4.5, v[1] + bY + 0.3, v[2]]; }
+    if (tilt) { v = [v[0], v[1] - bY - 0.8, v[2]]; v = rotX(v, rad(-state.bladeAngle)); v = [v[0], v[1] + bY + 0.8, v[2]]; }
     v = rotZ(v, rad(-attitude.pitch));
     v = rotX(v, rad(-attitude.roll));
     v = rotY(v, rad(0));
@@ -83,6 +82,9 @@ export function D9Model({ state, mode, attitude }: { state: ImplementState; mode
   const wheel = (cx: number, cy: number, r: number) => Array.from({ length: 14 }, (_, i) => toS(xf([cx + r * Math.cos(i * Math.PI / 7), cy + r * Math.sin(i * Math.PI / 7), 2.02]))).join(" ");
   const wheels: [number, number, number][] = [[-3.0, 0.6, 0.5], [2.9, 0.6, 0.45], [2.55, 1.65, 0.62], ...[-2.2, -1.4, -0.6, 0.2, 1.0, 1.8].map((x): [number, number, number] => [x, 0.34, 0.28])];
   faces.sort((a, b) => a.z - b.z);
+  // Fit the frame to the blade's full travel (not just its current height) so the scale stays steady while the blade moves.
+  const [lo, hi] = [LIMITS.bladeHeight.min * 0.012, LIMITS.bladeHeight.max * 0.012];
+  for (const y of [lo - 0.6, hi + 3.6]) for (const z of [-2.6, 2.6]) for (const x of [-5.2, -4.2]) toS(xf([x, y, z]));
   const pad = 3, fit = [bb[0]! - pad, bb[1]! - pad, bb[2]! - bb[0]! + pad * 2, bb[3]! - bb[1]! + pad * 2];
   const ground = ([[-6, 0, -3], [5, 0, -3], [5, 0, 3], [-6, 0, 3]] as V[]).map((p) => toS(xf(p))).join(" ");
   return (
