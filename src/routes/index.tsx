@@ -210,7 +210,7 @@ function Index() {
           <img src={camera} alt="Front camera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1"><span className="rounded-sm border border-input bg-panel p-1"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
+            <span ref={hAnchor} className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
           </div>
 
           {/* Driving gauge */}
@@ -224,10 +224,10 @@ function Index() {
             <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
 
-          {/* Implements HUD — always visible, minimizable */}
-          <div className="absolute right-3 top-3">
+          {/* Implements HUD — always visible, minimizable, draggable anywhere; starts under the H */}
+          <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
-          </div>
+          </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-w-[calc(100%-24px)]">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               onImplement={(key, value) => {
