@@ -19,7 +19,7 @@ interface Props {
 }
 
 /**
- * Right-rail toggle: Blade / Rotor (mutually exclusive).
+ * Right-rail toggle: Blade / Riper (mutually exclusive).
  * Long-press anywhere on the control locks / unlocks it.
  */
 export function ImplementControl({ mode, locked, onModeChange, onLockChange, command, onCommand }: Props) {
@@ -97,7 +97,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, com
       <div className={cn("relative flex h-5 items-center justify-center", locked ? "text-warning" : "text-success")}>
         {locked ? <Lock className="h-3.5 w-3.5" /> : <LockOpen className="h-3.5 w-3.5" />}
       </div>
-      {btn("rotor", RotorIcon, "Rotor")}
+      {btn("rotor", RotorIcon, "Riper")}
       <div className="mx-1 h-px bg-border" />
       {btn("blade", BladeIcon, "Blade")}
       {mode === "blade" && !locked && <ImplementJog command={command} onCommand={onCommand} />}

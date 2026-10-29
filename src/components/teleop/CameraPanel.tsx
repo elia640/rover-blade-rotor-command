@@ -130,7 +130,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
         <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-8 w-8"><ChevronLeft /></Button>
         <Video className="mx-1 h-4 w-4 text-muted-foreground" />
         <Button variant="ghost" size="icon" aria-label="Next camera" onClick={toggle} className="h-8 w-8"><ChevronRight /></Button>
-        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "ROTOR"}</span>
+        <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "RIPER"}</span>
         <Button variant="ghost" size="icon" aria-label={big ? "Shrink card" : "Enlarge card"} aria-pressed={big} onClick={() => setBig((b) => !b)} className="h-9 w-10 rounded-none border-l border-info/60">
           {big ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
         </Button>
@@ -141,7 +141,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
             <VideoOff className="h-8 w-8" /><span className="text-xs font-semibold uppercase">Camera stowed</span>
           </div>
         ) : (
-          <img src={src === "pop" ? popFeed : rotorFeed} alt={src === "pop" ? "POP observation camera" : "Rotor camera"} width={992} height={672} loading="lazy"
+          <img src={src === "pop" ? popFeed : rotorFeed} alt={src === "pop" ? "POP observation camera" : "Riper camera"} width={992} height={672} loading="lazy"
             className="h-full w-full object-cover transition-transform" style={{ filter, transform: src === "pop" ? `scale(${1 + (zoom - 1) * 0.15})` : undefined }} draggable={false} />
         )}
         {src === "pop" && !stowed && <div className="pointer-events-none absolute inset-6 border border-foreground/40" />}

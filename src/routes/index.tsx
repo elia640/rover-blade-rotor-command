@@ -20,10 +20,10 @@ import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeComma
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "LR3 Teleoperation — Blade & Rotor Control" },
-      { name: "description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
-      { property: "og:title", content: "LR3 Teleoperation — Blade & Rotor Control" },
-      { property: "og:description", content: "Remote driving console for the robotic engineering vehicle with blade and rotor control." },
+      { title: "LR3 Teleoperation — Blade & Riper Control" },
+      { name: "description", content: "Remote driving console for the robotic engineering vehicle with blade and riper control." },
+      { property: "og:title", content: "LR3 Teleoperation — Blade & Riper Control" },
+      { property: "og:description", content: "Remote driving console for the robotic engineering vehicle with blade and riper control." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -254,7 +254,7 @@ function Index() {
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
-            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Rotor camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn><Bot className="h-5 w-5" /></RailBtn>
           </div>

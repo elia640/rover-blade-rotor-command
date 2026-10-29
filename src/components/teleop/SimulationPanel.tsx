@@ -16,8 +16,8 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
     { key: "bladePitch" as const, label: "Blade pitch", unit: "°", min: -20, max: 20, step: 1 },
-    { key: "rotorHeight" as const, label: "Rotor height", unit: "cm", ...LIMITS.rotorHeight },
-    { key: "rotorAngle" as const, label: "Rotor angle", unit: "°", ...LIMITS.rotorAngle },
+    { key: "rotorHeight" as const, label: "Riper height", unit: "cm", ...LIMITS.rotorHeight },
+    { key: "rotorAngle" as const, label: "Riper angle", unit: "°", ...LIMITS.rotorAngle },
   ];
   return (
     <section aria-label="Value simulation" data-implement-ui className="w-[280px] max-w-full rounded-md border border-input bg-panel/95 p-3 text-xs shadow-glow-active backdrop-blur-sm">
@@ -39,7 +39,7 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
           <input aria-label={`Vehicle ${key}`} type="range" min={key === "pitch" ? -40 : -60} max={key === "pitch" ? 40 : 60} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
         </label>)}
       </div>
-      <svg viewBox="0 0 64 34" className="mx-auto mt-2 h-10 w-20 text-primary" aria-label="Rotor simulation preview">
+      <svg viewBox="0 0 64 34" className="mx-auto mt-2 h-10 w-20 text-primary" aria-label="Riper simulation preview">
         <line x1="5" y1="28" x2="59" y2="28" className="stroke-muted-foreground" strokeDasharray="2 2" />
         <g transform={`translate(0 ${-state.rotorHeight * .08}) rotate(${-state.rotorAngle} 32 5)`} className={state.rotorHeight < 0 ? "fill-destructive" : "fill-primary"}>
           <path d="M29 4 H35 V22 L33 28 H31 L29 22 Z" />

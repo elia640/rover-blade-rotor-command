@@ -22,7 +22,7 @@ export interface ImplementState {
 }
 
 export const LIMITS = {
-  bladeHeight: { min: -30, max: 120, step: 2 },
+  bladeHeight: { min: -40, max: 170, step: 2 },
   bladeAngle: { min: -20, max: 20, step: 1 },
   rotorHeight: { min: -30, max: 80, step: 5 },
   rotorAngle: { min: -20, max: 20, step: 1 },
