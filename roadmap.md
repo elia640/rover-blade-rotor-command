@@ -4,3 +4,4 @@
 - [x] Add interactive value simulation for blade, rotor, and vehicle attitude.
 - [x] Integrate blade subcontrols into parent frame with clearer icons and selected-mode HUD visualization.
 - [x] Verify simulation and selection flows.- [x] Add System and Platform status dropdown menus (white/orange/red) with simulation switches.
+- [x] Adapt console to 12" finger-touch screen without moving controls.
