@@ -140,6 +140,13 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* Finger-operated console: no double-tap zoom, text selection, tap flash or long-press callout. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
   }
 }
 

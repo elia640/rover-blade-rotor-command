@@ -27,23 +27,23 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
     { key: "rotorAngle" as const, label: "Riper angle", unit: "°", ...LIMITS.rotorAngle },
   ];
   return (
-    <section aria-label="Value simulation" data-implement-ui className="w-[280px] max-w-full rounded-md border border-input bg-panel/95 p-3 text-xs shadow-glow-active backdrop-blur-sm">
+    <section aria-label="Value simulation" data-implement-ui className="w-[300px] max-w-full rounded-md border border-input bg-panel/95 p-3 text-xs shadow-glow-active backdrop-blur-sm">
       <div className="mb-2 flex items-center justify-between border-b border-border pb-2">
         <span className="font-semibold text-primary">SIMULATION</span>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="size-6" aria-label="Reset simulation" title="Reset simulation" onClick={onReset}><RotateCcw /></Button>
-          <Button variant="ghost" size="icon" className="size-6" aria-label="Close simulation" title="Close simulation" onClick={onClose}><X /></Button>
+          <Button variant="ghost" size="icon" className="size-10" aria-label="Reset simulation" title="Reset simulation" onClick={onReset}><RotateCcw /></Button>
+          <Button variant="ghost" size="icon" className="size-10" aria-label="Close simulation" title="Close simulation" onClick={onClose}><X /></Button>
         </div>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         {fields.map(({ key, label, unit, min, max, step }) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="text-muted-foreground">{label}</span><output className="tabular-nums">{state[key] ?? 0}{unit}</output>
-          <input aria-label={label} type="range" min={min} max={max} step={step} value={state[key] ?? 0} onChange={(e) => onImplement(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
+          <input aria-label={label} type="range" min={min} max={max} step={step} value={state[key] ?? 0} onChange={(e) => onImplement(key, Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
         </label>)}
         <div className="border-t border-border" />
         {(["pitch", "roll"] as const).map((key) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="capitalize text-muted-foreground">Vehicle {key}</span><output className="tabular-nums">{attitude[key]}°</output>
-          <input aria-label={`Vehicle ${key}`} type="range" min={key === "pitch" ? -40 : -60} max={key === "pitch" ? 40 : 60} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-3 w-full accent-active" />
+          <input aria-label={`Vehicle ${key}`} type="range" min={key === "pitch" ? -40 : -60} max={key === "pitch" ? 40 : 60} step={1} value={attitude[key]} onChange={(e) => onAttitude(key, Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
         </label>)}
       </div>
       <svg viewBox="0 0 64 34" className="mx-auto mt-2 h-10 w-20 text-primary" aria-label="Riper simulation preview">
@@ -54,11 +54,11 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
       </svg>
       <div className="mt-2 border-t border-border pt-2">
         <div className="mb-1 text-muted-foreground">Status (tap to cycle OK → Warning → Fault)</div>
-        {([["system", systemHealth], ["platform", platformHealth]] as const).map(([group, items]) => <div key={group} className="mb-1 flex flex-wrap gap-0.5">
+        {([["system", systemHealth], ["platform", platformHealth]] as const).map(([group, items]) => <div key={group} className="mb-1 flex flex-wrap gap-1">
           {items.map((item) => <button key={item.key} type="button" onClick={() => onCycleHealth(group, item.key)}
             aria-label={`Simulate ${item.label}: ${STATUS_LABEL[item.status]}`} title={`${item.label}: ${STATUS_LABEL[item.status]}`}
-            className={cn("flex size-6 items-center justify-center rounded-sm border border-border hover:bg-accent", statusText[item.status])}>
-            <HealthIcon id={item.key} className="size-4" />
+            className={cn("flex size-10 items-center justify-center rounded-sm border border-border hover:bg-accent", statusText[item.status])}>
+            <HealthIcon id={item.key} className="size-6" />
           </button>)}
         </div>)}
       </div>
