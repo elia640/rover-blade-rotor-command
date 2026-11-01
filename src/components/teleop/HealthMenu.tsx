@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HealthIcon } from "./HealthIcons";
 import { STATUS_LABEL, worstStatus, type HealthItem, type HealthStatus, type PlatformKey, type SystemKey } from "./health";
+import { UI_ZOOM_CLASS } from "./uiScale";
 
 /** White = OK, orange = warning, red = fault. */
 export const statusText: Record<HealthStatus, string> = {
@@ -23,7 +24,7 @@ export function HealthMenu({ title, items, children }: { title: string; items: H
         </button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
-        aria-label={title} className="flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground">
+        aria-label={title} className={`${UI_ZOOM_CLASS} flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground`}>
         {items.map((item) => (
           <div key={item.key} role="img" aria-label={`${item.label}${item.value ? ` ${item.value}` : ""} — ${STATUS_LABEL[item.status]}`}
             title={`${item.label} — ${STATUS_LABEL[item.status]}`} data-status={item.status}

@@ -2,6 +2,7 @@ import { Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HeadlightIcon } from "./icons";
+import { UI_ZOOM_CLASS } from "./uiScale";
 
 /** Two-gears trigger that drops a narrow column with the tappable road-lights switch. */
 export function LightsMenu({ roadLights, onRoadLightsChange }: { roadLights: boolean; onRoadLightsChange: (on: boolean) => void }) {
@@ -17,7 +18,7 @@ export function LightsMenu({ roadLights, onRoadLightsChange }: { roadLights: boo
         </button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
-        aria-label="Vehicle lights" className="flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground">
+        aria-label="Vehicle lights" className={`${UI_ZOOM_CLASS} flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground`}>
         <button type="button" aria-pressed={roadLights} aria-label={`Road lights ${roadLights ? "on" : "off"}`} title="Road lights"
           onClick={() => onRoadLightsChange(!roadLights)}
           className={cn("flex min-h-16 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1.5 text-center",
