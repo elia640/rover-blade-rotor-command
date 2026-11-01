@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug, Send,
+  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug, Turtle, Rabbit,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
@@ -76,6 +76,7 @@ function Index() {
   const [simulationOpen, setSimulationOpen] = useState(false);
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
+  const [fastSpeed, setFastSpeed] = useState(false); // turtle (slow) by default, tap toggles to rabbit (fast)
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
   const cycleHealth = (group: "system" | "platform", key: string) => {
@@ -260,13 +261,15 @@ function Index() {
 
         {/* Right rail */}
         <nav className="flex w-[58px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
-          <RailBtn><Send className="h-5 w-5 -rotate-45" /></RailBtn>
           <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
           <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
+          <RailBtn onClick={() => setFastSpeed((v) => !v)} label={fastSpeed ? "Fast speed (tap for slow)" : "Slow speed (tap for fast)"} className="mt-1 border-2 border-input bg-btn-idle text-foreground">
+            {fastSpeed ? <Rabbit className="h-6 w-6" /> : <Turtle className="h-6 w-6" />}
+          </RailBtn>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
