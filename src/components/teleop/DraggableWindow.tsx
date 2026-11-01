@@ -14,8 +14,12 @@ export function DraggableWindow({ anchor, children, label }: { anchor: RefObject
   const justDragged = useRef(false);
 
   useEffect(() => {
-    const r = anchor.current?.getBoundingClientRect();
-    setPos(r ? { x: toLayoutPx(r.left), y: toLayoutPx(r.bottom) + 10 } : { x: 16, y: 120 });
+    // Wait a frame so the console's screen zoom is applied before measuring the anchor.
+    const id = requestAnimationFrame(() => {
+      const r = anchor.current?.getBoundingClientRect();
+      setPos(r ? { x: toLayoutPx(r.left), y: toLayoutPx(r.bottom) + 10 } : { x: 16, y: 120 });
+    });
+    return () => cancelAnimationFrame(id);
   }, [anchor]);
 
   const keepInside = (x: number, y: number) => {

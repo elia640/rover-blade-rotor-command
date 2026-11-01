@@ -165,11 +165,11 @@ function Index() {
     <div className="flex h-[calc(100dvh/var(--ui-zoom,1))] min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
       {/* Top bar */}
       <header className="flex h-[52px] items-center bg-header2">
-        <div className="flex h-full w-10 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
+        <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
         <div className="flex h-full w-[210px] items-center justify-between bg-header1/70 px-3 text-sm text-muted-foreground">
           Vehicle <ChevronUp className="h-4 w-4" />
         </div>
-        <button className="ml-3 flex h-9 w-10 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
+        <button className="ml-3 flex h-11 w-11 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
         <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
           {clock}
         </div>
@@ -221,14 +221,14 @@ function Index() {
             <div className="absolute inset-y-0 left-1/2 w-px bg-map-line" />
             <div className="absolute left-[48%] top-[44%] h-14 w-7 bg-active" />
             <div className="absolute left-2 top-2 flex items-center gap-2">
-              <span className="rounded-sm bg-header1 p-1.5"><Factory className="h-5 w-5" /></span>
+              <span className="flex size-11 items-center justify-center rounded-sm bg-header1"><Factory className="h-6 w-6" /></span>
               <span className="rounded-sm bg-success/40 px-1.5 py-0.5 text-sm font-semibold text-success">H Quality</span>
             </div>
-            <span className="absolute right-2 top-2 rounded-sm bg-header1 p-1.5"><Expand className="h-5 w-5" /></span>
+            <span className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-sm bg-header1"><Expand className="h-6 w-6" /></span>
             <span className="absolute right-0 top-1/2 flex h-20 w-10 -translate-y-1/2 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
             <div className="absolute bottom-1 left-12 right-2 flex flex-wrap gap-x-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
               {["Traversability", "Vegetation", "Obstacle"].map((l) => (
-                <label key={l} className="flex min-h-9 items-center gap-1.5"><input type="checkbox" defaultChecked className="size-5 accent-header2" />{l}</label>
+                <label key={l} className="flex min-h-11 items-center gap-1.5"><input type="checkbox" defaultChecked className="size-5 accent-header2" />{l}</label>
               ))}
             </div>
           </div>
@@ -238,9 +238,9 @@ function Index() {
               <span className="font-serif text-foreground">LR3-Sim</span>
               <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
             </div>
-            <div className="absolute left-1 top-2 flex flex-col gap-3 short:gap-2">
+            <div className="absolute left-1.5 top-2 flex flex-col gap-2 short:gap-1">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
-                <span key={i} className={cn("rounded-sm p-1.5", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-5 w-5" /></span>
+                <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
               ))}
             </div>
             <span className="absolute right-0 top-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
@@ -251,8 +251,8 @@ function Index() {
         <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
           <img src={camera} alt="Front camera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
-            <span className="flex items-center gap-1"><span className="rounded-sm border border-input bg-panel p-1"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
-            <span ref={hAnchor} className="flex h-9 w-9 items-center justify-center rounded-sm border border-input bg-panel text-lg font-bold">H</span>
+            <span className="flex items-center gap-1"><span className="flex size-11 items-center justify-center rounded-sm border border-input bg-panel"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
+            <span ref={hAnchor} className="flex size-11 items-center justify-center rounded-sm border border-input bg-panel text-xl font-bold">H</span>
           </div>
 
           {/* Driving gauge */}
@@ -283,13 +283,13 @@ function Index() {
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
               onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); }}
-            /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="h-10 border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
+            /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="h-11 border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
         </main>
 
         {/* Right rail */}
-        <nav className="flex w-[58px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
+        <nav className="flex w-[66px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
           <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
           <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
