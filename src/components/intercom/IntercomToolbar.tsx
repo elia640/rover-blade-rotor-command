@@ -37,7 +37,28 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
   const deafened = ic.deafened || ic.externalActive;
 
   return (
+    {/* Row-reverse: headset at the far right, then room name, then the Intercom and Vehicle groups (matches the operator reference). */}
     <div data-intercom-ui className="flex h-[46px] shrink-0 flex-row-reverse items-center gap-1 rounded-[3px] border border-input bg-card px-1">
+      <Popover open={open} onOpenChange={onOpenChange}>
+        <PopoverTrigger asChild>
+          <button type="button" aria-label="Internal communication" title="Internal communication" aria-pressed={open}
+            className={cn("relative flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent",
+              ic.incomingPrivate ? "text-warning animate-broadcast" : open || connected ? "text-active" : "text-foreground")}>
+            <Headset className="size-6" strokeWidth={1.75} />
+            <span className={cn("absolute right-1 top-1 size-2 rounded-full", connected ? "bg-success" : "bg-muted-foreground")} />
+          </button>
+        </PopoverTrigger>
+        <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={8}
+          className="z-[1000] max-h-[var(--radix-popover-content-available-height)] w-[340px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onInteractOutside={(e) => {
+            const t = e.target;
+            if (t instanceof Element && t.closest("[data-intercom-ui]")) e.preventDefault();
+          }}>
+          {ic.externalCall && <div className="p-2"><ExternalCall ic={ic} /></div>}
+          <IntercomPanel ic={ic} onClose={() => onOpenChange(false)} />
+        </PopoverContent>
+      </Popover>
       {room && (
         <button type="button" onClick={() => onOpenChange(true)} title="Open room settings"
           className="h-10 max-w-28 truncate rounded-sm px-1.5 text-sm text-foreground hover:bg-accent">{room.name}</button>
@@ -66,26 +87,6 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
           )}
         </Group>
       )}
-      <Popover open={open} onOpenChange={onOpenChange}>
-        <PopoverTrigger asChild>
-          <button type="button" aria-label="Internal communication" title="Internal communication" aria-pressed={open}
-            className={cn("relative flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent",
-              ic.incomingPrivate ? "text-warning animate-broadcast" : open || connected ? "text-active" : "text-foreground")}>
-            <Headset className="size-6" strokeWidth={1.75} />
-            <span className={cn("absolute right-1 top-1 size-2 rounded-full", connected ? "bg-success" : "bg-muted-foreground")} />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={8}
-          className="z-[1000] max-h-[var(--radix-popover-content-available-height)] w-[340px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
-          onOpenAutoFocus={(e) => e.preventDefault()}
-          onInteractOutside={(e) => {
-            const t = e.target;
-            if (t instanceof Element && t.closest("[data-intercom-ui]")) e.preventDefault();
-          }}>
-          {ic.externalCall && <div className="p-2"><ExternalCall ic={ic} /></div>}
-          <IntercomPanel ic={ic} onClose={() => onOpenChange(false)} />
-        </PopoverContent>
-      </Popover>
     </div>
   );
 }
