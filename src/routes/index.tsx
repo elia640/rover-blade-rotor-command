@@ -15,6 +15,7 @@ import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon } from "@/components/teleop/icons";
 import { LightsMenu } from "@/components/teleop/LightsMenu";
+import { ScreenFrame } from "@/components/teleop/ScreenFrame";
 import { useIntercom } from "@/components/intercom/useIntercom";
 import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
 import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: IndexGate,
 });
 
 function useClock() {
@@ -66,6 +67,21 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
       {children}
     </button>
   );
+}
+
+/**
+ * Inside the editor preview (an embedded frame) the console opens in the 12" 2160×1440 screen frame;
+ * opened directly (the real device) or with ?raw it renders the console itself.
+ */
+function IndexGate() {
+  const [framed, setFramed] = useState(false);
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).has("raw");
+    let embedded = true;
+    try { embedded = window.self !== window.top; } catch { embedded = true; }
+    if (embedded && !raw) setFramed(true);
+  }, []);
+  return framed ? <ScreenFrame /> : <Index />;
 }
 
 function Index() {
