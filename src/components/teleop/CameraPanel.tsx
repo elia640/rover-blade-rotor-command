@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import popFeed from "@/assets/pop-feed.jpg";
 import rotorFeed from "@/assets/rotor-feed.jpg";
+import { layoutViewport, toLayoutPx } from "./uiScale";
 
 export type CameraSource = "pop" | "rotor";
 /** Thermal polarity: "white" = hot shown white, "black" = hot shown black. */
@@ -81,7 +82,7 @@ function AzimuthDial({ az, fov }: { az: number; fov: number }) {
 /** Floating, draggable observation camera card. */
 export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeControl, onClose }: Props) {
   const [src, setSrc] = useState<CameraSource>(rotorOnly ? "rotor" : initialSource);
-  const [pos, setPos] = useState(() => ({ x: 8, y: typeof window !== "undefined" ? Math.max(120, window.innerHeight - 420) : 400 }));
+  const [pos, setPos] = useState(() => ({ x: 8, y: typeof window !== "undefined" ? Math.max(120, layoutViewport().h - 420) : 400 }));
   const [big, setBig] = useState(false);
   const [zoom, setZoom] = useState(1.5);
   const [az, setAz] = useState(0);
@@ -97,7 +98,8 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   // Keep the whole card (including the control drawer) on screen when it grows or the screen resizes.
   const keepInside = (p: { x: number; y: number }) => {
     const w = card.current?.offsetWidth ?? BASE_W, h = card.current?.offsetHeight ?? 300;
-    return { x: Math.min(Math.max(0, window.innerWidth - w), Math.max(0, p.x)), y: Math.min(Math.max(0, window.innerHeight - h), Math.max(0, p.y)) };
+    const vp = layoutViewport();
+    return { x: Math.min(Math.max(0, vp.w - w), Math.max(0, p.x)), y: Math.min(Math.max(0, vp.h - h), Math.max(0, p.y)) };
   };
   useEffect(() => {
     const fit = () => setPos((p) => { const n = keepInside(p); return n.x === p.x && n.y === p.y ? p : n; });
@@ -110,12 +112,12 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
 
   const onDown = (e: React.PointerEvent) => {
     if ((e.target as Element).closest("button")) return;
-    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
+    drag.current = { dx: toLayoutPx(e.clientX) - pos.x, dy: toLayoutPx(e.clientY) - pos.y };
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
-    setPos(keepInside({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy }));
+    setPos(keepInside({ x: toLayoutPx(e.clientX) - drag.current.dx, y: toLayoutPx(e.clientY) - drag.current.dy }));
   };
   const onUp = () => { drag.current = null; };
   const toggle = () => setSrc((s) => (s === "pop" ? "rotor" : "pop"));
@@ -133,7 +135,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
     : `contrast(${contrast}%)`;
 
   return (
-    <div ref={card} className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: Math.min(big ? BASE_W * 1.3 : BASE_W, typeof window !== "undefined" ? window.innerWidth - 8 : Infinity) }}>
+    <div ref={card} className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: Math.min(big ? BASE_W * 1.3 : BASE_W, typeof window !== "undefined" ? layoutViewport().w - 8 : Infinity) }}>
       <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex h-11 cursor-move items-center border-b border-info/60 bg-header2 pl-3 touch-none">
         <span className="flex-1 text-lg font-bold text-primary">PANDA</span>
         <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-none border-l border-info/60"><X /></Button>
@@ -148,7 +150,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
         </Button>
       </div>
       <div className="relative aspect-[3/2] w-full overflow-hidden bg-background"
-        style={{ maxHeight: controlOpen ? "calc(100dvh - 320px)" : "calc(100dvh - 150px)" }}>
+        style={{ maxHeight: controlOpen ? "calc(100dvh / var(--ui-zoom, 1) - 320px)" : "calc(100dvh / var(--ui-zoom, 1) - 150px)" }}>
         {popStowed ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
             <VideoOff className="h-8 w-8" /><span className="text-xs font-semibold uppercase">Camera stowed</span>

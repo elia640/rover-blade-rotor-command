@@ -49,7 +49,7 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
           </button>
         </PopoverTrigger>
         <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={8}
-          className="z-[1000] max-h-[var(--radix-popover-content-available-height)] w-[340px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
+          className="z-[1000] max-h-[var(--radix-popover-content-available-height)] w-[340px] max-w-[calc(100vw/var(--ui-zoom,1)-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={(e) => {
             const t = e.target;
