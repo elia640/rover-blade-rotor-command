@@ -38,14 +38,14 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
 
   // Row-reverse: headset at the far right, then room name, then the Intercom and Vehicle groups (matches the operator reference).
   return (
-    <div data-intercom-ui className="flex h-[46px] shrink-0 flex-row-reverse items-center gap-1 rounded-[3px] border border-input bg-card px-1">
+    <div data-intercom-ui className="flex h-[46px] shrink-0 flex-row-reverse items-center gap-1 rounded-[3px] border border-intercom-border bg-intercom-bar px-1">
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <button type="button" aria-label="Internal communication" title="Internal communication" aria-pressed={open}
             className={cn("relative flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent",
-              ic.incomingPrivate ? "text-warning animate-broadcast" : open || connected ? "text-active" : "text-foreground")}>
+              ic.incomingPrivate ? "text-warning animate-broadcast" : open || connected ? "text-intercom-headset" : "text-foreground")}>
             <Headset className="size-6" strokeWidth={1.75} />
-            <span className={cn("absolute right-1 top-1 size-2 rounded-full", connected ? "bg-success" : "bg-muted-foreground")} />
+            <span className={cn("absolute right-1 top-1 size-2 rounded-full", connected ? "bg-intercom-online" : "bg-muted-foreground")} />
           </button>
         </PopoverTrigger>
         <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={8}

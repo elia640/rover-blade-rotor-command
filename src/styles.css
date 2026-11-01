@@ -235,3 +235,16 @@
 @keyframes broadcast-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 @utility animate-broadcast { animation: broadcast-blink 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .animate-speak, .animate-broadcast { animation: none; } }
+/* Intercom top-bar colors sampled from the operator reference */
+@theme inline {
+  --color-intercom-bar: var(--intercom-bar);
+  --color-intercom-border: var(--intercom-border);
+  --color-intercom-headset: var(--intercom-headset);
+  --color-intercom-online: var(--intercom-online);
+}
+:root {
+  --intercom-bar: oklch(0.195 0 0);        /* #161616 */
+  --intercom-border: oklch(0.42 0 0);      /* #4c4c4c */
+  --intercom-headset: oklch(0.64 0.16 245); /* #1096e9 */
+  --intercom-online: oklch(0.76 0.18 145);  /* #4fcc5b */
+}
