@@ -6,10 +6,11 @@ import { IntercomPanel } from "./IntercomPanel";
 import { ExternalCall } from "./ExternalCall";
 import { useHold, type Intercom } from "./useIntercom";
 
+
 function DockBtn({ children, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: ReactNode }) {
   return (
     <button type="button" {...rest}
-      className={cn("flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent disabled:opacity-45 [&_svg]:size-5", className)}>
+      className={cn("flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent disabled:opacity-45 [&_svg]:size-5", className)}>
       {children}
     </button>
   );
@@ -17,7 +18,7 @@ function DockBtn({ children, className, ...rest }: React.ButtonHTMLAttributes<HT
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex h-10 shrink-0 flex-row-reverse items-center gap-0.5 rounded-[2px] border border-primary pl-0.5">
+    <div role="group" aria-label={label} className="flex h-11 shrink-0 flex-row-reverse items-center gap-0.5 rounded-[2px] border border-primary pl-0.5">
       <span className="flex h-full items-center border-l border-primary bg-panel px-1.5 text-xs font-bold leading-tight">{label}</span>
       {children}
     </div>
@@ -42,14 +43,14 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <button type="button" aria-label="Internal communication" title="Internal communication" aria-pressed={open}
-            className={cn("relative flex size-10 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent",
+            className={cn("relative flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-sm hover:bg-accent",
               ic.incomingPrivate ? "text-warning animate-broadcast" : open || connected ? "text-intercom-headset" : "text-foreground")}>
             <Headset className="size-6" strokeWidth={1.75} />
             <span className={cn("absolute right-1 top-1 size-2 rounded-full", connected ? "bg-intercom-online" : "bg-muted-foreground")} />
           </button>
         </PopoverTrigger>
         <PopoverContent side="bottom" align="end" sideOffset={6} collisionPadding={8}
-          className="z-[1000] max-h-[var(--radix-popover-content-available-height)] w-[340px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
+          className="[zoom:var(--ui-zoom,1)] z-[1000] max-h-[calc(var(--radix-popover-content-available-height)/var(--ui-zoom,1))] w-[340px] max-w-[calc(100vw/var(--ui-zoom,1)-16px)] overflow-y-auto rounded-sm border-input bg-panel p-0 text-foreground"
           onOpenAutoFocus={(e) => e.preventDefault()}
           onInteractOutside={(e) => {
             const t = e.target;
@@ -61,7 +62,7 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
       </Popover>
       {room && (
         <button type="button" onClick={() => onOpenChange(true)} title="Open room settings"
-          className="h-10 max-w-28 truncate rounded-sm px-1.5 text-sm text-foreground hover:bg-accent">{room.name}</button>
+          className="h-11 max-w-28 truncate rounded-sm px-1.5 text-sm text-foreground hover:bg-accent">{room.name}</button>
       )}
       {(room || ic.isCommander) && (
         <Group label="Intercom">
