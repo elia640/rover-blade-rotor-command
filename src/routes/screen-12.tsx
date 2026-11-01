@@ -17,11 +17,14 @@ export const Route = createFileRoute("/screen-12")({
   component: Screen12,
 });
 
-/** Common 12" landscape screens, in browser (CSS) pixels. */
+/**
+ * The operator's 12" 3:2 screen is 2160×1440 physical pixels; the browser sees it divided by the
+ * OS display scaling, so each preset is one common scaling level, in browser (CSS) pixels.
+ */
 const PRESETS = [
-  { key: "1280x800", w: 1280, h: 800, label: '12" 16:10 — 1280×800' },
-  { key: "1366x768", w: 1366, h: 768, label: '12" 16:9 — 1366×768' },
-  { key: "1280x720", w: 1280, h: 720, label: '12" with browser bars — 1280×720' },
+  { key: "150", w: 1440, h: 960, label: "2160×1440 @150% — 1440×960" },
+  { key: "125", w: 1728, h: 1152, label: "@125% — 1728×1152" },
+  { key: "200", w: 1080, h: 720, label: "@200% — 1080×720" },
 ] as const;
 
 /**
@@ -29,7 +32,7 @@ const PRESETS = [
  * behaves as on the device; the frame is only scaled down to fit the current window.
  */
 function Screen12() {
-  const [presetKey, setPresetKey] = useState<(typeof PRESETS)[number]["key"]>("1280x800");
+  const [presetKey, setPresetKey] = useState<(typeof PRESETS)[number]["key"]>("150");
   const preset = PRESETS.find((p) => p.key === presetKey)!;
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
