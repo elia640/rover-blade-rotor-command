@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { HealthIcon } from "./HealthIcons";
+import { STATUS_LABEL, worstStatus, type HealthItem, type HealthStatus, type PlatformKey, type SystemKey } from "./health";
+
+/** White = OK, orange = warning, red = fault. */
+export const statusText: Record<HealthStatus, string> = {
+  ok: "text-foreground",
+  warning: "text-warning",
+  critical: "text-destructive",
+};
+
+/** Status-colored trigger that drops a narrow column of health icons below it. */
+export function HealthMenu({ title, items, children }: { title: string; items: HealthItem<SystemKey | PlatformKey>[]; children: ReactNode }) {
+  const status = worstStatus(items.map((i) => i.status));
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label={`${title} — ${STATUS_LABEL[status]}`} title={title} data-status={status}
+          className={cn("flex size-9 items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", statusText[status])}>
+          {children}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
+        aria-label={title} className="flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground">
+        {items.map((item) => (
+          <div key={item.key} role="img" aria-label={`${item.label}${item.value ? ` ${item.value}` : ""} — ${STATUS_LABEL[item.status]}`}
+            title={`${item.label} — ${STATUS_LABEL[item.status]}`} data-status={item.status}
+            className={cn("flex flex-col items-center gap-0.5 px-0.5 py-1.5 text-center [&+&]:border-t [&+&]:border-border", statusText[item.status])}>
+            <HealthIcon id={item.key} className="size-7" />
+            <span className={cn("leading-tight", item.value ? "text-[11px] font-bold tabular-nums" : "text-[10px]")}>{item.value ?? item.label}</span>
+          </div>
+        ))}
+      </PopoverContent>
+    </Popover>
+  );
+}
