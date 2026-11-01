@@ -17,8 +17,8 @@ function DockBtn({ children, className, ...rest }: React.ButtonHTMLAttributes<HT
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex h-10 shrink-0 items-center gap-0.5 rounded-[2px] border border-primary pr-0.5">
-      <span className="flex h-full items-center border-r border-primary bg-panel px-1.5 text-xs font-bold leading-tight">{label}</span>
+    <div role="group" aria-label={label} className="flex h-10 shrink-0 flex-row-reverse items-center gap-0.5 rounded-[2px] border border-primary pl-0.5">
+      <span className="flex h-full items-center border-l border-primary bg-panel px-1.5 text-xs font-bold leading-tight">{label}</span>
       {children}
     </div>
   );
@@ -37,7 +37,7 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
   const deafened = ic.deafened || ic.externalActive;
 
   return (
-    <div data-intercom-ui className="flex h-[46px] shrink-0 items-center gap-1 rounded-[3px] border border-input bg-card px-1">
+    <div data-intercom-ui className="flex h-[46px] shrink-0 flex-row-reverse items-center gap-1 rounded-[3px] border border-input bg-card px-1">
       {room && (
         <button type="button" onClick={() => onOpenChange(true)} title="Open room settings"
           className="h-10 max-w-28 truncate rounded-sm px-1.5 text-sm text-foreground hover:bg-accent">{room.name}</button>
