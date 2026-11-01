@@ -251,7 +251,7 @@ function Index() {
               }}
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
-              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); }}
+              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); }}
             /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
