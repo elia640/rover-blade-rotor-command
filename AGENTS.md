@@ -15,3 +15,4 @@
 - Reuse CommandIcon for rail subcommands and selected-command HUD feedback so their visual language stays consistent.
 - Make floating video overlays movable with DraggableWindow, which only drags after a short movement so the buttons inside still respond to taps.
 - Keep System/Platform status data and worst-status logic in the browser-safe health module, rendered through HealthMenu, so status colors stay testable and both menus share one look.
+- Size the console for a 12-inch finger-touch screen: flexible side-column widths, ~44px touch targets, and the `short:` variant (max-height 760px) to tighten vertical spacing instead of moving controls; floating cards clamp themselves fully on screen.
