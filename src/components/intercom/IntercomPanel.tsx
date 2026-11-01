@@ -22,7 +22,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-1.5">
         <Radio className="size-5 shrink-0 text-primary" />
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold text-primary">Internal Communication</h2>
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-primary">Internal Communication</h2>
         {ic.isCommander && (
           <button type="button" onClick={() => setCreating(true)} title="Create room" aria-label="Create room" className="grid size-10 place-items-center rounded-sm bg-gradient-active text-foreground glow-active">
             <Plus className="size-5" />

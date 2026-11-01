@@ -6,8 +6,8 @@
 - [x] Verify simulation and selection flows.- [x] Add System and Platform status dropdown menus (white/orange/red) with simulation switches.
 - [x] Adapt console to 12" finger-touch screen without moving controls.
 
-- [ ] Add internal communication app from INTERNAL COMMUNICATION project at top-right of the header.
-- [ ] Rail POP camera button: use the same video camera icon as in the POP card.
-- [ ] Replace bottom white rail icon with stacked Play and Pause buttons.
-- [ ] Remove blue headphones icon; replace Cog with two-gears icon opening a dropdown with a road-lights toggle.
-- [ ] Replace blue car icon with blue key-in-ignition icon.
+- [x] Add internal communication app from INTERNAL COMMUNICATION project at top-right of the header.
+- [x] Rail POP camera button: use the same video camera icon as in the POP card.
+- [x] Replace bottom white rail icon with stacked Play and Pause buttons.
+- [x] Remove blue headphones icon; replace Cog with two-gears icon opening a dropdown with a road-lights toggle.
+- [x] Replace blue car icon with blue key-in-ignition icon.

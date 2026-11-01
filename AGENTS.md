@@ -17,3 +17,4 @@
 - Keep System/Platform status data and worst-status logic in the browser-safe health module, rendered through HealthMenu, so status colors stay testable and both menus share one look.
 - Size the console for a 12-inch finger-touch screen: flexible side-column widths, ~44px touch targets, and the `short:` variant (max-height 760px) to tighten vertical spacing instead of moving controls; floating cards clamp themselves fully on screen.
 - Preview device sizes through the /screen-12 page, which frames the real console in an iframe at true CSS-pixel size and only scales it to fit, so layout rules behave as on the device.
+- Instantiate the intercom hook (ported from NADAV&IZHAKI, labels in English) only in the index route and share it with the top-bar IntercomToolbar, video alerts and simulation panel so all views use one session.
