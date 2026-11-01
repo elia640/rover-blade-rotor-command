@@ -17,6 +17,7 @@ import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon } from "@/components
 import { LightsMenu } from "@/components/teleop/LightsMenu";
 import { ScreenFrame } from "@/components/teleop/ScreenFrame";
 import { shouldShowScreenFrame } from "@/components/teleop/screenMode";
+import { applyUiZoom } from "@/components/teleop/uiScale";
 import { useIntercom } from "@/components/intercom/useIntercom";
 import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
 import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
@@ -87,6 +88,7 @@ function IndexGate() {
 
 function Index() {
   const clock = useClock();
+  useEffect(() => applyUiZoom(), []); // keep controls the same physical size on the 2160×1440 screen
   const hAnchor = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
@@ -160,7 +162,7 @@ function Index() {
   });
 
   return (
-    <div className="flex h-screen min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
+    <div className="flex h-[calc(100dvh/var(--ui-zoom,1))] min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
       {/* Top bar */}
       <header className="flex h-[52px] items-center bg-header2">
         <div className="flex h-full w-10 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
@@ -205,9 +207,10 @@ function Index() {
       {/* Main */}
       <div className="flex min-h-0 flex-1">
         {/* Left column */}
-        <aside className="flex w-[clamp(300px,30vw,450px)] shrink-0 flex-col border-r-2 border-header2">
+        {/* Map on top is a perfect square; the satellite view below takes the rest — equal squares when the width allows (half the column height). */}
+        <aside className="flex w-[clamp(260px,calc((100dvh/var(--ui-zoom,1)-130px)/2),calc(36vw/var(--ui-zoom,1)))] shrink-0 flex-col border-r-2 border-header2">
           <div
-            className="relative flex-1 bg-map-grid"
+            className="relative aspect-square w-full shrink-0 bg-map-grid"
             style={{
               backgroundImage:
                 "linear-gradient(var(--background) 0 0), linear-gradient(90deg, oklch(1 0 0/0.9) 1px, transparent 1px), linear-gradient(oklch(1 0 0/0.9) 1px, transparent 1px)",
@@ -229,7 +232,7 @@ function Index() {
               ))}
             </div>
           </div>
-          <div className="relative h-[clamp(200px,42%,300px)] shrink-0 overflow-hidden">
+          <div className="relative min-h-0 flex-1 overflow-hidden">
             <img src={satellite} alt="Satellite map" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute left-[44%] top-[58%] flex flex-col items-center text-xs">
               <span className="font-serif text-foreground">LR3-Sim</span>
