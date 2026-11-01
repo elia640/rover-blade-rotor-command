@@ -10,33 +10,43 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Screen12RouteImport } from './routes/screen-12'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Screen12Route = Screen12RouteImport.update({
+  id: '/screen-12',
+  path: '/screen-12',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/screen-12': typeof Screen12Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/screen-12': typeof Screen12Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/screen-12': typeof Screen12Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/screen-12'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/screen-12'
+  id: '__root__' | '/' | '/screen-12'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Screen12Route: typeof Screen12Route
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +58,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/screen-12': {
+      id: '/screen-12'
+      path: '/screen-12'
+      fullPath: '/screen-12'
+      preLoaderRoute: typeof Screen12RouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Screen12Route: Screen12Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
