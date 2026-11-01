@@ -78,3 +78,32 @@ export function RabbitIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Road lights (low-beam headlight) — lamp with horizontal beams to the left */
+export function HeadlightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M13.5 5.5 C18.5 5.5 21 8.5 21 12 C21 15.5 18.5 18.5 13.5 18.5 C12.5 16.5 12 14.3 12 12 C12 9.7 12.5 7.5 13.5 5.5 Z" />
+      <path d="M3 7.5 H9.5 M3 10.5 H9.5 M3 13.5 H9.5 M3 16.5 H9.5" />
+    </svg>
+  );
+}
+
+/** Ignition — key inserted into the vehicle ignition switch */
+export function IgnitionKeyIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      {/* ignition switch ring and lock cylinder */}
+      <circle cx="9.5" cy="14.5" r="7.5" />
+      <circle cx="9.5" cy="14.5" r="3" />
+      {/* position marks (OFF / ACC / ON) */}
+      <path d="M5.8 18.2 L5 19 M4.3 14.5 H3.1 M5.8 10.8 L5 10" strokeWidth={1.4} />
+      {/* key bit in the cylinder slot */}
+      <path d="M7.6 16.4 L11.4 12.6" />
+      {/* key neck and bow */}
+      <path d="M11.4 12.6 L16.2 7.8" strokeWidth={2.4} />
+      <circle cx="18.6" cy="5.4" r="3.2" />
+      <circle cx="18.6" cy="5.4" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}

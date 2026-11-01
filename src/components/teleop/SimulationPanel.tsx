@@ -5,6 +5,8 @@ import { HealthIcon } from "./HealthIcons";
 import { statusText } from "./HealthMenu";
 import { STATUS_LABEL, type HealthItem, type PlatformKey, type SystemKey } from "./health";
 import { cn } from "@/lib/utils";
+import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
+import type { Intercom } from "@/components/intercom/useIntercom";
 
 interface Props {
   state: ImplementState;
@@ -16,9 +18,10 @@ interface Props {
   systemHealth: HealthItem<SystemKey>[];
   platformHealth: HealthItem<PlatformKey>[];
   onCycleHealth: (group: "system" | "platform", key: string) => void;
+  intercom: Intercom;
 }
 
-export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth }: Props) {
+export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom }: Props) {
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -62,6 +65,7 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
           </button>)}
         </div>)}
       </div>
+      <IntercomSimulation ic={intercom} />
     </section>
   );
 }
