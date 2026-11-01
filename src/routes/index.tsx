@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
+  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug,
+  Expand, Factory, Truck, Bug, Video, Play, Pause,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
@@ -13,7 +13,11 @@ import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
-import { RotorIcon, TurtleIcon, RabbitIcon } from "@/components/teleop/icons";
+import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon } from "@/components/teleop/icons";
+import { LightsMenu } from "@/components/teleop/LightsMenu";
+import { useIntercom } from "@/components/intercom/useIntercom";
+import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
+import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
 import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
 import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, nextHealthStatus } from "@/components/teleop/health";
@@ -79,6 +83,10 @@ function Index() {
   const [fastSpeed, setFastSpeed] = useState(false); // turtle (slow) by default, tap toggles to rabbit (fast)
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
+  const intercom = useIntercom();
+  const [intercomOpen, setIntercomOpen] = useState(false);
+  const [roadLights, setRoadLights] = useState(false);
+  const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
   const cycleHealth = (group: "system" | "platform", key: string) => {
     const bump = <T extends { key: string; status: ReturnType<typeof nextHealthStatus> }>(list: T[]) => list.map((i) => (i.key === key ? { ...i, status: nextHealthStatus(i.status) } : i));
     if (group === "system") setSystemHealth(bump); else setPlatformHealth(bump);
@@ -147,6 +155,7 @@ function Index() {
           {clock}
         </div>
         <div className="flex items-center gap-6 pr-6">
+          <IntercomToolbar ic={intercom} open={intercomOpen} onOpenChange={setIntercomOpen} />
           <span className="relative"><Bug className="h-6 w-6 text-destructive" /><span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px]">1</span></span>
           <Bell className="h-6 w-6 text-muted-foreground" />
         </div>
@@ -156,7 +165,7 @@ function Index() {
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
         <div className="flex items-center gap-5 px-5">
           <Menu className="h-5 w-5" />
-          <Car className="h-6 w-6 text-primary" />
+          <span role="img" aria-label="Ignition" title="Ignition"><IgnitionKeyIcon className="h-6 w-6 text-primary" /></span>
           <div className="flex flex-col items-center text-[10px] leading-none"><BatteryCharging className="h-5 w-5" />24.0%</div>
           <div className="flex flex-col items-center text-[10px] leading-none"><Truck className="h-5 w-5" />Payload 1</div>
         </div>
@@ -171,8 +180,7 @@ function Index() {
           </div>
           <Wifi className="h-5 w-5 text-muted-foreground" />
           <span className="h-8 w-px bg-header1" />
-          <Cog className="h-5 w-5" />
-          <Headphones className="h-5 w-5 text-info" />
+          <LightsMenu roadLights={roadLights} onRoadLightsChange={setRoadLights} />
           <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
         </div>
       </div>
@@ -239,12 +247,13 @@ function Index() {
           </div>
 
           {/* Implements HUD — always visible, minimizable, draggable anywhere; starts under the H */}
+          {!intercomOpen && <IntercomVideoAlerts ic={intercom} />}
           <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
-              systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth}
+              systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               onImplement={(key, value) => {
                 if (key === "bladeHeight" || key === "bladeAngle" || key === "bladePitch") {
                   if (bladeFloat) setCommand(null);
@@ -272,8 +281,9 @@ function Index() {
           </RailBtn>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
-            <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Crosshair className="h-5 w-5 text-success" /></RailBtn>
-            <RailBtn><Bot className="h-5 w-5" /></RailBtn>
+            <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Video className="h-5 w-5 text-success" /></RailBtn>
+            <RailBtn active={playback === "play"} onClick={() => setPlayback((p) => (p === "play" ? null : "play"))} label="Play"><Play className="h-5 w-5" /></RailBtn>
+            <RailBtn active={playback === "pause"} onClick={() => setPlayback((p) => (p === "pause" ? null : "pause"))} label="Pause"><Pause className="h-5 w-5" /></RailBtn>
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
