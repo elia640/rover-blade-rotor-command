@@ -162,7 +162,7 @@ function Index() {
   });
 
   return (
-    <div className="flex h-[calc(100dvh/var(--ui-zoom,1))] min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
+    <div style={{ zoom: "var(--ui-zoom, 1)" }} className="flex h-[calc(100dvh/var(--ui-zoom,1))] min-h-[640px] flex-col overflow-hidden bg-panel font-sans text-foreground">
       {/* Top bar */}
       <header className="flex h-[52px] items-center bg-header2">
         <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
