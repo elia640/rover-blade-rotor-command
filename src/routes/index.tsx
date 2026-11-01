@@ -15,6 +15,7 @@ import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon } from "@/components/teleop/icons";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
+import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
 import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, nextHealthStatus } from "@/components/teleop/health";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
@@ -165,7 +166,7 @@ function Index() {
           <MapPin className="h-5 w-5 text-primary" />
           <div className="-mx-2 flex items-center gap-4">
             <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
-            <HealthMenu title="Platform status" items={platformHealth}><Bot /></HealthMenu>
+            <HealthMenu title="Platform status" items={platformHealth}><PlatformStatusIcon /></HealthMenu>
           </div>
           <Wifi className="h-5 w-5 text-muted-foreground" />
           <span className="h-8 w-px bg-header1" />

@@ -17,14 +17,13 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {id === "manager" && <>
-        {/* robotic arm on a base */}
-        <path d="M3 21 H11" />
-        <path d="M5 21 V18.5 H9 V21" />
-        <circle cx="7" cy="16.5" r="1.4" />
-        <path d="M7.9 15.4 L13 8.6" />
-        <circle cx="13.8" cy="7.6" r="1.4" />
-        <path d="M15 7 L19 9" />
-        <path d="M19 9 L21.5 6.5 M19 9 L21.5 11.5" />
+        {/* car side outline (front to the left) with a wrench standing at its rear */}
+        <circle cx="6.6" cy="15.6" r="1.7" />
+        <path d="M4.9 15.6 H3.6 V13 C3.6 12.2 4.2 11.6 5 11.5 L7.6 11.1 L10.4 8.6 C11 8.1 11.7 7.9 12.4 7.9 H14.4" />
+        <path d="M8.3 15.6 H15.2" />
+        <g transform="translate(0.4 -1.3) rotate(14 17.4 12) translate(17.4 12) scale(1.15) translate(-17.4 -12)">
+          <path d="M16.1 11.2 V19.9 a1.3 1.3 0 0 0 2.6 0 V11.2 C20.9 10.4 21.6 7.6 20.1 5.4 V7.9 L17.4 8.9 L14.7 7.9 V5.4 C13.2 7.6 13.9 10.4 16.1 11.2 Z" />
+        </g>
       </>}
       {id === "mission" && <>
         <rect x="4" y="4.5" width="13" height="16.5" rx="1.5" />
@@ -49,12 +48,12 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
         <path d="M12 16.5 C10 14.2 9 12.8 9 11.3 a3 3 0 0 1 6 0 C15 12.8 14 14.2 12 16.5 Z" />
         <circle cx="12" cy="11.3" r="0.9" fill="currentColor" stroke="none" />
       </>}
-      {id === "decisions" && <>
-        {/* head profile with a gear inside */}
+      {id === "decisions" && <g transform="translate(24 0) scale(-1 1)">
+        {/* head profile (facing left) with a gear inside */}
         <path d="M8.5 21.5 V18 C5.5 16.5 4 13.8 4 10.8 C4 6.2 7.6 2.8 12.2 2.8 C16.6 2.8 19.6 6 19.6 9.8 L21.2 13 H19.6 V16 C19.6 17 18.8 17.8 17.8 17.8 H16 V21.5" />
         <circle cx="12" cy="10.3" r="1.6" />
         <path d="M12 6.3 V7.6 M12 13 V14.3 M8 10.3 H9.3 M14.7 10.3 H16 M9.2 7.5 L10.1 8.4 M13.9 12.2 L14.8 13.1 M14.8 7.5 L13.9 8.4 M10.1 12.2 L9.2 13.1" />
-      </>}
+      </g>}
 
       {id === "coolantTemp" && <>
         <Drop cx={9.5} cy={11} r={5} />
@@ -113,6 +112,21 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
         <path d="M15.5 8.5 L13 13 L8.5 15.5 L11 11 Z" />
         <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
       </>}
+    </svg>
+  );
+}
+
+/** Platform status trigger: a gear with a heartbeat (ECG) line across it. */
+export function PlatformStatusIcon({ className }: { className?: string }) {
+  const teeth = Array.from({ length: 8 }, (_, i) => {
+    const a = (i * Math.PI) / 4;
+    return `M${(12 + 7.2 * Math.cos(a)).toFixed(2)} ${(12 + 7.2 * Math.sin(a)).toFixed(2)} L${(12 + 9.6 * Math.cos(a)).toFixed(2)} ${(12 + 9.6 * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={teeth} strokeWidth={2.6} strokeLinecap="butt" />
+      <circle cx="12" cy="12" r="7.2" strokeWidth={1.6} />
+      <path d="M5.6 12.5 H8.3 L9.6 9.6 L11.6 15.8 L13.4 8 L14.8 12.5 H18.4" strokeWidth={1.5} />
     </svg>
   );
 }
