@@ -65,27 +65,25 @@ export function TurtleIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Fast speed — hopping rabbit, rump raised and legs gathered under the body, head facing left (pose from the operator's reference) */
+/** Fast speed — hopping rabbit spread across the button, rump raised and legs under the body, head facing left */
 export function RabbitIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...thin} {...props}>
-      {/* head, back, raised rump, belly, chest */}
-      <path d="M2.4 14 Q2.6 11.2 6 10 Q8 9.4 9.6 10 Q15 8.4 21.4 8.8 Q27.4 9.2 29.2 12.4 Q30.4 15.4 27.6 18.6 L24.6 21.4 Q21.6 22.8 18.6 22.6 Q14.4 22.2 12.2 19.2 L10.6 16.8 Q8.6 16.6 6.8 16.6 Q3.2 16.4 2.4 14 Z" />
-      {/* ears swept back */}
-      <path d="M7.4 10 Q8.4 5.6 12 3 Q14.2 1.8 14.6 3.2 Q14.4 5.2 10.4 9.8" />
-      <path d="M9.4 9.6 Q12.2 6.4 16.6 5.4 Q18 5.4 17.4 6.6 Q15.6 8.6 12.6 9.4" />
+      {/* head and body */}
+      <path d="M1.4 16.4 Q1.4 13 5.2 11.8 Q7.6 11.2 9.4 12 Q15.6 10.2 22 10.6 Q28 11.2 29.8 14.6 Q31 17.8 28 21 Q25.2 23.6 20.8 23.8 Q15.4 24 12.6 21.2 L11 19.2 Q8.4 19.2 6 19 Q1.6 18.8 1.4 16.4 Z" />
+      {/* ears, fanned apart */}
+      <path d="M6.2 11.6 Q5.6 6 8.2 1.8 Q9.6 0.8 10.2 2.4 Q10.8 6.6 8.8 11.6" />
+      <path d="M10.6 11.4 Q12.6 6.4 17.4 3.6 Q19 3.2 18.8 4.8 Q17.4 8.6 13.6 11" />
       {/* hind thigh */}
-      <path d="M20.6 13.6 Q26 13 26.4 18.4" />
-      {/* long hind foot */}
-      <path d="M24.6 21.4 L21 27.6 Q20.2 28.6 18.8 28.4 H17.6 Q17 27.6 18 27 L19.6 26 L21 22.6" />
-      {/* front legs */}
-      <path d="M13 20.4 L13.6 26.4 Q13.6 27.4 12.4 27.4 H11.4" />
-      <path d="M15.6 22.2 L16.2 25.8 Q16.2 26.8 15 26.8" />
+      <path d="M21.4 15.2 Q27 15 26.8 20.8" />
+      {/* legs: two front reaching forward, hind pushing back */}
+      <path d="M12.4 21 L8.8 28 H5.8" />
+      <path d="M16.6 23.4 L15.6 29.8 H12.6" />
+      <path d="M25.6 22.6 L27 29.6 H23.4" />
       {/* fluffy tail */}
-      <circle cx="29.6" cy="10.4" r="1.6" />
-      {/* eye and nose */}
-      <circle cx="5.6" cy="12.4" r="0.7" fill="currentColor" stroke="none" />
-      <path d="M2.6 13.6 H3.4" />
+      <circle cx="30" cy="12.6" r="1.5" />
+      {/* eye */}
+      <circle cx="5.4" cy="14.6" r="0.75" fill="currentColor" stroke="none" />
     </svg>
   );
 }
