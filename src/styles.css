@@ -132,6 +132,9 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* Short screens (e.g. 12" tablets in landscape with browser bars): tighten vertical spacing only. */
+@custom-variant short (@media (max-height: 760px));
+
 @layer base {
   * {
     border-color: var(--color-border);

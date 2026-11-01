@@ -67,7 +67,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, com
         aria-label={`${label} control`}
         onClick={() => select(m)}
         className={cn(
-          "relative flex h-auto min-h-12 w-full px-0 py-1 flex-col items-center justify-center gap-0.5 rounded-sm text-[9px] font-semibold uppercase tracking-wide transition-[transform,box-shadow,opacity] duration-100",
+          "relative flex h-auto min-h-12 short:min-h-11 w-full px-0 py-1 flex-col items-center justify-center gap-0.5 rounded-sm text-[9px] font-semibold uppercase tracking-wide transition-[transform,box-shadow,opacity] duration-100",
           active ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent",
           locked && "opacity-45",
         )}

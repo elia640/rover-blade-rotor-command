@@ -18,7 +18,7 @@ export function ImplementJog({ command, onCommand }: Props) {
       {controls.map(({ key, label, shape, active }) => (
         <Button key={key} variant="ghost" size="icon" aria-label={label} title={label} aria-pressed={active}
           onClick={() => onCommand(key)}
-          className={cn("h-11 w-full touch-manipulation rounded-sm px-0 text-muted-foreground hover:text-primary [&_svg]:size-7", active && "bg-gradient-active text-foreground shadow-glow-active")}>
+          className={cn("h-11 short:h-10 w-full touch-manipulation rounded-sm px-0 text-muted-foreground hover:text-primary [&_svg]:size-7", active && "bg-gradient-active text-foreground shadow-glow-active")}>
           <CommandIcon command={shape} />
         </Button>
       ))}

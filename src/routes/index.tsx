@@ -54,7 +54,7 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
       aria-label={label}
       aria-pressed={onClick ? !!active : undefined}
       className={cn(
-        "flex h-11 w-full shrink-0 touch-manipulation items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
+        "flex h-11 short:h-10 w-full shrink-0 touch-manipulation items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
         active && "bg-gradient-active text-foreground shadow-glow-active",
         className,
       )}
@@ -197,7 +197,7 @@ function Index() {
             </div>
             <span className="absolute right-2 top-2 rounded-sm bg-header1 p-1.5"><Expand className="h-5 w-5" /></span>
             <span className="absolute right-0 top-1/2 flex h-20 w-10 -translate-y-1/2 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
-            <div className="absolute bottom-1 left-12 right-12 flex flex-wrap gap-x-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
+            <div className="absolute bottom-1 left-12 right-2 flex flex-wrap gap-x-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
               {["Traversability", "Vegetation", "Obstacle"].map((l) => (
                 <label key={l} className="flex min-h-9 items-center gap-1.5"><input type="checkbox" defaultChecked className="size-5 accent-header2" />{l}</label>
               ))}
@@ -209,7 +209,7 @@ function Index() {
               <span className="font-serif text-foreground">LR3-Sim</span>
               <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
             </div>
-            <div className="absolute left-1 top-2 flex flex-col gap-3">
+            <div className="absolute left-1 top-2 flex flex-col gap-3 short:gap-2">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("rounded-sm p-1.5", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-5 w-5" /></span>
               ))}
@@ -259,7 +259,7 @@ function Index() {
         </main>
 
         {/* Right rail */}
-        <nav className="flex w-[58px] shrink-0 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
+        <nav className="flex w-[58px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
           <RailBtn><Send className="h-5 w-5 -rotate-45" /></RailBtn>
           <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
           <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>
