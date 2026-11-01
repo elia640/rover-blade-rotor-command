@@ -69,7 +69,7 @@ function Screen12() {
             width={preset.w}
             height={preset.h}
             style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
-            className="block rounded-md border-4 border-header1 bg-panel shadow-2xl"
+            className="block bg-panel shadow-2xl ring-4 ring-header1"
           />
         </div>
       </div>
