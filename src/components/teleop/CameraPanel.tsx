@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   X, ChevronLeft, ChevronRight, Video, Expand, Shrink, UserRound, ArrowUp, ArrowDown,
   ArrowLeft, ArrowRight, Plus, Minus, Home, Lock, Unlock, Sun, Thermometer, VideoOff, Contrast,
@@ -90,8 +90,23 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   const [polarity, setPolarity] = useState<Polarity>("white");
   const [contrast, setContrast] = useState(100);
   const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const card = useRef<HTMLDivElement>(null);
   const controlOpen = hasControl && src === "pop";
   const fov = Math.round(60 / zoom);
+
+  // Keep the whole card (including the control drawer) on screen when it grows or the screen resizes.
+  const keepInside = (p: { x: number; y: number }) => {
+    const w = card.current?.offsetWidth ?? BASE_W, h = card.current?.offsetHeight ?? 300;
+    return { x: Math.min(Math.max(0, window.innerWidth - w), Math.max(0, p.x)), y: Math.min(Math.max(0, window.innerHeight - h), Math.max(0, p.y)) };
+  };
+  useEffect(() => {
+    const fit = () => setPos((p) => { const n = keepInside(p); return n.x === p.x && n.y === p.y ? p : n; });
+    fit();
+    const ro = card.current ? new ResizeObserver(fit) : null;
+    if (card.current) ro?.observe(card.current);
+    window.addEventListener("resize", fit);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
 
   const onDown = (e: React.PointerEvent) => {
     if ((e.target as Element).closest("button")) return;
@@ -100,10 +115,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
-    setPos({
-      x: Math.min(window.innerWidth - 120, Math.max(0, e.clientX - drag.current.dx)),
-      y: Math.min(window.innerHeight - 60, Math.max(0, e.clientY - drag.current.dy)),
-    });
+    setPos(keepInside({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy }));
   };
   const onUp = () => { drag.current = null; };
   const toggle = () => setSrc((s) => (s === "pop" ? "rotor" : "pop"));
@@ -121,21 +133,22 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
     : `contrast(${contrast}%)`;
 
   return (
-    <div className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: big ? BASE_W * 1.3 : BASE_W }}>
-      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex h-10 cursor-move items-center border-b border-info/60 bg-header2 pl-3 touch-none">
+    <div ref={card} className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: Math.min(big ? BASE_W * 1.3 : BASE_W, typeof window !== "undefined" ? window.innerWidth - 8 : Infinity) }}>
+      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex h-11 cursor-move items-center border-b border-info/60 bg-header2 pl-3 touch-none">
         <span className="flex-1 text-lg font-bold text-primary">PANDA</span>
-        <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-10 w-10 rounded-none border-l border-info/60"><X /></Button>
+        <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-none border-l border-info/60"><X /></Button>
       </div>
-      <div className="flex h-9 items-center border-b border-info/60 bg-header2 pl-2 text-sm">
-        <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-8 w-8"><ChevronLeft /></Button>
+      <div className="flex h-11 items-center border-b border-info/60 bg-header2 pl-1 text-sm">
+        <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-11 w-11"><ChevronLeft /></Button>
         <Video className="mx-1 h-4 w-4 text-muted-foreground" />
-        <Button variant="ghost" size="icon" aria-label="Next camera" onClick={toggle} className="h-8 w-8"><ChevronRight /></Button>
+        <Button variant="ghost" size="icon" aria-label="Next camera" onClick={toggle} className="h-11 w-11"><ChevronRight /></Button>
         <span className="ml-2 flex-1 font-semibold uppercase tracking-wide">{src === "pop" ? "POP" : "RIPER"}</span>
-        <Button variant="ghost" size="icon" aria-label={big ? "Shrink card" : "Enlarge card"} aria-pressed={big} onClick={() => setBig((b) => !b)} className="h-9 w-10 rounded-none border-l border-info/60">
+        <Button variant="ghost" size="icon" aria-label={big ? "Shrink card" : "Enlarge card"} aria-pressed={big} onClick={() => setBig((b) => !b)} className="h-11 w-11 rounded-none border-l border-info/60">
           {big ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}
         </Button>
       </div>
-      <div className="relative aspect-[3/2] overflow-hidden bg-background">
+      <div className="relative aspect-[3/2] w-full overflow-hidden bg-background"
+        style={{ maxHeight: controlOpen ? "calc(100dvh - 320px)" : "calc(100dvh - 150px)" }}>
         {popStowed ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
             <VideoOff className="h-8 w-8" /><span className="text-xs font-semibold uppercase">Camera stowed</span>
@@ -185,7 +198,7 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
           <div className="flex shrink-0 flex-col items-center gap-1">
             <Contrast className="h-4 w-4 text-muted-foreground" />
             <input type="range" min={50} max={200} value={contrast} disabled={stowed} onChange={(e) => setContrast(+e.target.value)} aria-label="Contrast"
-              className="h-28 w-5 accent-[var(--active)] [writing-mode:vertical-lr] [direction:rtl]" />
+              className="h-28 w-8 touch-none accent-[var(--active)] [writing-mode:vertical-lr] [direction:rtl]" />
             <span className="text-[9px] text-muted-foreground">{contrast}%</span>
           </div>
 

@@ -61,7 +61,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
     <div className="w-fit rounded-lg border border-border bg-hud text-xs text-foreground backdrop-blur-sm">
       <div className="flex items-center justify-between gap-1 p-0.5">
         <Button variant="ghost" onClick={onToggleMinimize} aria-label="Open blade indicator" aria-expanded={!minimized}
-          className="h-auto gap-2 rounded-md px-2 py-1 text-xs">
+          className="h-10 gap-2 rounded-md px-2.5 text-xs">
           <BladeIcon className="h-4 w-4 text-primary" />
           <span className="font-bold text-primary">BLADE</span>
           <span className={cn("tabular-nums", bladeHeightBelow(state) ? "text-destructive" : "text-foreground")}>{state.bladeHeight}cm</span>
@@ -69,7 +69,7 @@ export function ImplementHud({ state, mode, locked, minimized, onToggleMinimize,
           {bladeFloat && <FloatBadge />}
         </Button>
         <Button variant="ghost" size="icon" onClick={onToggleMinimize} aria-label={minimized ? "Expand" : "Minimize"}
-          className="mx-0.5 h-6 w-6 rounded-sm text-muted-foreground">
+          className="size-10 rounded-sm text-muted-foreground">
           {minimized ? <Maximize2 /> : <Minus />}
         </Button>
       </div>

@@ -54,7 +54,7 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
       aria-label={label}
       aria-pressed={onClick ? !!active : undefined}
       className={cn(
-        "flex h-11 w-full items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
+        "flex h-11 short:h-10 w-full shrink-0 touch-manipulation items-center justify-center rounded-sm text-muted-foreground hover:bg-accent",
         active && "bg-gradient-active text-foreground shadow-glow-active",
         className,
       )}
@@ -179,7 +179,7 @@ function Index() {
       {/* Main */}
       <div className="flex min-h-0 flex-1">
         {/* Left column */}
-        <aside className="flex w-[450px] flex-col border-r-2 border-header2">
+        <aside className="flex w-[clamp(300px,30vw,450px)] shrink-0 flex-col border-r-2 border-header2">
           <div
             className="relative flex-1 bg-map-grid"
             style={{
@@ -197,19 +197,19 @@ function Index() {
             </div>
             <span className="absolute right-2 top-2 rounded-sm bg-header1 p-1.5"><Expand className="h-5 w-5" /></span>
             <span className="absolute right-0 top-1/2 flex h-20 w-10 -translate-y-1/2 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
-            <div className="absolute bottom-1 left-12 flex gap-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
+            <div className="absolute bottom-1 left-12 right-2 flex flex-wrap gap-x-4 rounded-sm bg-map-grid/80 px-2 py-0.5 text-xs text-primary-foreground">
               {["Traversability", "Vegetation", "Obstacle"].map((l) => (
-                <label key={l} className="flex items-center gap-1.5"><input type="checkbox" defaultChecked className="accent-header2" />{l}</label>
+                <label key={l} className="flex min-h-9 items-center gap-1.5"><input type="checkbox" defaultChecked className="size-5 accent-header2" />{l}</label>
               ))}
             </div>
           </div>
-          <div className="relative h-[300px] overflow-hidden">
+          <div className="relative h-[clamp(200px,42%,300px)] shrink-0 overflow-hidden">
             <img src={satellite} alt="Satellite map" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute left-[44%] top-[58%] flex flex-col items-center text-xs">
               <span className="font-serif text-foreground">LR3-Sim</span>
               <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
             </div>
-            <div className="absolute left-1 top-2 flex flex-col gap-3">
+            <div className="absolute left-1 top-2 flex flex-col gap-3 short:gap-2">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("rounded-sm p-1.5", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-5 w-5" /></span>
               ))}
@@ -241,7 +241,7 @@ function Index() {
           <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
-          <div data-implement-ui className="absolute bottom-3 right-3 max-w-[calc(100%-24px)]">
+          <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth}
               onImplement={(key, value) => {
@@ -253,13 +253,13 @@ function Index() {
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
               onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); }}
-            /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
+            /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="h-10 border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
         </main>
 
         {/* Right rail */}
-        <nav className="flex w-[50px] flex-col items-center gap-1 border-l-2 border-header2 bg-panel p-1">
+        <nav className="flex w-[58px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
           <RailBtn><Send className="h-5 w-5 -rotate-45" /></RailBtn>
           <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
           <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>

@@ -18,7 +18,7 @@ export function HealthMenu({ title, items, children }: { title: string; items: H
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" aria-label={`${title} — ${STATUS_LABEL[status]}`} title={title} data-status={status}
-          className={cn("flex size-9 items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", statusText[status])}>
+          className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", statusText[status])}>
           {children}
         </button>
       </PopoverTrigger>
