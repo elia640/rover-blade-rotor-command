@@ -134,9 +134,9 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
 
   return (
     <div ref={card} className="fixed z-50 select-none overflow-hidden rounded-md border-2 border-info bg-panel shadow-2xl" style={{ left: pos.x, top: pos.y, width: Math.min(big ? BASE_W * 1.3 : BASE_W, typeof window !== "undefined" ? window.innerWidth - 8 : Infinity) }}>
-      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex h-10 cursor-move items-center border-b border-info/60 bg-header2 pl-3 touch-none">
+      <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} className="flex h-11 cursor-move items-center border-b border-info/60 bg-header2 pl-3 touch-none">
         <span className="flex-1 text-lg font-bold text-primary">PANDA</span>
-        <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-10 w-10 rounded-none border-l border-info/60"><X /></Button>
+        <Button variant="ghost" size="icon" aria-label="Close" onClick={onClose} className="h-11 w-11 rounded-none border-l border-info/60"><X /></Button>
       </div>
       <div className="flex h-11 items-center border-b border-info/60 bg-header2 pl-1 text-sm">
         <Button variant="ghost" size="icon" aria-label="Previous camera" onClick={toggle} className="h-11 w-11"><ChevronLeft /></Button>
