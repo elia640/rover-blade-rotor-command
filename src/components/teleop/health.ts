@@ -4,7 +4,7 @@ export type HealthStatus = "ok" | "warning" | "critical";
 export type SystemKey = "manager" | "mission" | "control" | "location" | "mapping" | "decisions";
 export type PlatformKey =
   | "coolantTemp" | "oilPressure" | "fuel" | "battery" | "oilTemp"
-  | "transmissionTemp" | "hydraulicPressure" | "hydraulicTemp" | "brake" | "idleTimer";
+  | "hydraulicTemp" | "airFilter" | "idleTimer";
 
 export interface HealthItem<K extends string = string> {
   key: K;
@@ -44,9 +44,7 @@ export const INITIAL_PLATFORM_HEALTH: HealthItem<PlatformKey>[] = [
   { key: "fuel", label: "Fuel", value: "63%", status: "ok" },
   { key: "battery", label: "Battery", value: "27 V", status: "ok" },
   { key: "oilTemp", label: "Oil temp", value: "0°", status: "ok" },
-  { key: "transmissionTemp", label: "Transmission temp", value: "66°", status: "ok" },
-  { key: "hydraulicPressure", label: "Hydraulic pressure", value: "0 PSI", status: "warning" },
   { key: "hydraulicTemp", label: "Hydraulic temp", value: "54°", status: "ok" },
-  { key: "brake", label: "Brake", value: "0", status: "ok" },
+  { key: "airFilter", label: "Air filter", value: "0", status: "ok" },
   { key: "idleTimer", label: "Idle timer", value: "0 Sec", status: "ok" },
 ];

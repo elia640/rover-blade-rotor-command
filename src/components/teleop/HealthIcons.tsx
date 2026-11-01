@@ -56,9 +56,13 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
       </g>}
 
       {id === "coolantTemp" && <>
-        <Drop cx={9.5} cy={11} r={5} />
-        <path d="M6.5 13.2 c1-.8 2-.8 3 0 s2 .8 3 0" strokeWidth={1.2} />
-        <Thermo />
+        {/* engine temperature warning: thermometer standing in coolant waves */}
+        <path d="M10.6 14.1 V4.6 a1.4 1.4 0 0 1 2.8 0 V14.1" />
+        <circle cx="12" cy="16.4" r="2.5" />
+        <circle cx="12" cy="16.4" r="1" fill="currentColor" stroke="none" />
+        <path d="M13.4 6.2 H15.8 M13.4 8.6 H15.2 M13.4 11 H15.8" strokeWidth={1.2} />
+        <path d="M2.8 16.4 q1.2 -1 2.4 0 t2.4 0 M16.4 16.4 q1.2 -1 2.4 0 t2.4 0" strokeWidth={1.3} />
+        <path d="M2.8 20.6 q1.5 -1.1 3 0 t3 0 t3 0 t3 0 t3 0 t3 0" strokeWidth={1.3} />
       </>}
       {id === "oilPressure" && <>
         {/* engine block with an oil drop */}
@@ -82,30 +86,18 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
         <Drop cx={9.5} cy={13.2} r={1.8} />
         <Thermo />
       </>}
-      {id === "transmissionTemp" && <>
-        <circle cx="9.5" cy="12" r="2.6" />
-        <path d="M9.5 4.5 V6.5 M9.5 17.5 V19.5 M2 12 H4 M15 12 H17 M4.2 6.7 L5.6 8.1 M13.4 15.9 L14.8 17.3 M14.8 6.7 L13.4 8.1 M5.6 15.9 L4.2 17.3" />
-        <circle cx="9.5" cy="12" r="5.5" />
-        <Thermo x={20} />
-      </>}
-      {id === "hydraulicPressure" && <>
-        {/* hydraulic tank with drop, pressure arrows on both sides */}
-        <rect x="7" y="5" width="10" height="14" rx="1.2" />
-        <path d="M10 5 V3.5 H14 V5" />
-        <Drop cx={12} cy={13} r={2.2} />
-        <path d="M5 12 H2 M3.5 10.5 L2 12 L3.5 13.5 M19 12 H22 M20.5 10.5 L22 12 L20.5 13.5" />
-      </>}
       {id === "hydraulicTemp" && <>
         <rect x="3.5" y="6" width="10" height="14" rx="1.2" />
         <path d="M6.5 6 V4.5 H10.5 V6" />
         <Drop cx={8.5} cy={14} r={2.2} />
         <Thermo x={19} />
       </>}
-      {id === "brake" && <>
-        <circle cx="12" cy="12" r="6" />
-        <path d="M12 8.5 V12.5" />
-        <circle cx="12" cy="15.2" r="0.6" fill="currentColor" />
-        <path d="M4.5 6.5 A9 9 0 0 0 4.5 17.5 M19.5 6.5 A9 9 0 0 1 19.5 17.5" />
+      {id === "airFilter" && <>
+        {/* filter housing with pleated element, air flowing in from the left and out to the right */}
+        <rect x="6.5" y="4" width="11" height="16" rx="1.5" />
+        <path d="M8.5 6.5 L15.5 7.9 L8.5 9.3 L15.5 10.7 L8.5 12.1 L15.5 13.5 L8.5 14.9 L15.5 16.3 L8.5 17.5" strokeWidth={1.2} />
+        <path d="M1.5 8.5 H4.5 M1.5 12 H4.5 M1.5 15.5 H4.5" strokeWidth={1.3} />
+        <path d="M19.5 12 H22.5 M21 10.5 L22.5 12 L21 13.5" strokeWidth={1.3} />
       </>}
       {id === "idleTimer" && <>
         <circle cx="12" cy="12" r="9" />
