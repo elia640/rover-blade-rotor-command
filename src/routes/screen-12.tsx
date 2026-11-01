@@ -22,7 +22,8 @@ export const Route = createFileRoute("/screen-12")({
  * OS display scaling, so each preset is one common scaling level, in browser (CSS) pixels.
  */
 const PRESETS = [
-  { key: "150", w: 1440, h: 960, label: "2160×1440 @150% — 1440×960" },
+  { key: "100", w: 2160, h: 1440, label: "2160×1440 @100% (native)" },
+  { key: "150", w: 1440, h: 960, label: "@150% — 1440×960" },
   { key: "125", w: 1728, h: 1152, label: "@125% — 1728×1152" },
   { key: "200", w: 1080, h: 720, label: "@200% — 1080×720" },
 ] as const;
@@ -32,7 +33,7 @@ const PRESETS = [
  * behaves as on the device; the frame is only scaled down to fit the current window.
  */
 function Screen12() {
-  const [presetKey, setPresetKey] = useState<(typeof PRESETS)[number]["key"]>("150");
+  const [presetKey, setPresetKey] = useState<(typeof PRESETS)[number]["key"]>("100");
   const preset = PRESETS.find((p) => p.key === presetKey)!;
   const stage = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
