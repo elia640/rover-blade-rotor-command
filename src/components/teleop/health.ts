@@ -45,6 +45,6 @@ export const INITIAL_PLATFORM_HEALTH: HealthItem<PlatformKey>[] = [
   { key: "battery", label: "Battery", value: "27 V", status: "ok" },
   { key: "oilTemp", label: "Oil temp", value: "0°", status: "ok" },
   { key: "hydraulicTemp", label: "Hydraulic temp", value: "54°", status: "ok" },
-  { key: "airFilter", label: "Air filter", value: "0", status: "ok" },
+  { key: "airFilter", label: "Air filter", status: "ok" },
   { key: "idleTimer", label: "Idle timer", value: "0 Sec", status: "ok" },
 ];
