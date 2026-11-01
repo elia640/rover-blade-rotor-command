@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi, Cog, Headphones,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug, Turtle, Rabbit,
+  Navigation, Crosshair, Expand, Factory, Truck, Car, Bug,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
@@ -13,7 +13,7 @@ import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
-import { RotorIcon } from "@/components/teleop/icons";
+import { RotorIcon, TurtleIcon, RabbitIcon } from "@/components/teleop/icons";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
 import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
 import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, nextHealthStatus } from "@/components/teleop/health";
@@ -268,7 +268,7 @@ function Index() {
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <RailBtn onClick={() => setFastSpeed((v) => !v)} label={fastSpeed ? "Fast speed (tap for slow)" : "Slow speed (tap for fast)"} className="mt-1 border-2 border-input bg-btn-idle text-foreground">
-            {fastSpeed ? <Rabbit className="h-6 w-6" /> : <Turtle className="h-6 w-6" />}
+            {fastSpeed ? <RabbitIcon className="h-9 w-9" /> : <TurtleIcon className="h-9 w-9" />}
           </RailBtn>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
