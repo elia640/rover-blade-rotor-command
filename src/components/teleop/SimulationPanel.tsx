@@ -1,6 +1,10 @@
 import { RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LIMITS, type ImplementState, type VehicleAttitude } from "./implements";
+import { HealthIcon } from "./HealthIcons";
+import { statusText } from "./HealthMenu";
+import { STATUS_LABEL, type HealthItem, type PlatformKey, type SystemKey } from "./health";
+import { cn } from "@/lib/utils";
 
 interface Props {
   state: ImplementState;
@@ -9,9 +13,12 @@ interface Props {
   onAttitude: (key: keyof VehicleAttitude, value: number) => void;
   onReset: () => void;
   onClose: () => void;
+  systemHealth: HealthItem<SystemKey>[];
+  platformHealth: HealthItem<PlatformKey>[];
+  onCycleHealth: (group: "system" | "platform", key: string) => void;
 }
 
-export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose }: Props) {
+export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth }: Props) {
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -45,6 +52,16 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
           <path d="M29 4 H35 V22 L33 28 H31 L29 22 Z" />
         </g>
       </svg>
+      <div className="mt-2 border-t border-border pt-2">
+        <div className="mb-1 text-muted-foreground">Status (tap to cycle OK → Warning → Fault)</div>
+        {([["system", systemHealth], ["platform", platformHealth]] as const).map(([group, items]) => <div key={group} className="mb-1 flex flex-wrap gap-0.5">
+          {items.map((item) => <button key={item.key} type="button" onClick={() => onCycleHealth(group, item.key)}
+            aria-label={`Simulate ${item.label}: ${STATUS_LABEL[item.status]}`} title={`${item.label}: ${STATUS_LABEL[item.status]}`}
+            className={cn("flex size-6 items-center justify-center rounded-sm border border-border hover:bg-accent", statusText[item.status])}>
+            <HealthIcon id={item.key} className="size-4" />
+          </button>)}
+        </div>)}
+      </div>
     </section>
   );
 }

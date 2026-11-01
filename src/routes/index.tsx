@@ -14,6 +14,8 @@ import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon } from "@/components/teleop/icons";
+import { HealthMenu } from "@/components/teleop/HealthMenu";
+import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, nextHealthStatus } from "@/components/teleop/health";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
@@ -73,6 +75,12 @@ function Index() {
   const [simulationOpen, setSimulationOpen] = useState(false);
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
+  const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
+  const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
+  const cycleHealth = (group: "system" | "platform", key: string) => {
+    const bump = <T extends { key: string; status: ReturnType<typeof nextHealthStatus> }>(list: T[]) => list.map((i) => (i.key === key ? { ...i, status: nextHealthStatus(i.status) } : i));
+    if (group === "system") setSystemHealth(bump); else setPlatformHealth(bump);
+  };
   const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); if (next) setCamControl(false); };
   const changeCommand = (requested: "float" | "tilt") => {
     const next = nextBladeCommand(command, requested);
@@ -155,8 +163,10 @@ function Index() {
         </div>
         <div className="flex items-center gap-8 pr-4">
           <MapPin className="h-5 w-5 text-primary" />
-          <Monitor className="h-5 w-5 text-destructive" />
-          <Bot className="h-5 w-5 text-muted-foreground" />
+          <div className="-mx-2 flex items-center gap-4">
+            <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
+            <HealthMenu title="Platform status" items={platformHealth}><Bot /></HealthMenu>
+          </div>
           <Wifi className="h-5 w-5 text-muted-foreground" />
           <span className="h-8 w-px bg-header1" />
           <Cog className="h-5 w-5" />
@@ -232,6 +242,7 @@ function Index() {
           </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-w-[calc(100%-24px)]">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
+              systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth}
               onImplement={(key, value) => {
                 if (key === "bladeHeight" || key === "bladeAngle" || key === "bladePitch") {
                   if (bladeFloat) setCommand(null);
@@ -240,7 +251,7 @@ function Index() {
               }}
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
-              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); }}
+              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); }}
             /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
