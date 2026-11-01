@@ -268,7 +268,7 @@ function Index() {
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <RailBtn onClick={() => setFastSpeed((v) => !v)} label={fastSpeed ? "Fast speed (tap for slow)" : "Slow speed (tap for fast)"} className="mt-1 border-2 border-input bg-btn-idle text-foreground">
-            {fastSpeed ? <RabbitIcon className="h-8 w-8" /> : <TurtleIcon className="h-8 w-8" />}
+            {fastSpeed ? <RabbitIcon className="h-9 w-9" /> : <TurtleIcon className="h-9 w-9" />}
           </RailBtn>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>

@@ -41,31 +41,51 @@ export function RotorIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-const thin = { viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const thin = { viewBox: "0 0 32 32", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
-/** Slow speed — simple outline turtle (traced from the operator's reference), head facing left */
+/** Slow speed — turtle in profile with patterned shell, head facing left (pose from the operator's reference) */
 export function TurtleIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...thin} {...props}>
-      {/* domed shell with flat base */}
-      <path d="M8.6 14.4 Q10.8 9 15 8.8 H22.6 Q27 9 29.6 15 Q30.2 16.4 29.4 17.4 Q28.2 19 25.6 19 H12.2 Q9.6 19 8.6 17 Z" />
-      {/* head */}
-      <path d="M8.6 14.6 Q5 13.4 2.4 14.8 Q1.6 15.6 2.4 16.4 Q5 17.8 8.6 17" />
-      {/* feet */}
-      <path d="M10 19 L9.4 22 H12.6 L12.4 19" />
-      <path d="M23.8 19 L23.6 22 H26.8 L26.4 19" />
+      {/* shell dome */}
+      <path d="M8.4 16.6 Q9.4 9 16 8.4 H21.6 Q28.4 9 29.8 16.6" />
+      {/* shell rim band */}
+      <path d="M7.4 16.6 H30.6 Q30.6 18.8 28.4 18.8 H9.6 Q7.4 18.8 7.4 16.6 Z" />
+      {/* shell plates */}
+      <path d="M14.4 16.6 L15.6 12.6 H22.4 L23.6 16.6" />
+      <path d="M15.6 12.6 L13.2 10 M22.4 12.6 L24.8 10 M19 8.4 V12.6" />
+      <path d="M10.4 16.6 L11.4 13.6 M27.6 16.6 L26.6 13.6" />
+      {/* head and neck */}
+      <path d="M8.6 15 Q6.4 13.2 4 13.2 Q1.6 13.4 1.6 15.4 Q1.8 17.4 4.6 17.4 Q6.4 17.4 7.6 18.6" />
+      <circle cx="3.6" cy="14.8" r="0.65" fill="currentColor" stroke="none" />
+      {/* legs */}
+      <path d="M10 18.8 L9.4 22.6 H12.8 L12.6 18.8" />
+      <path d="M24.8 18.8 L24.6 22.6 H28 L27.4 18.8" />
     </svg>
   );
 }
 
-/** Fast speed — single-outline running rabbit (traced from the operator's reference), head facing left */
+/** Fast speed — hopping rabbit, rump raised and legs gathered under the body, head facing left (pose from the operator's reference) */
 export function RabbitIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...thin} {...props}>
-      {/* head, curled ear, back, raised rump, hind leg, feet, chest */}
-      <path d="M2.6 13.2 Q5.6 9.6 9.2 8 L12.6 3.4 Q15 1.6 17.4 4 Q17.6 5.4 15.6 6.2 L13.4 7.4 Q12.6 10.6 15.4 12.2 Q21 10.4 27 10 L29.6 8.2 Q31.2 10.4 30.6 13 L24.2 23.6 L20.2 25.2 L18.6 29.8 L16.4 28.6 L12.6 25.4 Q11.2 21.6 10.4 17.4 Q6.4 16.8 3.4 15.4 Z" />
-      {/* front leg */}
-      <path d="M15.2 19.4 H20.6 L19.8 24 H16.4 Z" />
+      {/* head, back, raised rump, belly, chest */}
+      <path d="M2.4 14 Q2.6 11.2 6 10 Q8 9.4 9.6 10 Q15 8.4 21.4 8.8 Q27.4 9.2 29.2 12.4 Q30.4 15.4 27.6 18.6 L24.6 21.4 Q21.6 22.8 18.6 22.6 Q14.4 22.2 12.2 19.2 L10.6 16.8 Q8.6 16.6 6.8 16.6 Q3.2 16.4 2.4 14 Z" />
+      {/* ears swept back */}
+      <path d="M7.4 10 Q8.4 5.6 12 3 Q14.2 1.8 14.6 3.2 Q14.4 5.2 10.4 9.8" />
+      <path d="M9.4 9.6 Q12.2 6.4 16.6 5.4 Q18 5.4 17.4 6.6 Q15.6 8.6 12.6 9.4" />
+      {/* hind thigh */}
+      <path d="M20.6 13.6 Q26 13 26.4 18.4" />
+      {/* long hind foot */}
+      <path d="M24.6 21.4 L21 27.6 Q20.2 28.6 18.8 28.4 H17.6 Q17 27.6 18 27 L19.6 26 L21 22.6" />
+      {/* front legs */}
+      <path d="M13 20.4 L13.6 26.4 Q13.6 27.4 12.4 27.4 H11.4" />
+      <path d="M15.6 22.2 L16.2 25.8 Q16.2 26.8 15 26.8" />
+      {/* fluffy tail */}
+      <circle cx="29.6" cy="10.4" r="1.6" />
+      {/* eye and nose */}
+      <circle cx="5.6" cy="12.4" r="0.7" fill="currentColor" stroke="none" />
+      <path d="M2.6 13.6 H3.4" />
     </svg>
   );
 }
