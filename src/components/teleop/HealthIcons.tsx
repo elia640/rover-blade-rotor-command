@@ -21,7 +21,7 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
         <circle cx="6.6" cy="15.6" r="1.7" />
         <path d="M4.9 15.6 H3.6 V13 C3.6 12.2 4.2 11.6 5 11.5 L7.6 11.1 L10.4 8.6 C11 8.1 11.7 7.9 12.4 7.9 H14.4" />
         <path d="M8.3 15.6 H15.2" />
-        <g transform="rotate(14 17.4 12)">
+        <g transform="translate(0.4 -1.3) rotate(14 17.4 12) translate(17.4 12) scale(1.15) translate(-17.4 -12)">
           <path d="M16.1 11.2 V19.9 a1.3 1.3 0 0 0 2.6 0 V11.2 C20.9 10.4 21.6 7.6 20.1 5.4 V7.9 L17.4 8.9 L14.7 7.9 V5.4 C13.2 7.6 13.9 10.4 16.1 11.2 Z" />
         </g>
       </>}
