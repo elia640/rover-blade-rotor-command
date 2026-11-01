@@ -36,8 +36,8 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
   const micOff = ic.micMuted || micBlocked;
   const deafened = ic.deafened || ic.externalActive;
 
+  // Row-reverse: headset at the far right, then room name, then the Intercom and Vehicle groups (matches the operator reference).
   return (
-    {/* Row-reverse: headset at the far right, then room name, then the Intercom and Vehicle groups (matches the operator reference). */}
     <div data-intercom-ui className="flex h-[46px] shrink-0 flex-row-reverse items-center gap-1 rounded-[3px] border border-input bg-card px-1">
       <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
