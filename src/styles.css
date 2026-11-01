@@ -213,3 +213,25 @@
 @utility shadow-glow-warning { box-shadow: var(--glow-warning); }
 @keyframes lock-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @utility animate-lock-fill { animation: lock-fill 800ms linear forwards; transform-origin: bottom; }
+
+/* ===== Internal Communication System (ported from NADAV&IZHAKI) ===== */
+@theme inline {
+  --color-hover: var(--hover);
+  --color-active-deep: var(--active-deep);
+}
+:root {
+  --hover: oklch(1 0 0 / 8%);
+  --active-deep: oklch(0.4 0.11 255);
+  --glow-danger: 0 0 12px oklch(0.63 0.21 27 / 0.45);
+  --glow-success: 0 0 10px oklch(0.71 0.15 145 / 0.5);
+  --shadow-panel: -8px 0 24px oklch(0 0 0 / 0.5);
+}
+@utility glow-active { box-shadow: var(--glow-active); }
+@utility glow-danger { box-shadow: var(--glow-danger); }
+@utility glow-success { box-shadow: var(--glow-success); }
+@utility shadow-panel { box-shadow: var(--shadow-panel); }
+@keyframes speak-pulse { 0%, 100% { box-shadow: 0 0 0 0 oklch(0.71 0.15 145 / 0.6); } 50% { box-shadow: 0 0 0 4px oklch(0.71 0.15 145 / 0); } }
+@utility animate-speak { animation: speak-pulse 1s ease-in-out infinite; }
+@keyframes broadcast-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@utility animate-broadcast { animation: broadcast-blink 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-speak, .animate-broadcast { animation: none; } }
