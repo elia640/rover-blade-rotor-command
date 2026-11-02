@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi,
+  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
   Expand, Factory, Truck, Bug, Video, Play, Pause,
 } from "lucide-react";
@@ -13,7 +13,7 @@ import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
-import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon } from "@/components/teleop/icons";
+import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
 import { LightsMenu } from "@/components/teleop/LightsMenu";
 import { ScreenFrame } from "@/components/teleop/ScreenFrame";
 import { shouldShowScreenFrame } from "@/components/teleop/screenMode";
@@ -106,6 +106,17 @@ function Index() {
   const [intercomOpen, setIntercomOpen] = useState(false);
   const [roadLights, setRoadLights] = useState(false);
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
+  const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
+  const [gaugeHidden, setGaugeHidden] = useState(false);
+  const [quality, setQuality] = useState<"H" | "M" | "L">("H");
+  const [qualityOpen, setQualityOpen] = useState(false);
+  const qualityMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!qualityOpen) return;
+    const onDown = (e: PointerEvent) => { if (!qualityMenu.current?.contains(e.target as Node)) setQualityOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [qualityOpen]);
   const cycleHealth = (group: "system" | "platform", key: string) => {
     const bump = <T extends { key: string; status: ReturnType<typeof nextHealthStatus> }>(list: T[]) => list.map((i) => (i.key === key ? { ...i, status: nextHealthStatus(i.status) } : i));
     if (group === "system") setSystemHealth(bump); else setPlatformHealth(bump);
@@ -191,7 +202,7 @@ function Index() {
         <div className="mx-auto flex items-center gap-3 border-r-2 border-header1 pr-4 text-primary">
           <D9Icon className="h-6 w-6" /> <span className="w-40 text-sm font-semibold">PANDA</span> <ChevronUp className="h-4 w-4 rotate-180" />
         </div>
-        <div className="ml-auto flex items-center gap-8 pr-4">
+        <div className="flex items-center gap-8 pr-4">
           {/* Location · system · platform · communication sit right next to the lights (gears) menu */}
           <div className="flex items-center gap-3">
             <MapPin className="h-5 w-5 text-primary" />
