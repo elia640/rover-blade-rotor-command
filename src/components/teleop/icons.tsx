@@ -89,6 +89,29 @@ export function HeadlightIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** D9 dozer in profile — blade at the front (left), cab, hull, track with rollers and ripper at the rear (right) */
+export function D9Icon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      {/* blade moldboard and push arm */}
+      <path d="M3.2 7.5 Q1.6 12 2.6 17.6 L4 17" />
+      <path d="M3 14.6 L6.6 15.4 M3.4 10.4 L6.6 12" />
+      {/* hull and engine hood */}
+      <path d="M6.6 16 V11.4 H9 V10 H17.6 V16" />
+      {/* cab with window */}
+      <path d="M10.6 10 V4.6 H16.4 L17.2 10" />
+      <path d="M12 6 H15.4 L15.8 8.6 H12 Z" />
+      {/* exhaust stack */}
+      <path d="M8 11.4 V7.6" />
+      {/* track with rollers */}
+      <path d="M6.4 16.4 H18.6 Q20.8 16.4 20.8 18.6 Q20.8 20.8 18.6 20.8 H7.6 Q5.4 20.8 5.2 18.6 Q5.2 16.4 6.4 16.4 Z" />
+      <circle cx="8" cy="18.6" r="1" /><circle cx="12.6" cy="18.6" r="1" /><circle cx="17.6" cy="18.6" r="1.4" />
+      {/* ripper */}
+      <path d="M17.6 12.6 L21.6 13.4 V17.4 L22.8 19.6" />
+    </svg>
+  );
+}
+
 /** Ignition — key inserted into the vehicle ignition switch */
 export function IgnitionKeyIcon(props: SVGProps<SVGSVGElement>) {
   return (
