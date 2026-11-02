@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Monitor } from "lucide-react";
+import { Monitor, Ruler } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** URL of the console without the preview frame (used inside the frame's iframe). */
@@ -16,25 +16,55 @@ const PRESETS = [
   { key: "200", w: 1080, h: 720, label: "@200% — 1080×720" },
 ] as const;
 
+/** Physical active area of a 12" 3:2 display, in millimetres. */
+export const SCREEN_MM = { w: 253.6, h: 169.1 } as const;
+/** ISO/IEC 7810 ID-1 (credit card) width in millimetres, used for calibration. */
+const CARD_MM = { w: 85.6, h: 53.98 };
+const CAL_KEY = "screen-frame-px-per-mm";
+const BEZEL_MM = 14;
+
+/** Scale that makes `layoutWidth` CSS px span the real screen width on a monitor with `pxPerMm`. */
+export function physicalScale(layoutWidth: number, pxPerMm: number) {
+  return (SCREEN_MM.w * pxPerMm) / layoutWidth;
+}
+
 /**
  * Shows the real console inside a frame with the true 12" screen size, so every layout rule
- * behaves as on the device; the frame is only scaled down to fit the current window.
+ * behaves as on the device; the frame is scaled to fit the window, or to true physical size (1:1)
+ * once the current monitor is calibrated against a credit card.
  */
 export function ScreenFrame() {
   const [presetKey, setPresetKey] = useState<(typeof PRESETS)[number]["key"]>("100");
   const preset = PRESETS.find((p) => p.key === presetKey)!;
   const stage = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [fitScale, setFitScale] = useState(1);
+  const [physical, setPhysical] = useState(false);
+  const [calibrating, setCalibrating] = useState(false);
+  const [pxPerMm, setPxPerMm] = useState(96 / 25.4);
+
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(CAL_KEY));
+    if (saved > 1) setPxPerMm(saved);
+  }, []);
 
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(1, (el.clientWidth - 24) / preset.w, (el.clientHeight - 24) / preset.h));
+    const fit = () => setFitScale(Math.min(1, (el.clientWidth - 24) / preset.w, (el.clientHeight - 24) / preset.h));
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
   }, [preset.w, preset.h]);
+
+  const scale = physical ? physicalScale(preset.w, pxPerMm) : fitScale;
+  const bezel = physical ? BEZEL_MM * pxPerMm : 0;
+
+  const saveCalibration = () => {
+    localStorage.setItem(CAL_KEY, String(pxPerMm));
+    setCalibrating(false);
+    setPhysical(true);
+  };
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
@@ -50,21 +80,54 @@ export function ScreenFrame() {
             </button>
           ))}
         </div>
+        <button type="button" aria-pressed={physical} onClick={() => setPhysical((v) => !v)}
+          className={cn("rounded-sm border border-input px-2 py-1 text-xs text-muted-foreground hover:bg-accent",
+            physical && "border-active bg-gradient-active text-foreground shadow-glow-active")}>
+          Real size 1:1 (25.4×16.9 cm)
+        </button>
+        <button type="button" onClick={() => setCalibrating(true)}
+          className="flex items-center gap-1 rounded-sm border border-input px-2 py-1 text-xs text-muted-foreground hover:bg-accent">
+          <Ruler className="h-3.5 w-3.5" /> Calibrate
+        </button>
         <span className="text-xs tabular-nums text-muted-foreground">Shown at {Math.round(scale * 100)}%</span>
       </header>
-      <div ref={stage} className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-        <div style={{ width: preset.w * scale, height: preset.h * scale }} className="shrink-0">
-          <iframe
-            key={preset.key}
-            title={`Console on ${preset.label}`}
-            src={RAW_CONSOLE_URL}
-            width={preset.w}
-            height={preset.h}
-            style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
-            className="block bg-panel shadow-2xl ring-4 ring-header1"
-          />
+      <div ref={stage} className={cn("flex min-h-0 flex-1 items-center justify-center", physical ? "overflow-auto" : "overflow-hidden")}>
+        <div className="m-auto shrink-0 bg-header1 shadow-2xl"
+          style={{ padding: bezel, borderRadius: bezel * 0.6, boxSizing: "content-box" }}>
+          <div style={{ width: preset.w * scale, height: preset.h * scale }} className="overflow-hidden">
+            <iframe
+              key={preset.key}
+              title={`Console on ${preset.label}`}
+              src={RAW_CONSOLE_URL}
+              width={preset.w}
+              height={preset.h}
+              style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}
+              className={cn("block bg-panel", !physical && "ring-4 ring-header1")}
+            />
+          </div>
         </div>
       </div>
+
+      {calibrating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90">
+          <div className="flex max-w-lg flex-col items-center gap-4 rounded-md border border-border bg-panel p-6 text-center">
+            <h2 className="text-lg font-semibold text-primary">Calibrate real size</h2>
+            <p className="text-sm text-muted-foreground">
+              Hold a credit card against the screen and move the slider until the box matches the card exactly.
+            </p>
+            <div className="rounded-lg border-2 border-primary bg-primary/10"
+              style={{ width: CARD_MM.w * pxPerMm, height: CARD_MM.h * pxPerMm }} />
+            <input type="range" aria-label="Card size" min={2} max={10} step={0.01} value={pxPerMm}
+              onChange={(e) => setPxPerMm(Number(e.target.value))} className="w-72" />
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setCalibrating(false)}
+                className="rounded-sm border border-input px-4 py-2 text-sm hover:bg-accent">Cancel</button>
+              <button type="button" onClick={saveCalibration}
+                className="rounded-sm border border-active bg-gradient-active px-4 py-2 text-sm shadow-glow-active">Save & show 1:1</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
