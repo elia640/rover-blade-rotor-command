@@ -298,7 +298,7 @@ function Index() {
                 <span className="rounded-b-sm bg-header1 px-2 text-[11px]">{gaugeHidden ? "CLICK TO SHOW" : "CLICK TO HIDE"}</span>
               </button>
               {!gaugeHidden && <>
-                <div className="-mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70" />
+                <div className="pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70" />
                 <span className="-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold">070°</span>
               </>}
             </div>
