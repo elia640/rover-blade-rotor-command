@@ -297,10 +297,9 @@ function Index() {
                 className="flex h-11 touch-manipulation items-start px-2">
                 <span className="rounded-b-sm bg-header1 px-2 text-[11px]">{gaugeHidden ? "CLICK TO SHOW" : "CLICK TO HIDE"}</span>
               </button>
-              {!gaugeHidden && <>
-                <div className="pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70" />
-                <span className="-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold">070°</span>
-              </>}
+              {/* Hidden keeps its space so speed and gear stay in place */}
+              <div className={cn("pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70", gaugeHidden && "invisible")} />
+              <span className={cn("-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold", gaugeHidden && "invisible")}>070°</span>
             </div>
             <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
