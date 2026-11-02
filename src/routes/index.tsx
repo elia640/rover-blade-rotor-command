@@ -200,7 +200,7 @@ function Index() {
           <div className="flex flex-col items-center text-[10px] leading-none"><Truck className="h-5 w-5" />Payload 1</div>
         </div>
         <div className="mx-auto flex items-center gap-3 border-r-2 border-header1 pr-4 text-primary">
-          <D9Icon className="h-6 w-6" /> <span className="w-40 text-sm font-semibold">PANDA</span> <ChevronUp className="h-4 w-4 rotate-180" />
+          <D9Icon className="h-7 w-7" /> <span className="w-40 text-sm font-semibold">PANDA</span> <ChevronUp className="h-4 w-4 rotate-180" />
         </div>
         <div className="flex items-center gap-8 pr-4">
           {/* Location · system · platform · communication sit right next to the lights (gears) menu */}

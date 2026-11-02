@@ -11,3 +11,5 @@
 - [x] Replace bottom white rail icon with stacked Play and Pause buttons.
 - [x] Remove blue headphones icon; replace Cog with two-gears icon opening a dropdown with a road-lights toggle.
 - [x] Replace blue car icon with blue key-in-ignition icon.
+- [x] Rename LR3-Sim to PANDA with a D9 icon; move location/system/platform/comms icons next to the gears menu.
+- [x] CLICK TO HIDE toggles the heading gauge; sun/moon toggles day/thermal video; H opens H/M/L quality choices.
