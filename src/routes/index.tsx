@@ -89,7 +89,7 @@ function IndexGate() {
 function Index() {
   const clock = useClock();
   useEffect(() => applyUiZoom(), []); // keep controls the same physical size on the 2160×1440 screen
-  const hAnchor = useRef<HTMLSpanElement>(null);
+  const hAnchor = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
