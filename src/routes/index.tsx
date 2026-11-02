@@ -75,6 +75,13 @@ function RailBtn({ children, active, className, onClick, label }: { children: Re
  * In the editor preview and "Open preview" tabs the console opens in the 12" 2160×1440 screen frame;
  * the published app (the real device) or ?raw renders the console itself.
  */
+/** Video quality badge on the map: H green, M orange, L red. */
+const QUALITY_LABEL = {
+  H: { text: "H Quality", className: "bg-success/40 text-success" },
+  M: { text: "M Quality", className: "bg-warning/40 text-warning" },
+  L: { text: "Low Quality", className: "bg-destructive/40 text-destructive" },
+} as const;
+
 function IndexGate() {
   const [framed, setFramed] = useState(false);
   useEffect(() => {
@@ -234,7 +241,7 @@ function Index() {
             <div className="absolute left-[48%] top-[44%] h-14 w-7 bg-active" />
             <div className="absolute left-2 top-2 flex items-center gap-2">
               <span className="flex size-11 items-center justify-center rounded-sm bg-header1"><Factory className="h-6 w-6" /></span>
-              <span className="rounded-sm bg-success/40 px-1.5 py-0.5 text-sm font-semibold text-success">H Quality</span>
+              <span className={cn("rounded-sm px-1.5 py-0.5 text-sm font-semibold", QUALITY_LABEL[quality].className)}>{QUALITY_LABEL[quality].text}</span>
             </div>
             <span className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-sm bg-header1"><Expand className="h-6 w-6" /></span>
             <span className="absolute right-0 top-1/2 flex h-20 w-10 -translate-y-1/2 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
@@ -291,17 +298,17 @@ function Index() {
 
           {/* Driving gauge */}
           <div className="absolute left-1/2 top-0 flex -translate-x-1/2 items-start gap-4">
-            <div className="mt-10 text-center"><div className="text-5xl font-bold">0</div><div className="text-xs">Km/h</div></div>
+            <div className={cn("mt-10 text-center", gaugeHidden && "invisible")}><div className="text-5xl font-bold">0</div><div className="text-xs">Km/h</div></div>
             <div className="flex flex-col items-center">
               <button type="button" onClick={() => setGaugeHidden((h) => !h)} aria-pressed={gaugeHidden}
                 className="flex h-11 touch-manipulation items-start px-2">
                 <span className="rounded-b-sm bg-header1 px-2 text-[11px]">{gaugeHidden ? "CLICK TO SHOW" : "CLICK TO HIDE"}</span>
               </button>
-              {/* Hidden keeps its space so speed and gear stay in place */}
+              {/* Hidden keeps its space so the button stays in place */}
               <div className={cn("pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70", gaugeHidden && "invisible")} />
               <span className={cn("-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold", gaugeHidden && "invisible")}>070°</span>
             </div>
-            <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
+            <div className={cn("mt-8 text-center text-xs leading-tight", gaugeHidden && "invisible")}><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
 
           {/* Implements HUD — always visible, minimizable, draggable anywhere; starts under the H */}
