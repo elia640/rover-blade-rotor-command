@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Bot, Wifi,
+  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
   Expand, Factory, Truck, Bug, Video, Play, Pause,
 } from "lucide-react";
@@ -13,7 +13,7 @@ import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
-import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon } from "@/components/teleop/icons";
+import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
 import { LightsMenu } from "@/components/teleop/LightsMenu";
 import { ScreenFrame } from "@/components/teleop/ScreenFrame";
 import { shouldShowScreenFrame } from "@/components/teleop/screenMode";
@@ -89,7 +89,7 @@ function IndexGate() {
 function Index() {
   const clock = useClock();
   useEffect(() => applyUiZoom(), []); // keep controls the same physical size on the 2160×1440 screen
-  const hAnchor = useRef<HTMLSpanElement>(null);
+  const hAnchor = useRef<HTMLButtonElement>(null);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
@@ -106,6 +106,17 @@ function Index() {
   const [intercomOpen, setIntercomOpen] = useState(false);
   const [roadLights, setRoadLights] = useState(false);
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
+  const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
+  const [gaugeHidden, setGaugeHidden] = useState(false);
+  const [quality, setQuality] = useState<"H" | "M" | "L">("H");
+  const [qualityOpen, setQualityOpen] = useState(false);
+  const qualityMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!qualityOpen) return;
+    const onDown = (e: PointerEvent) => { if (!qualityMenu.current?.contains(e.target as Node)) setQualityOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [qualityOpen]);
   const cycleHealth = (group: "system" | "platform", key: string) => {
     const bump = <T extends { key: string; status: ReturnType<typeof nextHealthStatus> }>(list: T[]) => list.map((i) => (i.key === key ? { ...i, status: nextHealthStatus(i.status) } : i));
     if (group === "system") setSystemHealth(bump); else setPlatformHealth(bump);
@@ -189,16 +200,17 @@ function Index() {
           <div className="flex flex-col items-center text-[10px] leading-none"><Truck className="h-5 w-5" />Payload 1</div>
         </div>
         <div className="mx-auto flex items-center gap-3 border-r-2 border-header1 pr-4 text-primary">
-          <Bot className="h-5 w-5" /> <span className="w-40 text-sm">LR3-Sim</span> <ChevronUp className="h-4 w-4 rotate-180" />
+          <D9Icon className="h-7 w-7" /> <span className="w-40 text-sm font-semibold">PANDA</span> <ChevronUp className="h-4 w-4 rotate-180" />
         </div>
         <div className="flex items-center gap-8 pr-4">
-          <MapPin className="h-5 w-5 text-primary" />
-          <div className="-mx-2 flex items-center gap-4">
+          {/* Location · system · platform · communication sit right next to the lights (gears) menu */}
+          <div className="flex items-center gap-3">
+            <MapPin className="h-5 w-5 text-primary" />
             <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
             <HealthMenu title="Platform status" items={platformHealth}><PlatformStatusIcon /></HealthMenu>
+            <Wifi className="h-5 w-5 text-muted-foreground" />
           </div>
-          <Wifi className="h-5 w-5 text-muted-foreground" />
-          <span className="h-8 w-px bg-header1" />
+          <span className="-mx-5 h-8 w-px bg-header1" />
           <LightsMenu roadLights={roadLights} onRoadLightsChange={setRoadLights} />
           <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
         </div>
@@ -235,7 +247,7 @@ function Index() {
           <div className="relative min-h-0 flex-1 overflow-hidden">
             <img src={satellite} alt="Satellite map" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
             <div className="absolute left-[44%] top-[58%] flex flex-col items-center text-xs">
-              <span className="font-serif text-foreground">LR3-Sim</span>
+              <span className="font-serif text-foreground">PANDA</span>
               <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
             </div>
             <div className="absolute left-1.5 top-2 flex flex-col gap-2 short:gap-1">
@@ -249,19 +261,45 @@ function Index() {
 
         {/* Video */}
         <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
-          <img src={camera} alt="Front camera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={camera} alt={thermalVideo ? "Front camera — thermal" : "Front camera"} width={1600} height={912}
+            className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
-            <span className="flex items-center gap-1"><span className="flex size-11 items-center justify-center rounded-sm border border-input bg-panel"><Sun className="h-6 w-6" /></span><ChevronRight className="h-4 w-4" /></span>
-            <span ref={hAnchor} className="flex size-11 items-center justify-center rounded-sm border border-input bg-panel text-xl font-bold">H</span>
+            <span className="flex items-center gap-1">
+              <button type="button" onClick={() => setThermalVideo((v) => !v)} aria-pressed={thermalVideo}
+                aria-label={thermalVideo ? "Thermal video (tap for day)" : "Day video (tap for thermal)"} title={thermalVideo ? "Thermal video" : "Day video"}
+                className="flex size-11 touch-manipulation items-center justify-center rounded-sm border border-input bg-panel hover:bg-accent">
+                {thermalVideo ? <Moon className="h-6 w-6" /> : <Sun className="h-6 w-6" />}
+              </button>
+              <ChevronRight className="h-4 w-4" />
+            </span>
+            <div ref={qualityMenu} className="flex items-center gap-1">
+              <button ref={hAnchor} type="button" onClick={() => setQualityOpen((o) => !o)} aria-expanded={qualityOpen}
+                aria-label={`Video quality ${quality}`} title="Video quality"
+                className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm border bg-panel text-xl font-bold hover:bg-accent",
+                  qualityOpen ? "border-active" : "border-input")}>{quality}</button>
+              {qualityOpen && (
+                <div role="group" aria-label="Video quality options" className="flex gap-1 rounded-sm border border-input bg-panel/90 p-0.5">
+                  {(["H", "M", "L"] as const).map((q) => (
+                    <button key={q} type="button" aria-pressed={quality === q} onClick={() => { setQuality(q); setQualityOpen(false); }}
+                      className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm text-xl font-bold",
+                        quality === q ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{q}</button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Driving gauge */}
           <div className="absolute left-1/2 top-0 flex -translate-x-1/2 items-start gap-4">
             <div className="mt-10 text-center"><div className="text-5xl font-bold">0</div><div className="text-xs">Km/h</div></div>
             <div className="flex flex-col items-center">
-              <span className="rounded-b-sm bg-header1 px-2 text-[11px]">CLICK TO HIDE</span>
-              <div className="mt-1 h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70" />
-              <span className="-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold">070°</span>
+              <button type="button" onClick={() => setGaugeHidden((h) => !h)} aria-pressed={gaugeHidden}
+                className="flex h-11 touch-manipulation items-start px-2">
+                <span className="rounded-b-sm bg-header1 px-2 text-[11px]">{gaugeHidden ? "CLICK TO SHOW" : "CLICK TO HIDE"}</span>
+              </button>
+              {/* Hidden keeps its space so speed and gear stay in place */}
+              <div className={cn("pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70", gaugeHidden && "invisible")} />
+              <span className={cn("-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold", gaugeHidden && "invisible")}>070°</span>
             </div>
             <div className="mt-8 text-center text-xs leading-tight"><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
