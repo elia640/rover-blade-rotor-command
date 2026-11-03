@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, MonitorCog, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { EngineIcon } from "./icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -29,11 +31,14 @@ function useElapsedSeconds() {
 
 const EmptyNote = () => <p className="px-4 py-3.5 text-sm text-muted-foreground">No items to display</p>;
 
-function HourTile({ label, value }: { label: string; value: string }) {
+function HourTile({ label, value, icon }: { label: string; value: string; icon: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1 rounded-sm border border-input bg-header2 px-3 py-2.5">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-[22px] font-bold leading-none tabular-nums">{value}</span>
+    <div role="group" aria-label={label} className="flex items-center gap-3 rounded-sm border border-input bg-header2 px-3 py-2.5">
+      <span className="shrink-0 text-muted-foreground [&_svg]:size-8" aria-hidden>{icon}</span>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="text-[22px] font-bold leading-none tabular-nums">{value}</span>
+      </div>
     </div>
   );
 }
@@ -93,8 +98,8 @@ export function SystemsCenter() {
           </TabsList>
           <TabsContent value="hardware" className="m-0 p-4">
             <div className="grid grid-cols-4 gap-3">
-              <HourTile label="Engine hours" value={formatHms(ENGINE_HOURS_START + elapsed)} />
-              <HourTile label="System hours" value={formatHms(SYSTEM_HOURS_START + elapsed)} />
+              <HourTile label="Engine hours" icon={<EngineIcon />} value={formatHms(ENGINE_HOURS_START + elapsed)} />
+              <HourTile label="System hours" icon={<MonitorCog strokeWidth={1.6} />} value={formatHms(SYSTEM_HOURS_START + elapsed)} />
             </div>
           </TabsContent>
           {TABS.filter((t) => t.value !== "hardware").map((t) => (

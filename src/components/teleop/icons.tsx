@@ -183,3 +183,14 @@ export function IgnitionKeyIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Engine block — cylinder head with intake, fan on the left and exhaust on the right */
+export function EngineIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.6} {...props}>
+      <path d="M7 8 H15 V10 H18 L20.5 8 V18 L18 16 V18 H9 L7 16 H4.5 V11 H7 Z" />
+      <path d="M9 8 V5.5 H13 V8 M8 5.5 H14" />
+      <path d="M4.5 13.5 H2 M2 11 V16" />
+    </svg>
+  );
+}
