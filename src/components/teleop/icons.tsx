@@ -126,18 +126,20 @@ export function RiperLightIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Vehicle horn — air-horn bell facing forward (left) on its compressor, with sound waves */
+/** Vehicle horn — bulb air horn from the operator's reference: solid rubber bulb (left), collar and mounting bracket, long tube flaring to an open bell (right) */
 export function HornIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} strokeWidth={1.6} {...props}>
-      {/* trumpet horn: flared bell with an open round mouth, narrow throat and rear mount (vehicle-horn symbol) */}
-      <ellipse cx="9" cy="12" rx="1.8" ry="6" />
-      <path d="M9 6 C13 7 16 10 20 10.6 V13.4 C16 14 13 17 9 18" />
-      <path d="M20 9.5 V14.5 M20 12 H22" />
-      {/* sound blasts */}
-      <path d="M5.3 9.2 C4.6 10.9 4.6 13.1 5.3 14.8" />
-      <path d="M3 7.2 C1.7 10.2 1.7 13.8 3 16.8" />
-      <path d="M1.9 4.2 L3.4 5.6 M1.9 19.8 L3.4 18.4" />
+      {/* rubber bulb */}
+      <circle cx="4.4" cy="12" r="3.4" fill="currentColor" />
+      {/* collar */}
+      <rect x="7.6" y="10.5" width="1.8" height="3" rx="0.4" fill="currentColor" />
+      {/* mounting bracket */}
+      <path d="M11.6 11 V7.6 L13.4 7" />
+      {/* tube flaring into the bell */}
+      <path d="M9.4 11.2 L16 10.6 C18.4 10.2 19.8 8.2 20.8 6 M9.4 12.8 L16 13.4 C18.4 13.8 19.8 15.8 20.8 18" />
+      {/* open bell mouth */}
+      <ellipse cx="21" cy="12" rx="1.4" ry="6" />
     </svg>
   );
 }
