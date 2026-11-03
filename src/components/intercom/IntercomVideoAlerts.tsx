@@ -1,4 +1,4 @@
-import { AlertTriangle, Megaphone, Mic, Phone, Speaker } from "lucide-react";
+import { AlertTriangle, Megaphone, Mic, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ export function IntercomVideoAlerts({ ic }: { ic: Intercom }) {
       {ic.incomingPrivate && <Alert incoming tone="warning" icon={<Phone />}><b>Incoming private call · {from?.name}</b><p>Only you hear this call</p></Alert>}
       {target && <Alert tone="warning" icon={<Mic />}><b>Private call active · {target.name}</b><p>Only {target.name} hears you</p></Alert>}
       <ExternalCall ic={ic} />
-      {ic.vehiclePA && <Alert tone="warning" icon={<Speaker />}><b>Vehicle PA active</b><p>Intercom microphone is muted</p></Alert>}
+      {ic.vehiclePA && <Alert tone="warning" icon={<Mic />}><b>Vehicle PA active</b><p>Intercom microphone is muted</p></Alert>}
       {ic.deletedNotice && <Alert tone="danger" icon={<AlertTriangle />}><b>Room "{ic.deletedNotice}" deleted</b><p>You were disconnected — pick another room</p><Button variant="ghost" size="sm" className="h-9" onClick={() => ic.setDeletedNotice(null)}>Got it</Button></Alert>}
       {ic.notice && <Alert tone={ic.notice.tone === "error" ? "danger" : "info"} icon={<AlertTriangle />}>{ic.notice.text}</Alert>}
     </div>

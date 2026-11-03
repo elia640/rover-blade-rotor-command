@@ -114,7 +114,7 @@ function Index() {
   const [intercomOpen, setIntercomOpen] = useState(false);
   const [lights, setLights] = useState(ALL_LIGHTS_OFF);
   const quiet = intercom.quietMode;
-  const toggleQuiet = () => { if (!quiet) setLights(ALL_LIGHTS_OFF); intercom.setQuietMode(!quiet); };
+  const changeQuiet = (on: boolean) => { if (on) setLights(ALL_LIGHTS_OFF); intercom.setQuietMode(on); };
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
   const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
   const [gaugeHidden, setGaugeHidden] = useState(false);
@@ -223,7 +223,7 @@ function Index() {
           <span className="-mx-5 h-8 w-px bg-header1" />
           <div className="flex items-center gap-1">
             <LightsMenu lights={lights} quiet={quiet} onToggle={(k) => setLights((s) => toggleLight(s, k, quiet))} onAll={(on) => setLights(setAllLights(on, quiet))} />
-            <QuietButton on={quiet} onToggle={toggleQuiet} />
+            <QuietButton on={quiet} onChange={changeQuiet} />
           </div>
           <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
         </div>

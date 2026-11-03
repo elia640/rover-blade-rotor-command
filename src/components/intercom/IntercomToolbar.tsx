@@ -1,4 +1,4 @@
-import { Headset, Headphones, HeadphoneOff, Megaphone, Mic, MicOff, Speaker, Volume2, VolumeX } from "lucide-react";
+import { Headset, Headphones, HeadphoneOff, Megaphone, Mic, MicOff } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -84,14 +84,14 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
       <Group label="Vehicle">
         {ic.hasVehicleAudio && (
           <DockBtn title="Vehicle audio" aria-label="Vehicle audio" aria-pressed={ic.vehicleAudio} disabled={ic.externalActive}
-            onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} className={ic.vehicleAudio ? "text-primary" : "text-destructive"}>{ic.vehicleAudio ? <Volume2 /> : <VolumeX />}</DockBtn>
+            onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} className={ic.vehicleAudio ? "text-primary" : "text-destructive"}>{ic.vehicleAudio ? <Headphones /> : <HeadphoneOff />}</DockBtn>
         )}
         {ic.hasVehiclePA && (
           <DockBtn title={ic.quietMode ? "Vehicle PA — blocked, quiet mode on" : "Vehicle PA"} aria-label="Vehicle PA" aria-pressed={ic.vehiclePA} disabled={ic.quietMode}
-            onClick={() => ic.setVehiclePA(!ic.vehiclePA)} className={cn("relative", ic.vehiclePA ? "text-primary" : "text-destructive")}><Speaker />{ic.quietMode && <QuietLock />}</DockBtn>
+            onClick={() => ic.setVehiclePA(!ic.vehiclePA)} className={cn("relative", ic.vehiclePA ? "text-primary" : "text-destructive")}>{ic.vehiclePA ? <Mic /> : <MicOff />}{ic.quietMode && <QuietLock />}</DockBtn>
         )}
         <DockBtn {...hornHold} title={ic.quietMode ? "Horn — blocked, quiet mode on" : "Horn — press and hold"} aria-label="Horn (hold)" aria-pressed={ic.horn} disabled={ic.quietMode}
-          className={cn("relative touch-none select-none [&_svg]:size-6", ic.horn ? "bg-warning text-primary-foreground animate-broadcast" : "text-foreground")}>
+          className={cn("relative touch-none select-none [&_svg]:size-6", ic.horn ? "text-intercom-headset" : "text-foreground")}>
           <HornIcon />{ic.quietMode && <QuietLock />}
         </DockBtn>
       </Group>
