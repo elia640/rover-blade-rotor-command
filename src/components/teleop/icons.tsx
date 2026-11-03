@@ -196,14 +196,25 @@ export function EngineIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Quiet (stealth) mode — solid loudspeaker with a bold X: a silhouette that stays readable at small sizes */
+/** Quiet (stealth) mode — eye crossed by a diagonal slash ("unseen"); bold strokes, solid pupil and a cut gap around the slash keep it readable small */
 export function QuietModeIcon(props: SVGProps<SVGSVGElement>) {
+  const mask = `quiet-eye-${useId().replace(/:/g, "")}`;
   return (
-    <svg {...base} strokeWidth={2.4} {...props}>
-      {/* solid speaker: box + flared cone */}
-      <path d="M2.5 9 H6.5 L12.5 4 V20 L6.5 15 H2.5 Z" fill="currentColor" strokeWidth={1.6} />
-      {/* bold X = silenced */}
-      <path d="M15.5 8.5 L22 15.5 M22 8.5 L15.5 15.5" />
+    <svg {...base} strokeWidth={2.2} {...props}>
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+          <rect width="24" height="24" fill="white" />
+          <path d="M3.5 3.5 L20.5 20.5" stroke="black" strokeWidth={5.4} />
+        </mask>
+      </defs>
+      <g mask={`url(#${mask})`}>
+        {/* almond eye */}
+        <path d="M1.8 12 C4.6 7 8 5 12 5 C16 5 19.4 7 22.2 12 C19.4 17 16 19 12 19 C8 19 4.6 17 1.8 12 Z" />
+        {/* solid pupil */}
+        <circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none" />
+      </g>
+      {/* slash */}
+      <path d="M3.5 3.5 L20.5 20.5" />
     </svg>
   );
 }
