@@ -1,4 +1,4 @@
-import type { PlatformKey, SystemKey } from "./health";
+import type { HealthKey } from "./health";
 
 /**
  * Thin-line status icons (same language as the battery & generator health column:
@@ -13,7 +13,7 @@ const Thermo = ({ x = 19 }: { x?: number }) => <>
 const Drop = ({ cx, cy, r }: { cx: number; cy: number; r: number }) =>
   <path d={`M${cx} ${cy - r * 1.6} C${cx + r * 0.6} ${cy - r * 0.6} ${cx + r} ${cy - r * 0.1} ${cx + r} ${cy + r * 0.45} a${r} ${r} 0 0 1 -${r * 2} 0 C${cx - r} ${cy - r * 0.1} ${cx - r * 0.6} ${cy - r * 0.6} ${cx} ${cy - r * 1.6} Z`} />;
 
-export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; className?: string }) {
+export function HealthIcon({ id, className }: { id: HealthKey; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {id === "manager" && <>
@@ -99,10 +99,22 @@ export function HealthIcon({ id, className }: { id: SystemKey | PlatformKey; cla
         <path d="M1.5 8.5 H4.5 M1.5 12 H4.5 M1.5 15.5 H4.5" strokeWidth={1.3} />
         <path d="M19.5 12 H22.5 M21 10.5 L22.5 12 L21 13.5" strokeWidth={1.3} />
       </>}
-      {id === "idleTimer" && <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M15.5 8.5 L13 13 L8.5 15.5 L11 11 Z" />
-        <circle cx="12" cy="12" r="0.7" fill="currentColor" stroke="none" />
+      {id === "satellites" && <>
+        {/* satellite with signal waves — same drawing as NADAV&IZHAKI */}
+        <path d="M12 8.5 L15.5 12 L12 15.5 L8.5 12 Z" />
+        <path d="M5.8 2.9 L9.5 6.6 L6.6 9.5 L2.9 5.8 Z M7.6 4.8 L4.8 7.6 M8 8 L10.25 10.25" />
+        <path d="M18.2 21.1 L14.5 17.4 L17.4 14.5 L21.1 18.2 Z M16.4 19.2 L19.2 16.4 M13.75 13.75 L16 16" />
+        <path d="M10.25 13.75 L8.6 15.4 M6.6 13.9 Q7 17 10.1 17.4" />
+        <path d="M2.8 17.2 a4 4 0 0 0 4 4" />
+        <path d="M2.8 13.8 a7.4 7.4 0 0 0 7.4 7.4" />
+      </>}
+      {id === "zuptTimer" && <>
+        {/* stopwatch counting down */}
+        <circle cx="12" cy="13.5" r="7.5" />
+        <path d="M10 2.5 H14 M12 2.5 V6 M18.2 6.8 L19.6 5.4" />
+        <path d="M12 13.5 V9.2" />
+        <path d="M12 13.5 L15 15.2" />
+        <circle cx="12" cy="13.5" r="0.8" fill="currentColor" stroke="none" />
       </>}
     </svg>
   );
@@ -119,6 +131,22 @@ export function PlatformStatusIcon({ className }: { className?: string }) {
       <path d={teeth} strokeWidth={2.6} strokeLinecap="butt" />
       <circle cx="12" cy="12" r="7.2" strokeWidth={1.6} />
       <path d="M5.6 12.5 H8.3 L9.6 9.6 L11.6 15.8 L13.4 8 L14.8 12.5 H18.4" strokeWidth={1.5} />
+    </svg>
+  );
+}
+
+/** ZUPT (zero-velocity update) alert: a speed gauge with its needle resting on 0 and a stop bar under it — "stop the vehicle". */
+export function ZuptIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.2 15.5 A8.8 8.8 0 0 1 20.8 15.5" strokeWidth={1.7} />
+      <path d="M5.4 9.6 L6.6 10.5 M12 6.7 V8.2 M18.6 9.6 L17.4 10.5" strokeWidth={1.4} />
+      {/* needle parked on zero (far left) */}
+      <path d="M12 15.5 L5 15.5" strokeWidth={2} />
+      <circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none" />
+      <text x="4.2" y="13.4" fontSize="4.2" fontWeight="700" fill="currentColor" stroke="none">0</text>
+      {/* stop bar */}
+      <path d="M7 20.2 H17" strokeWidth={2.4} />
     </svg>
   );
 }

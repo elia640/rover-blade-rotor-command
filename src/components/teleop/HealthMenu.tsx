@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HealthIcon } from "./HealthIcons";
-import { STATUS_LABEL, worstStatus, type HealthItem, type HealthStatus, type PlatformKey, type SystemKey } from "./health";
+import { STATUS_LABEL, worstStatus, type HealthItem, type HealthKey, type HealthStatus } from "./health";
 import { UI_ZOOM_CLASS } from "./uiScale";
 
 /** White = OK, orange = warning, red = fault. */
@@ -13,13 +13,13 @@ export const statusText: Record<HealthStatus, string> = {
 };
 
 /** Status-colored trigger that drops a narrow column of health icons below it. */
-export function HealthMenu({ title, items, children }: { title: string; items: HealthItem<SystemKey | PlatformKey>[]; children: ReactNode }) {
+export function HealthMenu({ title, items, children, okClassName }: { title: string; items: HealthItem<HealthKey>[]; children: ReactNode; /** Trigger color while everything is OK (default white). */ okClassName?: string }) {
   const status = worstStatus(items.map((i) => i.status));
   return (
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" aria-label={`${title} — ${STATUS_LABEL[status]}`} title={title} data-status={status}
-          className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", statusText[status])}>
+          className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", status === "ok" && okClassName ? okClassName : statusText[status])}>
           {children}
         </button>
       </PopoverTrigger>
