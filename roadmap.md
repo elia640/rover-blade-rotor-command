@@ -14,3 +14,6 @@
 - [x] Rename LR3-Sim to PANDA with a D9 icon; move location/system/platform/comms icons next to the gears menu.
 - [x] CLICK TO HIDE toggles the heading gauge; sun/moon toggles day/thermal video; H opens H/M/L quality choices.
 - [x] H/M/L sets the map quality badge (H green, M orange, Low red); CLICK TO HIDE also hides speed, gear and RPM.
+- [x] Horn (press-and-hold) in the closed intercom bar and in the open menu next to vehicle audio/PA.
+- [x] Replace the gears with a lights menu: front, front cylinder, rear, riper lights, plus all on / all off.
+- [x] Quiet mode button next to lights: turns off and blocks horn, lights and vehicle PA.
