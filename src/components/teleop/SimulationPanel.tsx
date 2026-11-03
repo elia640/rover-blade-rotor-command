@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LIMITS, type ImplementState, type VehicleAttitude } from "./implements";
 import { HealthIcon } from "./HealthIcons";
 import { statusText } from "./HealthMenu";
-import { MAX_SATELLITES, STATUS_LABEL, ZUPT_DEFAULT_SECONDS, ZUPT_MAX_SECONDS, formatCountdown, satelliteStatus, zuptStatus, type HealthItem, type PlatformKey, type SystemKey } from "./health";
+import { MAX_SATELLITES, STATUS_LABEL, COUNTDOWN_MAX_SECONDS, ZUPT_DEFAULT_SECONDS, formatCountdown, satelliteStatus, countdownStatus, type HealthItem, type PlatformKey, type SystemKey } from "./health";
 import { cn } from "@/lib/utils";
 import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
 import type { Intercom } from "@/components/intercom/useIntercom";
@@ -21,12 +21,15 @@ interface Props {
   intercom: Intercom;
   satellites: number;
   onSatellites: (n: number) => void;
-  /** ZUPT stop countdown (seconds left). */
+  /** Location-menu timer (seconds left). */
+  timerSeconds: number;
+  onTimerSeconds: (s: number) => void;
+  /** ZUPT stop countdown (seconds left) — independent of the location timer. */
   zuptSeconds: number;
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -78,9 +81,15 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
           <input aria-label="Satellites" type="range" min={0} max={MAX_SATELLITES} step={1} value={satellites} onChange={(e) => onSatellites(Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
         </label>
         <label className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
+          <span className="text-muted-foreground">Location timer</span>
+          <output className={cn("tabular-nums font-bold", statusText[countdownStatus(timerSeconds)])}>{formatCountdown(timerSeconds)}</output>
+          <input aria-label="Location timer (seconds)" type="range" min={0} max={COUNTDOWN_MAX_SECONDS} step={5} value={timerSeconds} onChange={(e) => onTimerSeconds(Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
+        </label>
+        <div className="mt-1 border-t border-border pt-1 text-muted-foreground">ZUPT alert</div>
+        <label className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="text-muted-foreground">ZUPT stop countdown</span>
-          <output className={cn("tabular-nums font-bold", statusText[zuptStatus(zuptSeconds)])}>{formatCountdown(zuptSeconds)}</output>
-          <input aria-label="ZUPT stop countdown (seconds)" type="range" min={0} max={ZUPT_MAX_SECONDS} step={5} value={zuptSeconds} onChange={(e) => onZuptSeconds(Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
+          <output className={cn("tabular-nums font-bold", statusText[countdownStatus(zuptSeconds)])}>{formatCountdown(zuptSeconds)}</output>
+          <input aria-label="ZUPT stop countdown (seconds)" type="range" min={0} max={COUNTDOWN_MAX_SECONDS} step={5} value={zuptSeconds} onChange={(e) => onZuptSeconds(Number(e.target.value))} className="col-span-2 h-7 w-full touch-pan-y accent-active" />
         </label>
         <div className="grid grid-cols-2 gap-1">
           <Button variant="outline" className="h-10 border-input" onClick={() => onZuptSeconds(ZUPT_DEFAULT_SECONDS)}>Start ZUPT {ZUPT_DEFAULT_SECONDS}s</Button>
