@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  X, Mic, MicOff, Headphones, HeadphoneOff, LogOut, Lock, Plus, Megaphone, Users, Radio, Check, Phone, Trash2, AlertTriangle, Volume2, VolumeX, Speaker,
+  X, Mic, MicOff, Headphones, HeadphoneOff, LogOut, Lock, Plus, Megaphone, Users, Radio, Check, Phone, Trash2, AlertTriangle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_LABEL, useHold, type Intercom, type Role, type Room, type User } from "./useIntercom";
@@ -91,19 +91,19 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
             {ic.hasVehicleAudio && (
               <button type="button" onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} disabled={ic.externalActive}
                 className={cn("flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehicleAudio ? "border-primary/60 text-primary" : "border-destructive bg-destructive/15 text-destructive")}>
-                {ic.vehicleAudio ? <Volume2 className="size-4 shrink-0" /> : <VolumeX className="size-4 shrink-0" />} Audio: {ic.vehicleAudio ? "On" : "Off"}
+                {ic.vehicleAudio ? <Headphones className="size-4 shrink-0" /> : <HeadphoneOff className="size-4 shrink-0" />} Audio: {ic.vehicleAudio ? "On" : "Off"}
               </button>
             )}
             {ic.hasVehiclePA && (
               <button type="button" onClick={() => ic.setVehiclePA(!ic.vehiclePA)} disabled={ic.quietMode}
                 className={cn("relative flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehiclePA ? "border-primary bg-primary/25 text-primary animate-broadcast" : "border-destructive bg-destructive/15 text-destructive")}>
-                <Speaker className="size-4 shrink-0" /> PA: {ic.vehiclePA ? "On" : "Off"}{ic.quietMode && <QuietLock />}
+                {ic.vehiclePA ? <Mic className="size-4 shrink-0" /> : <MicOff className="size-4 shrink-0" />} PA: {ic.vehiclePA ? "On" : "Off"}{ic.quietMode && <QuietLock />}
               </button>
             )}
             <button type="button" {...hornHold} disabled={ic.quietMode} aria-pressed={ic.horn} aria-label="Horn (hold)"
               title={ic.quietMode ? "Horn — blocked, quiet mode on" : "Horn — press and hold"}
               className={cn("relative flex min-h-11 flex-1 touch-none select-none items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45",
-                ic.horn ? "border-warning bg-warning text-primary-foreground animate-broadcast" : "border-input text-foreground")}>
+                ic.horn ? "border-intercom-headset text-intercom-headset" : "border-input text-foreground")}>
               <HornIcon className="size-5 shrink-0" /> {ic.horn ? "Horn" : "Horn (hold)"}{ic.quietMode && <QuietLock />}
             </button>
           </div>
