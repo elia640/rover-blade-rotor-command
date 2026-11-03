@@ -28,6 +28,8 @@ import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locatio
 import { useCountdown } from "@/components/teleop/useCountdown";
 import { ZuptAlert } from "@/components/teleop/ZuptAlert";
 import { SystemsCenter } from "@/components/teleop/SystemsCenter";
+import { ScreenMenu, type AppScreen } from "@/components/teleop/ScreenMenu";
+import { C2Console } from "@/components/c2/C2Console";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
@@ -110,6 +112,7 @@ function Index() {
   const [simulationOpen, setSimulationOpen] = useState(false);
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
+  const [screen, setScreen] = useState<AppScreen>("vehicle"); // area below the shared top bar
   const [fastSpeed, setFastSpeed] = useState(false); // turtle (slow) by default, tap toggles to rabbit (fast)
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
@@ -194,9 +197,7 @@ function Index() {
       {/* Top bar */}
       <header className="flex h-[52px] items-center bg-header2">
         <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
-        <div className="flex h-full w-[210px] items-center justify-between bg-header1/70 px-3 text-sm text-muted-foreground">
-          Vehicle <ChevronUp className="h-4 w-4" />
-        </div>
+        <ScreenMenu screen={screen} onChange={setScreen} />
         <button className="ml-3 flex h-11 w-11 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
         <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
           {clock}
@@ -208,6 +209,9 @@ function Index() {
         </div>
       </header>
 
+      {/* Below the shared top bar: Command & Control replaces the vehicle screen; the vehicle screen stays mounted (hidden) so its state survives */}
+      {screen === "c2" && <C2Console />}
+      <div className={cn("flex min-h-0 flex-1 flex-col", screen !== "vehicle" && "hidden")}>
       {/* Second bar */}
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
         <div className="flex items-center gap-5 px-5">
@@ -377,6 +381,7 @@ function Index() {
         <span>Lat: 32.003445, Lon: 34.911947</span>
         <span>Lat: 32.003445, Lon: 34.911998</span>
       </footer>
+      </div>
     </div>
   );
 }
