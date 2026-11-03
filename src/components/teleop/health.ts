@@ -3,8 +3,9 @@ export type HealthStatus = "ok" | "warning" | "critical";
 
 export type SystemKey = "manager" | "mission" | "control" | "location" | "mapping" | "decisions";
 export type PlatformKey =
-  | "coolantTemp" | "oilPressure" | "fuel" | "battery" | "oilTemp"
-  | "hydraulicTemp" | "airFilter" | "idleTimer";
+  | "fuel" | "battery" | "coolantTemp" | "oilTemp" | "hydraulicTemp" | "oilPressure" | "airFilter";
+export type LocationKey = "satellites" | "zuptTimer";
+export type HealthKey = SystemKey | PlatformKey | LocationKey;
 
 export interface HealthItem<K extends string = string> {
   key: K;
@@ -38,13 +39,41 @@ export const INITIAL_SYSTEM_HEALTH: HealthItem<SystemKey>[] = [
   { key: "decisions", label: "Decisions", status: "ok" },
 ];
 
+/** Top-to-bottom order of the Platform status menu. */
 export const INITIAL_PLATFORM_HEALTH: HealthItem<PlatformKey>[] = [
-  { key: "coolantTemp", label: "Coolant temp", value: "71°", status: "ok" },
-  { key: "oilPressure", label: "Oil pressure", value: "93 PSI", status: "ok" },
   { key: "fuel", label: "Fuel", value: "63%", status: "ok" },
   { key: "battery", label: "Battery", value: "27 V", status: "ok" },
+  { key: "coolantTemp", label: "Engine temp", value: "71°", status: "ok" },
   { key: "oilTemp", label: "Oil temp", value: "0°", status: "ok" },
   { key: "hydraulicTemp", label: "Hydraulic temp", value: "54°", status: "ok" },
+  { key: "oilPressure", label: "Oil pressure", value: "93 PSI", status: "ok" },
   { key: "airFilter", label: "Air filter", status: "ok" },
-  { key: "idleTimer", label: "Idle timer", value: "0 Sec", status: "ok" },
 ];
+
+/** Satellites in view (same rule as NADAV&IZHAKI): 0 is a fault, fewer than 5 a warning, 5–8 normal. */
+export const MAX_SATELLITES = 8;
+export function satelliteStatus(count: number): HealthStatus {
+  return count <= 0 ? "critical" : count < 5 ? "warning" : "ok";
+}
+
+/** ZUPT stop countdown: orange for as long as time is left, OK at 0. */
+export const ZUPT_DEFAULT_SECONDS = 30; // demo duration, not taken from the vehicle
+export const ZUPT_MAX_SECONDS = 180;
+export function zuptStatus(secondsLeft: number): HealthStatus {
+  return secondsLeft > 0 ? "warning" : "ok";
+}
+export const zuptActive = (secondsLeft: number) => secondsLeft > 0;
+
+/** 75 → "1:15" */
+export function formatCountdown(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Location menu: satellite count and the ZUPT stop timer. */
+export function locationHealth(satellites: number, zuptSeconds: number): HealthItem<LocationKey>[] {
+  return [
+    { key: "satellites", label: "Satellites", value: String(satellites), status: satelliteStatus(satellites) },
+    { key: "zuptTimer", label: "ZUPT timer", value: formatCountdown(zuptSeconds), status: zuptStatus(zuptSeconds) },
+  ];
+}
