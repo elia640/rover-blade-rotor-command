@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextHealthStatus, worstStatus } from "@/components/teleop/health";
+import { INITIAL_PLATFORM_HEALTH, formatCountdown, locationHealth, nextHealthStatus, satelliteStatus, worstStatus, zuptStatus } from "@/components/teleop/health";
 
 describe("Status menus", () => {
   it("trigger is OK (white) when every item is OK", () => {
@@ -15,5 +15,25 @@ describe("Status menus", () => {
     expect(nextHealthStatus("ok")).toBe("warning");
     expect(nextHealthStatus("warning")).toBe("critical");
     expect(nextHealthStatus("critical")).toBe("ok");
+  });
+  it("platform menu order: fuel, battery, engine temp, oil temp, hydraulic temp, oil pressure, air filter", () => {
+    expect(INITIAL_PLATFORM_HEALTH.map((i) => i.key)).toEqual(["fuel", "battery", "coolantTemp", "oilTemp", "hydraulicTemp", "oilPressure", "airFilter"]);
+  });
+  it("the timer lives in the location menu, not the platform menu", () => {
+    expect(INITIAL_PLATFORM_HEALTH.some((i) => (i.key as string) === "idleTimer")).toBe(false);
+    expect(locationHealth(8, 0).map((i) => i.key)).toEqual(["satellites", "zuptTimer"]);
+  });
+  it("satellites: 0 fault, under 5 warning, 5 and above OK", () => {
+    expect(satelliteStatus(0)).toBe("critical");
+    expect(satelliteStatus(4)).toBe("warning");
+    expect(satelliteStatus(5)).toBe("ok");
+  });
+  it("ZUPT timer is orange while above 0 and OK at 0", () => {
+    expect(zuptStatus(1)).toBe("warning");
+    expect(zuptStatus(0)).toBe("ok");
+  });
+  it("countdown reads minutes:seconds", () => {
+    expect(formatCountdown(75)).toBe("1:15");
+    expect(formatCountdown(0)).toBe("0:00");
   });
 });
