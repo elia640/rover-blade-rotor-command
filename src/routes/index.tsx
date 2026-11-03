@@ -285,7 +285,9 @@ function Index() {
 
         {/* Video */}
         <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
-          <img src={camera} alt={thermalVideo ? "Front camera — thermal" : "Front camera"} width={1600} height={912}
+          {/* Demo road-camera stream (public sample clip) until a real vehicle feed is connected */}
+          <video src="https://videos.pexels.com/video-files/5921059/5921059-hd_1280_720_30fps.mp4" poster={camera}
+            autoPlay muted loop playsInline aria-label={thermalVideo ? "Front camera — thermal" : "Front camera"}
             className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1">
