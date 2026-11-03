@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
+import d9BladePov from "@/assets/d9-blade-pov.png";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -291,6 +292,10 @@ function Index() {
             ref={(v) => { if (v) v.playbackRate = 0.5; }} /* slowed demo drive; set on mount since metadata may load before hydration */
             onLoadedMetadata={(e) => { e.currentTarget.playbackRate = 0.5; }}
             className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
+          {/* D9 blade covers the demo clip's car hood so the view reads as the dozer cab */}
+          <img src={d9BladePov} alt="" aria-hidden width={1920} height={768} draggable={false}
+            className="pointer-events-none absolute inset-x-0 bottom-0 w-full select-none"
+            style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1">
               <button type="button" onClick={() => setThermalVideo((v) => !v)} aria-pressed={thermalVideo}
