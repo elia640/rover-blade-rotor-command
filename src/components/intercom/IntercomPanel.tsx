@@ -5,12 +5,15 @@ import {
 import { cn } from "@/lib/utils";
 import { ROLE_LABEL, useHold, type Intercom, type Role, type Room, type User } from "./useIntercom";
 import { Button } from "@/components/ui/button";
+import { HornIcon } from "@/components/teleop/icons";
+import { QuietLock } from "@/components/teleop/QuietLock";
 
 /** Internal Communication System menu — rooms, members, private calls and commander broadcast. */
 export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => void }) {
   const [confirmRoom, setConfirmRoom] = useState<Room | null>(null);
   const [deleteRoom, setDeleteRoom] = useState<Room | null>(null);
   const [creating, setCreating] = useState(false);
+  const hornHold = useHold(ic.startHorn, ic.stopHorn, 250);
   const target = ic.users.find((u) => u.id === ic.privateTarget);
   const micBlocked = (ic.broadcasting && !ic.isCommander) || ic.externalActive || ic.vehiclePA;
   const others = ic.rooms.filter((r) => r.id !== ic.currentRoom?.id);
@@ -82,23 +85,30 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
       )}
 
       <div className="flex flex-col pb-1">
-        {ic.hasVehicleAudio && (
-          <div className="mx-3 mt-2 rounded-lg border border-input bg-card p-1.5">
-            <div className="mb-1 px-1 text-sm font-semibold text-muted-foreground">My vehicle</div>
-            <div className="flex gap-2">
+        <div className="mx-3 mt-2 rounded-lg border border-input bg-card p-1.5">
+          <div className="mb-1 px-1 text-sm font-semibold text-muted-foreground">My vehicle</div>
+          <div className="flex gap-1.5">
+            {ic.hasVehicleAudio && (
               <button type="button" onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} disabled={ic.externalActive}
-                className={cn("flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-sm border-2 text-sm font-semibold disabled:opacity-45", ic.vehicleAudio ? "border-primary/60 text-primary" : "border-destructive bg-destructive/15 text-destructive")}>
-                {ic.vehicleAudio ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />} Vehicle audio: {ic.vehicleAudio ? "On" : "Off"}
+                className={cn("flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehicleAudio ? "border-primary/60 text-primary" : "border-destructive bg-destructive/15 text-destructive")}>
+                {ic.vehicleAudio ? <Volume2 className="size-4 shrink-0" /> : <VolumeX className="size-4 shrink-0" />} Audio: {ic.vehicleAudio ? "On" : "Off"}
               </button>
-              {ic.hasVehiclePA && (
-                <button type="button" onClick={() => ic.setVehiclePA(!ic.vehiclePA)}
-                  className={cn("flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-sm border-2 text-sm font-semibold", ic.vehiclePA ? "border-primary bg-primary/25 text-primary animate-broadcast" : "border-destructive bg-destructive/15 text-destructive")}>
-                  <Speaker className="size-4" /> Vehicle PA: {ic.vehiclePA ? "On" : "Off"}
-                </button>
-              )}
-            </div>
+            )}
+            {ic.hasVehiclePA && (
+              <button type="button" onClick={() => ic.setVehiclePA(!ic.vehiclePA)} disabled={ic.quietMode}
+                className={cn("relative flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehiclePA ? "border-primary bg-primary/25 text-primary animate-broadcast" : "border-destructive bg-destructive/15 text-destructive")}>
+                <Speaker className="size-4 shrink-0" /> PA: {ic.vehiclePA ? "On" : "Off"}{ic.quietMode && <QuietLock />}
+              </button>
+            )}
+            <button type="button" {...hornHold} disabled={ic.quietMode} aria-pressed={ic.horn} aria-label="Horn (hold)"
+              title={ic.quietMode ? "Horn — blocked, quiet mode on" : "Horn — press and hold"}
+              className={cn("relative flex min-h-11 flex-1 touch-none select-none items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45",
+                ic.horn ? "border-warning bg-warning text-primary-foreground animate-broadcast" : "border-input text-foreground")}>
+              <HornIcon className="size-5 shrink-0" /> {ic.horn ? "Horn" : "Horn (hold)"}{ic.quietMode && <QuietLock />}
+            </button>
           </div>
-        )}
+          {ic.quietMode && <div className="mt-1 px-1 text-xs text-warning">Quiet mode is on — horn, PA and lights are off</div>}
+        </div>
 
         <SectionTitle>My room</SectionTitle>
         {ic.currentRoom ? (

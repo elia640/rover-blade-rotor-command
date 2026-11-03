@@ -1,33 +1,76 @@
-import { Settings } from "lucide-react";
+import { BellOff, Lightbulb, LightbulbOff } from "lucide-react";
+import { useState, type ComponentType, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HeadlightIcon } from "./icons";
+import { CylinderLightIcon, HeadlightIcon, RearLightIcon, RiperLightIcon } from "./icons";
+import { QuietLock } from "./QuietLock";
 import { UI_ZOOM_CLASS } from "./uiScale";
+import { LIGHTS, lightsOnCount, type LightKey, type LightsState } from "./vehicleSignals";
 
-/** Two-gears trigger that drops a narrow column with the tappable road-lights switch. */
-export function LightsMenu({ roadLights, onRoadLightsChange }: { roadLights: boolean; onRoadLightsChange: (on: boolean) => void }) {
+const LIGHT_ICON: Record<LightKey, ComponentType<SVGProps<SVGSVGElement>>> = {
+  front: HeadlightIcon,
+  frontCylinders: CylinderLightIcon,
+  rear: RearLightIcon,
+  riper: RiperLightIcon,
+};
+
+/** Lights trigger that drops a column with all-on / all-off and one switch per vehicle light. Locked in quiet mode. */
+export function LightsMenu({ lights, quiet, onToggle, onAll }: {
+  lights: LightsState; quiet: boolean; onToggle: (key: LightKey) => void; onAll: (on: boolean) => void;
+}) {
+  const count = lightsOnCount(lights);
+  const [open, setOpen] = useState(false);
   return (
-    <Popover>
+    <Popover open={open && !quiet} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Vehicle lights" title="Vehicle lights"
-          className="relative flex size-11 touch-manipulation items-center justify-center rounded-sm text-foreground hover:bg-accent data-[state=open]:bg-accent">
-          <span aria-hidden="true" className="relative block size-7">
-            <Settings className="absolute right-0 top-0 size-[17px]" strokeWidth={2.2} />
-            <Settings className="absolute bottom-0 left-0 size-[15px]" strokeWidth={2.2} />
-          </span>
+        <button type="button" aria-label="Vehicle lights" disabled={quiet}
+          title={quiet ? "Vehicle lights — blocked, quiet mode on" : "Vehicle lights"}
+          className={cn("relative flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent disabled:opacity-45",
+            count ? "text-primary" : "text-foreground")}>
+          <HeadlightIcon className="size-7" />
+          {count > 0 && <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}
+          {quiet && <QuietLock />}
         </button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
-        aria-label="Vehicle lights" className={`${UI_ZOOM_CLASS} flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground`}>
-        <button type="button" aria-pressed={roadLights} aria-label={`Road lights ${roadLights ? "on" : "off"}`} title="Road lights"
-          onClick={() => onRoadLightsChange(!roadLights)}
-          className={cn("flex min-h-16 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1.5 text-center",
-            roadLights ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>
-          <HeadlightIcon className="size-7" />
-          <span className="text-[10px] leading-tight">Road lights</span>
-          <span className="text-[10px] font-bold leading-tight">{roadLights ? "ON" : "OFF"}</span>
-        </button>
+        aria-label="Vehicle lights" className={`${UI_ZOOM_CLASS} flex w-[112px] flex-col gap-1 rounded-sm border-input bg-panel p-1 text-foreground`}>
+        <div className="grid grid-cols-2 gap-1 border-b border-border pb-1">
+          <button type="button" onClick={() => onAll(true)} aria-label="All lights on" title="All lights on"
+            className={cn("flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm border border-input text-[10px] font-bold leading-tight hover:bg-accent",
+              count === LIGHTS.length ? "text-primary" : "text-foreground")}>
+            <Lightbulb className="size-5" />All on
+          </button>
+          <button type="button" onClick={() => onAll(false)} aria-label="All lights off" title="All lights off"
+            className={cn("flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm border border-input text-[10px] font-bold leading-tight hover:bg-accent",
+              count === 0 ? "text-primary" : "text-foreground")}>
+            <LightbulbOff className="size-5" />All off
+          </button>
+        </div>
+        {LIGHTS.map(({ key, label }) => {
+          const Icon = LIGHT_ICON[key];
+          const on = lights[key];
+          return (
+            <button key={key} type="button" aria-pressed={on} aria-label={`${label} ${on ? "on" : "off"}`} title={label} onClick={() => onToggle(key)}
+              className={cn("flex min-h-16 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-center",
+                on ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>
+              <Icon className="size-7" />
+              <span className="text-[10px] leading-tight">{label}</span>
+              <span className="text-[10px] font-bold leading-tight">{on ? "ON" : "OFF"}</span>
+            </button>
+          );
+        })}
       </PopoverContent>
     </Popover>
+  );
+}
+
+/** Quiet mode (as in NADAV&IZHAKI): white when off, orange when on; turns off horn, lights and vehicle PA and blocks them. */
+export function QuietButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" onClick={onToggle} aria-pressed={on} aria-label="Quiet mode"
+      title={on ? "Quiet mode on — horn, lights and vehicle PA blocked" : "Quiet mode — turn off horn, lights and vehicle PA"}
+      className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent", on ? "bg-warning/20 text-warning" : "text-foreground")}>
+      <BellOff className="size-6" strokeWidth={1.75} />
+    </button>
   );
 }

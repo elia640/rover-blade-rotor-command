@@ -14,7 +14,8 @@ import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
-import { LightsMenu } from "@/components/teleop/LightsMenu";
+import { LightsMenu, QuietButton } from "@/components/teleop/LightsMenu";
+import { ALL_LIGHTS_OFF, setAllLights, toggleLight } from "@/components/teleop/vehicleSignals";
 import { ScreenFrame } from "@/components/teleop/ScreenFrame";
 import { shouldShowScreenFrame } from "@/components/teleop/screenMode";
 import { applyUiZoom } from "@/components/teleop/uiScale";
@@ -111,7 +112,9 @@ function Index() {
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
   const intercom = useIntercom();
   const [intercomOpen, setIntercomOpen] = useState(false);
-  const [roadLights, setRoadLights] = useState(false);
+  const [lights, setLights] = useState(ALL_LIGHTS_OFF);
+  const quiet = intercom.quietMode;
+  const toggleQuiet = () => { if (!quiet) setLights(ALL_LIGHTS_OFF); intercom.setQuietMode(!quiet); };
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
   const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
   const [gaugeHidden, setGaugeHidden] = useState(false);
@@ -218,7 +221,10 @@ function Index() {
             <Wifi className="h-5 w-5 text-muted-foreground" />
           </div>
           <span className="-mx-5 h-8 w-px bg-header1" />
-          <LightsMenu roadLights={roadLights} onRoadLightsChange={setRoadLights} />
+          <div className="flex items-center gap-1">
+            <LightsMenu lights={lights} quiet={quiet} onToggle={(k) => setLights((s) => toggleLight(s, k, quiet))} onAll={(on) => setLights(setAllLights(on, quiet))} />
+            <QuietButton on={quiet} onToggle={toggleQuiet} />
+          </div>
           <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
         </div>
       </div>

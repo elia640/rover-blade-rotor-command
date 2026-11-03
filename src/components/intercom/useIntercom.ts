@@ -105,10 +105,25 @@ export function useIntercom() {
   const [vehicleAudio, setVehicleAudio] = useState(true);
   const [vehiclePA, setVehiclePAState] = useState(false);
   const micBeforePA = useRef(false);
+  // Quiet mode (vehicle-wide): horn, vehicle PA and lights are off and can't be turned on.
+  const [quietMode, setQuietModeState] = useState(false);
+  const [horn, setHorn] = useState(false);
   const setVehiclePA = (on: boolean) => {
+    if (on && quietMode) return notify("Quiet mode is on — vehicle PA is off");
+    if (on === vehiclePA) return;
     if (on) { micBeforePA.current = micMuted; setMicMuted(true); }
     else setMicMuted(micBeforePA.current);
     setVehiclePAState(on);
+  };
+  /** Horn sounds only while the control is held. */
+  const startHorn = () => {
+    if (quietMode) return notify("Quiet mode is on — horn is off");
+    setHorn(true);
+  };
+  const stopHorn = () => setHorn(false);
+  const setQuietMode = (on: boolean) => {
+    if (on) { setHorn(false); if (vehiclePA) setVehiclePA(false); }
+    setQuietModeState(on);
   };
   const hasVehicleAudio = me.role === "driver" || me.role === "gunner";
   const hasVehiclePA = me.role === "driver";
@@ -166,6 +181,7 @@ export function useIntercom() {
   return {
     users, rooms, me, isCommander, currentRoom, micMuted, deafened, privateTarget, broadcasting, speaking, notice,
     vehicleAudio, setVehicleAudio, vehiclePA, setVehiclePA, hasVehicleAudio, hasVehiclePA,
+    horn, startHorn, stopHorn, quietMode, setQuietMode,
     setMicMuted, setDeafened, externalCall, externalActive, simulateExternalCall, acceptExternal, declineExternal, endExternal, simulateCommanderBroadcast, deleteRoom, deletedNotice, setDeletedNotice, canEnter, joinRoom, leaveRoom, createRoom,
     startBroadcast, stopBroadcast, startPrivate, stopPrivate, setMyRole, notify, incomingPrivate, simulateIncomingPrivate,
   };
