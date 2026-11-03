@@ -294,7 +294,7 @@ function Index() {
             className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           {/* D9 blade covers the demo clip's car hood so the view reads as the dozer cab */}
           <img src={d9BladePov} alt="" aria-hidden width={1920} height={768} draggable={false}
-            className="pointer-events-none absolute inset-x-0 bottom-0 w-full select-none"
+            className="pointer-events-none absolute bottom-0 left-1/2 w-[110%] max-w-none -translate-x-1/2 select-none"
             style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1">
