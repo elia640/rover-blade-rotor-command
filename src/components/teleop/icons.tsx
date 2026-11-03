@@ -196,18 +196,14 @@ export function EngineIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Quiet mode — "shh" face: closed eyes and a finger raised across the lips (silence the vehicle) */
+/** Quiet (stealth) mode — solid loudspeaker with a bold X: a silhouette that stays readable at small sizes */
 export function QuietModeIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg {...base} strokeWidth={1.6} {...props}>
-      {/* head, open at the bottom where the hand comes up */}
-      <path d="M8.4 20 A9 9 0 1 1 15.6 20" />
-      {/* closed eyes */}
-      <path d="M7 10 Q8.5 11.6 10 10 M14 10 Q15.5 11.6 17 10" />
-      {/* raised index finger over the lips */}
-      <path d="M10.8 23 V13.6 A1.2 1.2 0 0 1 13.2 13.6 V23" />
-      {/* curled fingers */}
-      <path d="M13.2 18.2 H14.6 A1.6 1.6 0 0 1 14.6 21.4 H13.2" />
+    <svg {...base} strokeWidth={2.4} {...props}>
+      {/* solid speaker: box + flared cone */}
+      <path d="M2.5 9 H6.5 L12.5 4 V20 L6.5 15 H2.5 Z" fill="currentColor" strokeWidth={1.6} />
+      {/* bold X = silenced */}
+      <path d="M15.5 8.5 L22 15.5 M22 8.5 L15.5 15.5" />
     </svg>
   );
 }
