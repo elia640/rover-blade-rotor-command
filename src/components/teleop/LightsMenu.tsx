@@ -1,8 +1,8 @@
-import { BellOff, Lightbulb, LightbulbOff } from "lucide-react";
+import { Lightbulb, LightbulbOff } from "lucide-react";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CylinderLightIcon, HeadlightIcon, RearLightIcon, RiperLightIcon } from "./icons";
+import { CylinderLightIcon, HeadlightIcon, QuietModeIcon, RearLightIcon, RiperLightIcon } from "./icons";
 import { QuietLock } from "./QuietLock";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import { LIGHTS, lightsOnCount, type LightKey, type LightsState } from "./vehicleSignals";
@@ -73,7 +73,7 @@ export function QuietButton({ on, onChange }: { on: boolean; onChange: (on: bool
         <button type="button" aria-pressed={on} aria-label="Quiet mode"
           title={on ? "Quiet mode on — horn, lights and vehicle PA blocked" : "Quiet mode off"}
           className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:ring-1 data-[state=open]:ring-input", on ? "bg-warning/20 text-warning" : "text-foreground")}>
-          <BellOff className="size-6" strokeWidth={1.75} />
+          <QuietModeIcon className="size-7" />
         </button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}

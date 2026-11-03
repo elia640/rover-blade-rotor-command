@@ -195,3 +195,20 @@ export function EngineIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Quiet mode — "shh" face: closed eyes and a finger raised across the lips (silence the vehicle) */
+export function QuietModeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.6} {...props}>
+      {/* head */}
+      <path d="M8.2 19.6 A9 9 0 1 1 15.8 19.6" />
+      {/* closed eyes */}
+      <path d="M7.4 9.6 Q8.9 10.9 10.4 9.6 M13.6 9.6 Q15.1 10.9 16.6 9.6" />
+      {/* lips behind the finger */}
+      <path d="M8.6 14.6 H10.4 M13.6 14.6 H15.4" />
+      {/* raised index finger and curled fist */}
+      <path d="M10.6 22.6 V12.4 A1.4 1.4 0 0 1 13.4 12.4 V22.6" />
+      <path d="M13.4 17.4 Q15.6 17.2 15.6 19.2 Q15.6 21 13.4 21" />
+    </svg>
+  );
+}
