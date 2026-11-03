@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Settings, ChevronUp, Folder, Bell, Menu, MapPin, Monitor, Wifi, Moon,
+  Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
   Expand, Factory, Bug, Video, Play, Pause,
 } from "lucide-react";
@@ -27,6 +27,7 @@ import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
 import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus } from "@/components/teleop/health";
 import { useCountdown } from "@/components/teleop/useCountdown";
 import { ZuptAlert } from "@/components/teleop/ZuptAlert";
+import { SystemsCenter } from "@/components/teleop/SystemsCenter";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
@@ -210,7 +211,7 @@ function Index() {
       {/* Second bar */}
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
         <div className="flex items-center gap-5 px-5">
-          <Menu className="h-5 w-5" />
+          <SystemsCenter />
           <span role="img" aria-label="Ignition" title="Ignition"><IgnitionKeyIcon className="h-6 w-6 text-primary" /></span>
           {/* ZUPT alert takes the old battery/payload spot; empty when everything is fine */}
           <ZuptAlert secondsLeft={zuptSeconds} />

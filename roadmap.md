@@ -20,4 +20,5 @@
 - [x] Quiet mode opens an ON / OFF choice.
 - [x] Vehicle audio/PA use the intercom headphones/microphone icons; clearer horn icon that turns blue while held.
 - [x] Platform status order; Location menu (satellites + ZUPT timer); ZUPT stop alert replaces battery/payload.
+- [x] Three-line menu opens Systems Control Center (empty tabs; Hardware shows running engine and system hours).
 - [ ] Mirror intercom changes into the other projects that carry the app (blocked: other projects can only be changed from their own chat).
