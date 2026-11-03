@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 const base = {
   viewBox: "0 0 24 24",
@@ -165,21 +165,22 @@ export function D9Icon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Ignition — key inserted into the vehicle ignition switch */
+/** Ignition — solid key traced from the operator's reference: upright key head on the left, short shank, round bow with a hole on the right */
 export function IgnitionKeyIcon(props: SVGProps<SVGSVGElement>) {
+  const mask = `ignition-key-${useId().replace(/:/g, "")}`;
   return (
-    <svg {...base} {...props}>
-      {/* ignition switch ring and lock cylinder */}
-      <circle cx="9.5" cy="14.5" r="7.5" />
-      <circle cx="9.5" cy="14.5" r="3" />
-      {/* position marks (OFF / ACC / ON) */}
-      <path d="M5.8 18.2 L5 19 M4.3 14.5 H3.1 M5.8 10.8 L5 10" strokeWidth={1.4} />
-      {/* key bit in the cylinder slot */}
-      <path d="M7.6 16.4 L11.4 12.6" />
-      {/* key neck and bow */}
-      <path d="M11.4 12.6 L16.2 7.8" strokeWidth={2.4} />
-      <circle cx="18.6" cy="5.4" r="3.2" />
-      <circle cx="18.6" cy="5.4" r="0.9" fill="currentColor" stroke="none" />
+    <svg viewBox="14 4 38 38" fill="currentColor" aria-hidden {...props}>
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="66" height="49">
+          <rect x="15.5" y="11.5" width="12.5" height="24" rx="6" fill="white" />
+          <rect x="27" y="20" width="6" height="6" fill="white" />
+          <circle cx="40.5" cy="23" r="10" fill="white" />
+          {/* hole in the bow and the groove where the shank meets the head */}
+          <circle cx="39.5" cy="23" r="2.8" fill="black" />
+          <path d="M29 19.6 H22.3 V26.4 H29" fill="none" stroke="black" strokeWidth="1.2" />
+        </mask>
+      </defs>
+      <rect x="14" y="4" width="38" height="38" mask={`url(#${mask})`} />
     </svg>
   );
 }
