@@ -24,8 +24,8 @@ import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
 import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
 import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
-import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus }
-import { useCountdown } from "@/components/teleop/useCountdown"; from "@/components/teleop/health";
+import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus } from "@/components/teleop/health";
+import { useCountdown } from "@/components/teleop/useCountdown";
 import { ZuptAlert } from "@/components/teleop/ZuptAlert";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
