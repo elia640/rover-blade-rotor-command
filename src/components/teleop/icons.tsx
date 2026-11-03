@@ -130,11 +130,14 @@ export function RiperLightIcon(props: SVGProps<SVGSVGElement>) {
 export function HornIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} strokeWidth={1.6} {...props}>
-      <path d="M7 5.5 V18.5 L13.5 13.6 V10.4 Z" />
-      <path d="M13.5 10.6 H15.5 M13.5 13.4 H15.5" />
-      <rect x="15.5" y="8" width="6" height="8" rx="1.2" />
-      <path d="M4.6 9 C3.6 10.6 3.6 13.4 4.6 15" />
-      <path d="M2.4 6.8 C0.8 9.6 0.8 14.4 2.4 17.2" />
+      {/* trumpet horn: flared bell with an open round mouth, narrow throat and rear mount (vehicle-horn symbol) */}
+      <ellipse cx="9" cy="12" rx="1.8" ry="6" />
+      <path d="M9 6 C13 7 16 10 20 10.6 V13.4 C16 14 13 17 9 18" />
+      <path d="M20 9.5 V14.5 M20 12 H22" />
+      {/* sound blasts */}
+      <path d="M5.3 9.2 C4.6 10.9 4.6 13.1 5.3 14.8" />
+      <path d="M3 7.2 C1.7 10.2 1.7 13.8 3 16.8" />
+      <path d="M1.9 4.2 L3.4 5.6 M1.9 19.8 L3.4 18.4" />
     </svg>
   );
 }
