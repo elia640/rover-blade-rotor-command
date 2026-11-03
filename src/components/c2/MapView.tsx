@@ -1,0 +1,291 @@
+import { useEffect, useRef } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+
+import {
+  foreignMarkerStyle,
+  formatLatLng,
+  ownMarkerStyle,
+  stationLinks,
+  type C2Settings,
+  type ForeignC2Room,
+  type LatLng,
+  type MarkerStyle,
+  type Tool,
+} from "@/lib/c2";
+import { C2_ROOM_SVG, TOOL_SVG } from "./c2-icons";
+
+export type MapViewProps = {
+  myC2Name: string;
+  myTools: Tool[];
+  rooms: ForeignC2Room[];
+  visibleRoomIds: string[];
+  settings: C2Settings;
+  pickMode: boolean;
+  onPick: (p: LatLng) => void;
+  onCursor: (p: LatLng | null) => void;
+  /** Double-click on a vehicle; roomId is null for my own (blue) tools. */
+  onOpenVideo: (toolId: string, roomId: string | null) => void;
+};
+
+const ORTHO_URL =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+
+const LINK_HINT = "Double-click the station to show or hide links to its tools";
+const VIDEO_HINT = "Double-click the vehicle to open its video card";
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function ringStyle(style: MarkerStyle) {
+  return style.ring ? ` style="--ring-color:${style.ring}"` : "";
+}
+
+function toolIcon(tool: Tool, style: MarkerStyle) {
+  const variant = style.fill === "own" ? "own" : "foreign";
+  return L.divIcon({
+    className: "",
+    iconSize: [0, 0],
+    html: `<div class="c2-marker c2-tool c2-tool--${variant}"${ringStyle(style)}>
+      <div class="c2-tool__body" style="transform:rotate(${tool.heading}deg)">${TOOL_SVG}</div>
+      <span class="c2-label c2-label--${variant}">${escapeHtml(tool.name)}</span>
+    </div>`,
+  });
+}
+
+function roomIcon(name: string, style: MarkerStyle) {
+  const variant = style.fill === "own" ? "own" : "foreign";
+  return L.divIcon({
+    className: "",
+    iconSize: [0, 0],
+    html: `<div class="c2-marker c2-room c2-room--${variant}"${ringStyle(style)}>
+      <div class="c2-room__badge">${C2_ROOM_SVG}</div>
+      <span class="c2-label c2-label--${variant}">${escapeHtml(name)}</span>
+    </div>`,
+  });
+}
+
+function popup(title: string, rows: [string, string][], hint?: string) {
+  const body = rows
+    .map(([k, v]) => `<span style="opacity:.7">${escapeHtml(k)}:</span> ${escapeHtml(v)}`)
+    .join("<br/>");
+  const footer = hint
+    ? `<div style="margin-top:6px;opacity:.6;font-size:11px">${escapeHtml(hint)}</div>`
+    : "";
+  return `<strong style="font-size:13px">${escapeHtml(title)}</strong><br/>${body}${footer}`;
+}
+
+/** Builds a station's link lines in its border color (CSS var, so set via style, not the SVG attribute). */
+function buildLinks(station: LatLng, tools: Tool[], color: string) {
+  const group = L.layerGroup();
+  const lines = stationLinks(station, tools).map(([from, to]) => {
+    const line = L.polyline(
+      [
+        [from.lat, from.lng],
+        [to.lat, to.lng],
+      ],
+      { className: "c2-link", interactive: false },
+    );
+    line.on("add", () => {
+      (line.getElement() as SVGElement | undefined)?.style.setProperty("--link-color", color);
+    });
+    return line.addTo(group);
+  });
+  return { group, lines };
+}
+
+/** Double-click toggles the links; the popup opened by the first click is closed. */
+function toggleLinksOnDblClick(
+  marker: L.Marker,
+  links: L.LayerGroup,
+  parent: () => L.Map | L.LayerGroup,
+) {
+  marker.on("dblclick", (e: L.LeafletMouseEvent) => {
+    L.DomEvent.stop(e.originalEvent);
+    marker.closePopup();
+    const owner = parent();
+    if (owner.hasLayer(links)) owner.removeLayer(links);
+    else owner.addLayer(links);
+  });
+}
+
+export default function MapView(props: MapViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const roomLayersRef = useRef(new Map<string, L.LayerGroup>());
+  const myC2MarkerRef = useRef<L.Marker | null>(null);
+  const myLinksRef = useRef<L.Polyline[]>([]);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  // Build the map once.
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const { settings, myTools, rooms, myC2Name } = propsRef.current;
+
+    const map = L.map(containerRef.current, {
+      center: [32.0042, 34.9105],
+      zoom: 17,
+      maxZoom: 19,
+      zoomControl: false,
+    });
+    L.tileLayer(ORTHO_URL, {
+      maxZoom: 19,
+      attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+    }).addTo(map);
+
+    const own = ownMarkerStyle();
+    const ownSharingLabel = () =>
+      propsRef.current.settings.videoSharing === "stream"
+        ? "Video + location"
+        : "Location only";
+
+    for (const tool of myTools) {
+      const toolMarker = L.marker([tool.position.lat, tool.position.lng], { icon: toolIcon(tool, own) })
+        .bindPopup(() =>
+          popup(
+            tool.name,
+            [
+              ["Owner", `${myC2Name} (mine)`],
+              ["Position", formatLatLng(tool.position)],
+              ["Shared with other control stations", ownSharingLabel()],
+            ],
+            VIDEO_HINT,
+          ),
+        )
+        .addTo(map);
+      toolMarker.on("dblclick", (e: L.LeafletMouseEvent) => {
+        L.DomEvent.stop(e.originalEvent);
+        toolMarker.closePopup();
+        propsRef.current.onOpenVideo(tool.id, null);
+      });
+    }
+
+    const myLinks = buildLinks(settings.location, myTools, "var(--own)");
+    myLinksRef.current = myLinks.lines;
+    const myMarker = L.marker([settings.location.lat, settings.location.lng], {
+      icon: roomIcon(myC2Name, own),
+      zIndexOffset: 1000,
+    })
+      .bindPopup(() =>
+        popup(
+          myC2Name,
+          [
+            ["Type", "My control station"],
+            ["Position", formatLatLng(propsRef.current.settings.location)],
+            ["Shared with other control stations", ownSharingLabel()],
+          ],
+          LINK_HINT,
+        ),
+      )
+      .addTo(map);
+    toggleLinksOnDblClick(myMarker, myLinks.group, () => map);
+    myC2MarkerRef.current = myMarker;
+
+    for (const room of rooms) {
+      const style = foreignMarkerStyle(room);
+      const group = L.layerGroup();
+      const video = room.sharesVideo ? "Available" : "Location only";
+      // Links live inside the room's layer so hiding the room hides its links too.
+      const links = buildLinks(room.position, room.tools, room.ringColor);
+      const marker = L.marker([room.position.lat, room.position.lng], {
+        icon: roomIcon(room.name, style),
+        zIndexOffset: 500,
+      })
+        .bindPopup(
+          popup(
+            room.name,
+            [
+              ["Type", "Other control station"],
+              ["Tools", String(room.tools.length)],
+              ["Position", formatLatLng(room.position)],
+              ["Video", video],
+            ],
+            LINK_HINT,
+          ),
+        )
+        .addTo(group);
+      toggleLinksOnDblClick(marker, links.group, () => group);
+      for (const tool of room.tools) {
+        const toolMarker = L.marker([tool.position.lat, tool.position.lng], {
+          icon: toolIcon(tool, style),
+        })
+          .bindPopup(
+            popup(
+              tool.name,
+              [
+                ["Owner", room.name],
+                ["Position", formatLatLng(tool.position)],
+                ["Video", video],
+              ],
+              VIDEO_HINT,
+            ),
+          )
+          .addTo(group);
+        toolMarker.on("dblclick", (e: L.LeafletMouseEvent) => {
+          L.DomEvent.stop(e.originalEvent);
+          toolMarker.closePopup();
+          propsRef.current.onOpenVideo(tool.id, room.id);
+        });
+      }
+      roomLayersRef.current.set(room.id, group);
+    }
+
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      if (propsRef.current.pickMode) {
+        propsRef.current.onPick({ lat: e.latlng.lat, lng: e.latlng.lng });
+      }
+    });
+    map.on("mousemove", (e: L.LeafletMouseEvent) =>
+      propsRef.current.onCursor({ lat: e.latlng.lat, lng: e.latlng.lng }),
+    );
+    map.on("mouseout", () => propsRef.current.onCursor(null));
+
+    mapRef.current = map;
+    const layers = roomLayersRef.current;
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      layers.clear();
+      myLinksRef.current = [];
+    };
+  }, []);
+
+  // Sync control station layer visibility.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    for (const [id, group] of roomLayersRef.current) {
+      const shouldShow = props.visibleRoomIds.includes(id);
+      if (shouldShow && !map.hasLayer(group)) group.addTo(map);
+      if (!shouldShow && map.hasLayer(group)) map.removeLayer(group);
+    }
+  }, [props.visibleRoomIds]);
+
+  // Move my control station (and its links) when its location setting changes.
+  const { lat, lng } = props.settings.location;
+  const firstLocation = useRef(true);
+  useEffect(() => {
+    const marker = myC2MarkerRef.current;
+    const map = mapRef.current;
+    if (!marker || !map) return;
+    marker.setLatLng([lat, lng]);
+    myLinksRef.current.forEach((line, i) => {
+      const tool = propsRef.current.myTools[i];
+      if (tool) line.setLatLngs([[lat, lng], [tool.position.lat, tool.position.lng]]);
+    });
+    if (firstLocation.current) {
+      firstLocation.current = false;
+      return;
+    }
+    map.panTo([lat, lng], { animate: true });
+  }, [lat, lng]);
+
+  // Leaflet owns the inner container's classes, so pick-mode styling lives on a wrapper.
+  return (
+    <div className={props.pickMode ? "c2-pick-mode absolute inset-0" : "absolute inset-0"}>
+      <div ref={containerRef} className="absolute inset-0" data-testid="ortho-map" />
+    </div>
+  );
+}
