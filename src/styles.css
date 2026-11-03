@@ -248,3 +248,212 @@
   --intercom-headset: oklch(0.64 0.16 245); /* #1096e9 */
   --intercom-online: oklch(0.76 0.18 145);  /* #4fcc5b */
 }
+
+/* ===== Command & Control screen (ported from Command Center Layers) ===== */
+@theme inline {
+  --color-own: var(--own);
+  --color-own-tool: var(--own-tool);
+  --color-foreign: var(--foreign);
+}
+:root {
+  --own: oklch(0.62 0.19 257); /* my tools + my C2 room: blue */
+  --foreign: oklch(0.55 0.23 302); /* other C2 rooms + their tools: purple */
+  --foreign-fill: color-mix(in oklab, var(--foreign) 65%, transparent);
+  --own-tool: oklch(0.68 0.15 248);
+  --tool-mark: oklch(0.24 0.08 262);
+  --c2-ring-1: oklch(1 0 0);
+  --c2-ring-2: oklch(0.8606 0.1731 91.94);
+  --c2-ring-3: oklch(0.7049 0.1867 47.6);
+  --c2-ring-4: oklch(0.2077 0.0398 265.75);
+  --shadow-active: 0 0 12px color-mix(in oklab, var(--active) 45%, transparent);
+  --shadow-card: 0 8px 18px oklch(0 0 0 / 35%);
+}
+
+/* ---------- Map markers (rendered by Leaflet as raw HTML) ---------- */
+
+.c2-marker {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.c2-label {
+  position: absolute;
+  left: 16px;
+  top: -30px;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--foreground);
+  background: oklch(0.18 0 0 / 72%);
+  pointer-events: none;
+}
+
+.c2-label--own {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--foreground);
+  border: 1px solid var(--own);
+}
+
+.c2-label--foreign {
+  border: 1px solid var(--ring-color, var(--foreign));
+}
+
+/* Tool marker: top-down vehicle shape copied from the user's reference
+   (upright rectangle, corner/side wheel stubs, front bar, center slot). */
+.c2-tool__body {
+  position: absolute;
+  left: -10px;
+  top: -17px;
+  width: 20px;
+  height: 34px;
+  border-radius: 2px;
+  transform-origin: 50% 50%;
+}
+
+.c2-tool__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.c2-tool__hull {
+  stroke: oklch(1 0 0 / 55%);
+  stroke-width: 1;
+}
+
+.c2-tool__mark {
+  fill: var(--tool-mark);
+}
+
+.c2-tool .c2-label {
+  top: -36px;
+}
+
+.c2-tool--own .c2-tool__hull {
+  fill: var(--own-tool);
+}
+
+.c2-tool--own .c2-tool__body {
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--own-tool) 70%, transparent));
+}
+
+.c2-tool--foreign .c2-tool__hull {
+  fill: var(--foreign-fill);
+}
+
+.c2-tool--foreign .c2-tool__body {
+  box-shadow:
+    0 0 0 3px var(--ring-color),
+    0 0 8px oklch(0 0 0 / 60%);
+}
+
+.c2-room__badge {
+  position: absolute;
+  left: -19px;
+  top: -19px;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground);
+}
+
+.c2-room__badge svg {
+  width: 24px;
+  height: 24px;
+}
+
+.c2-room--own .c2-room__badge {
+  background: var(--own);
+  box-shadow:
+    0 0 0 2px oklch(1 0 0 / 95%),
+    0 0 16px color-mix(in oklab, var(--own) 80%, transparent);
+}
+
+.c2-room--foreign .c2-room__badge {
+  background: var(--foreign-fill);
+  box-shadow:
+    0 0 0 4px var(--ring-color),
+    0 0 10px oklch(0 0 0 / 60%);
+}
+
+.c2-room .c2-label {
+  left: 26px;
+  top: -10px;
+  font-weight: 600;
+}
+
+.c2-pick-mode .leaflet-container,
+.c2-pick-mode .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+/* Station → tool links (double-click a station). Color = the station's border color. */
+.c2-link {
+  stroke: var(--link-color, var(--foreign));
+  stroke-width: 3;
+  stroke-opacity: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 8 6;
+  filter: drop-shadow(0 0 2px oklch(0 0 0 / 70%));
+}
+
+/* Dark popups */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+
+.leaflet-popup-content {
+  margin: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  color: var(--muted-foreground);
+}
+
+.leaflet-container {
+  background: var(--panel);
+  font-family: var(--font-sans);
+}
+
+.leaflet-control-attribution {
+  background: oklch(0.18 0 0 / 70%) !important;
+  color: var(--muted-foreground) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
+}
+
+/* Front-camera feed: slight vehicle sway so the still sample reads as live video. */
+@keyframes c2-feed-sway {
+  0%, 100% { transform: scale(1.04) translate(0, 0); }
+  25% { transform: scale(1.04) translate(-0.4%, 0.3%); }
+  50% { transform: scale(1.045) translate(0.3%, -0.2%); }
+  75% { transform: scale(1.04) translate(0.2%, 0.4%); }
+}
+.c2-feed {
+  animation: c2-feed-sway 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c2-feed { animation: none; transform: scale(1.04); }
+}
