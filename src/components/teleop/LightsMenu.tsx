@@ -64,13 +64,35 @@ export function LightsMenu({ lights, quiet, onToggle, onAll }: {
   );
 }
 
-/** Quiet mode (as in NADAV&IZHAKI): white when off, orange when on; turns off horn, lights and vehicle PA and blocks them. */
-export function QuietButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+/** Quiet mode (as in NADAV&IZHAKI): tap opens an ON / OFF choice; white when off, orange when on. ON turns off and blocks horn, lights and vehicle PA. */
+export function QuietButton({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <button type="button" onClick={onToggle} aria-pressed={on} aria-label="Quiet mode"
-      title={on ? "Quiet mode on — horn, lights and vehicle PA blocked" : "Quiet mode — turn off horn, lights and vehicle PA"}
-      className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent", on ? "bg-warning/20 text-warning" : "text-foreground")}>
-      <BellOff className="size-6" strokeWidth={1.75} />
-    </button>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" aria-pressed={on} aria-label="Quiet mode"
+          title={on ? "Quiet mode on — horn, lights and vehicle PA blocked" : "Quiet mode off"}
+          className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:ring-1 data-[state=open]:ring-input", on ? "bg-warning/20 text-warning" : "text-foreground")}>
+          <BellOff className="size-6" strokeWidth={1.75} />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
+        aria-label="Quiet mode" className={`${UI_ZOOM_CLASS} flex w-[150px] flex-col gap-1 rounded-sm border-input bg-panel p-1.5 text-foreground`}>
+        <div className="flex items-center justify-between px-0.5 text-xs">
+          <span className="font-bold">Quiet mode</span>
+          <span className={on ? "font-bold text-warning" : "text-muted-foreground"}>{on ? "Active" : "Off"}</span>
+        </div>
+        <div role="radiogroup" aria-label="Quiet mode on or off" className="grid grid-cols-2 gap-1">
+          {([true, false] as const).map((v) => (
+            <button key={String(v)} type="button" role="radio" aria-checked={on === v} onClick={() => { onChange(v); setOpen(false); }}
+              className={cn("flex h-11 touch-manipulation items-center justify-center rounded-sm border text-sm font-bold",
+                on === v ? (v ? "border-warning bg-warning/20 text-warning" : "border-active bg-gradient-active text-foreground shadow-glow-active") : "border-input text-muted-foreground hover:bg-accent")}>
+              {v ? "ON" : "OFF"}
+            </button>
+          ))}
+        </div>
+        <p className="px-0.5 text-[10px] leading-tight text-muted-foreground">Turns off horn, lights and vehicle PA</p>
+      </PopoverContent>
+    </Popover>
   );
 }
