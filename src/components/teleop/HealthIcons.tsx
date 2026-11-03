@@ -108,7 +108,7 @@ export function HealthIcon({ id, className }: { id: HealthKey; className?: strin
         <path d="M2.8 17.2 a4 4 0 0 0 4 4" />
         <path d="M2.8 13.8 a7.4 7.4 0 0 0 7.4 7.4" />
       </>}
-      {id === "zuptTimer" && <>
+      {id === "timer" && <>
         {/* stopwatch counting down */}
         <circle cx="12" cy="13.5" r="7.5" />
         <path d="M10 2.5 H14 M12 2.5 V6 M18.2 6.8 L19.6 5.4" />

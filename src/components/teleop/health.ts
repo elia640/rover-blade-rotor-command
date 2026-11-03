@@ -4,7 +4,7 @@ export type HealthStatus = "ok" | "warning" | "critical";
 export type SystemKey = "manager" | "mission" | "control" | "location" | "mapping" | "decisions";
 export type PlatformKey =
   | "fuel" | "battery" | "coolantTemp" | "oilTemp" | "hydraulicTemp" | "oilPressure" | "airFilter";
-export type LocationKey = "satellites" | "zuptTimer";
+export type LocationKey = "satellites" | "timer";
 export type HealthKey = SystemKey | PlatformKey | LocationKey;
 
 export interface HealthItem<K extends string = string> {
@@ -56,13 +56,16 @@ export function satelliteStatus(count: number): HealthStatus {
   return count <= 0 ? "critical" : count < 5 ? "warning" : "ok";
 }
 
-/** ZUPT stop countdown: orange for as long as time is left, OK at 0. */
+/**
+ * Two independent countdowns: the Location-menu timer and the ZUPT stop alert.
+ * Each is orange for as long as time is left and OK at 0.
+ */
+export const COUNTDOWN_MAX_SECONDS = 180;
 export const ZUPT_DEFAULT_SECONDS = 30; // demo duration, not taken from the vehicle
-export const ZUPT_MAX_SECONDS = 180;
-export function zuptStatus(secondsLeft: number): HealthStatus {
+export function countdownStatus(secondsLeft: number): HealthStatus {
   return secondsLeft > 0 ? "warning" : "ok";
 }
-export const zuptActive = (secondsLeft: number) => secondsLeft > 0;
+export const countdownActive = (secondsLeft: number) => secondsLeft > 0;
 
 /** 75 → "1:15" */
 export function formatCountdown(seconds: number): string {
@@ -70,10 +73,10 @@ export function formatCountdown(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Location menu: satellite count and the ZUPT stop timer. */
-export function locationHealth(satellites: number, zuptSeconds: number): HealthItem<LocationKey>[] {
+/** Location menu: satellite count and its own timer (not linked to ZUPT). */
+export function locationHealth(satellites: number, timerSeconds: number): HealthItem<LocationKey>[] {
   return [
     { key: "satellites", label: "Satellites", value: String(satellites), status: satelliteStatus(satellites) },
-    { key: "zuptTimer", label: "ZUPT timer", value: formatCountdown(zuptSeconds), status: zuptStatus(zuptSeconds) },
+    { key: "timer", label: "Timer", value: formatCountdown(timerSeconds), status: countdownStatus(timerSeconds) },
   ];
 }

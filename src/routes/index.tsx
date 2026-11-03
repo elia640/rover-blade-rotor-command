@@ -24,7 +24,8 @@ import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
 import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
 import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
-import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus, zuptActive } from "@/components/teleop/health";
+import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus }
+import { useCountdown } from "@/components/teleop/useCountdown"; from "@/components/teleop/health";
 import { ZuptAlert } from "@/components/teleop/ZuptAlert";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
@@ -112,13 +113,9 @@ function Index() {
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
   const [satellites, setSatellites] = useState(MAX_SATELLITES);
-  const [zuptSeconds, setZuptSeconds] = useState(0); // ZUPT stop countdown, set from the simulation
-  const zuptRunning = zuptActive(zuptSeconds);
-  useEffect(() => {
-    if (!zuptRunning) return;
-    const id = setInterval(() => setZuptSeconds((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(id);
-  }, [zuptRunning]);
+  // Two independent countdowns, both set from the simulation
+  const [timerSeconds, setTimerSeconds] = useCountdown(); // Location menu timer
+  const [zuptSeconds, setZuptSeconds] = useCountdown(); // ZUPT stop alert
   const intercom = useIntercom();
   const [intercomOpen, setIntercomOpen] = useState(false);
   const [lights, setLights] = useState(ALL_LIGHTS_OFF);
@@ -224,7 +221,7 @@ function Index() {
         <div className="flex items-center gap-8 pr-4">
           {/* Location · system · platform · communication sit right next to the lights (gears) menu */}
           <div className="flex items-center gap-3">
-            <HealthMenu title="Location" items={locationHealth(satellites, zuptSeconds)} okClassName="text-primary"><MapPin /></HealthMenu>
+            <HealthMenu title="Location" items={locationHealth(satellites, timerSeconds)} okClassName="text-primary"><MapPin /></HealthMenu>
             <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
             <HealthMenu title="Platform status" items={platformHealth}><PlatformStatusIcon /></HealthMenu>
             <Wifi className="h-5 w-5 text-muted-foreground" />
@@ -334,7 +331,7 @@ function Index() {
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
-              satellites={satellites} onSatellites={setSatellites} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
+              satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
                 if (key === "bladeHeight" || key === "bladeAngle" || key === "bladePitch") {
                   if (bladeFloat) setCommand(null);
@@ -343,7 +340,7 @@ function Index() {
               }}
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
-              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); setSatellites(MAX_SATELLITES); setZuptSeconds(0); }}
+              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); setSatellites(MAX_SATELLITES); setTimerSeconds(0); setZuptSeconds(0); }}
             /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="h-11 border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
