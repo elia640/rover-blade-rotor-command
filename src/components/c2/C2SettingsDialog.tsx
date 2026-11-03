@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Crosshair, MapPin, Radio, Video } from "lucide-react";
+import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
 
 import {
   Dialog,
@@ -85,7 +86,7 @@ export function C2SettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
-      <DialogContent className="max-w-lg border-border bg-popover sm:rounded-lg">
+      <DialogContent className={`${UI_ZOOM_CLASS} max-w-lg border-border bg-popover sm:rounded-lg`}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-primary">
             <Radio className="size-5" />

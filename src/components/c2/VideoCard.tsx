@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { VideoCardInfo } from "@/lib/c2";
 import frontFeed from "@/assets/front-camera-feed.jpg";
+import { layoutViewport, toLayoutPx } from "@/components/teleop/uiScale";
 
 const BASE_W = 442;
 const TOP_BAR = 52;
@@ -30,7 +31,7 @@ function useTimestamp() {
 export function VideoCard({ info, onClose }: Props) {
   const [big, setBig] = useState(false);
   const [pos, setPos] = useState(() => ({
-    x: typeof window !== "undefined" ? Math.max(8, window.innerWidth - BASE_W - 16) : 8,
+    x: typeof window !== "undefined" ? Math.max(8, layoutViewport().w - BASE_W - 16) : 8,
     y: TOP_BAR + 16,
   }));
   const drag = useRef<{ dx: number; dy: number } | null>(null);
@@ -43,9 +44,10 @@ export function VideoCard({ info, onClose }: Props) {
   const keepInside = (p: { x: number; y: number }) => {
     const w = card.current?.offsetWidth ?? BASE_W;
     const h = card.current?.offsetHeight ?? 300;
+    const vp = layoutViewport(); // the console is zoomed on large screens: work in its layout pixels
     return {
-      x: Math.min(Math.max(0, window.innerWidth - w), Math.max(0, p.x)),
-      y: Math.min(Math.max(TOP_BAR, window.innerHeight - h), Math.max(TOP_BAR, p.y)),
+      x: Math.min(Math.max(0, vp.w - w), Math.max(0, p.x)),
+      y: Math.min(Math.max(TOP_BAR, vp.h - h), Math.max(TOP_BAR, p.y)),
     };
   };
 
@@ -67,12 +69,12 @@ export function VideoCard({ info, onClose }: Props) {
 
   const onDown = (e: React.PointerEvent) => {
     if ((e.target as Element).closest("button")) return;
-    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
+    drag.current = { dx: toLayoutPx(e.clientX) - pos.x, dy: toLayoutPx(e.clientY) - pos.y };
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
     if (!drag.current) return;
-    setPos(keepInside({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy }));
+    setPos(keepInside({ x: toLayoutPx(e.clientX) - drag.current.dx, y: toLayoutPx(e.clientY) - drag.current.dy }));
   };
   const onUp = () => {
     drag.current = null;
@@ -80,7 +82,7 @@ export function VideoCard({ info, onClose }: Props) {
 
   const width =
     typeof window !== "undefined"
-      ? Math.min(big ? BASE_W * 1.3 : BASE_W, window.innerWidth - 8)
+      ? Math.min(big ? BASE_W * 1.3 : BASE_W, layoutViewport().w - 8)
       : BASE_W;
 
   return (

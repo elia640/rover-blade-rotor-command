@@ -1,14 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import {
-  Bell,
   Crosshair,
   Hand,
   History,
   Layers,
   Map as MapIcon,
   Ruler,
-  Settings,
   Signal,
   Wrench,
   X,
@@ -16,6 +14,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
 import {
   formatCoord,
   toggleLayer,
@@ -32,20 +31,6 @@ import { VideoCard } from "./VideoCard";
 
 const MapView = lazy(() => import("./MapView"));
 
-function Clock() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    setNow(new Date());
-    const t = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <span className="font-mono text-2xl font-semibold tabular-nums text-foreground">
-      {now ? now.toLocaleTimeString("en-GB", { hour12: false }) : "--:--:--"}
-    </span>
-  );
-}
-
 const PLACEHOLDER_CONTROLS = [
   { label: "Measure", icon: Ruler },
   { label: "History", icon: History },
@@ -54,6 +39,10 @@ const PLACEHOLDER_CONTROLS = [
   { label: "Map", icon: MapIcon },
 ];
 
+/**
+ * Command & Control screen (ported from "Command Center Layers").
+ * Fills the console below the shared top bar; the top bar (clock, intercom, alerts) stays the host's.
+ */
 export function C2Console() {
   const [settings, setSettings] = useState<C2Settings>(INITIAL_SETTINGS);
   const [visibleRoomIds, setVisibleRoomIds] = useState<string[]>(INITIAL_VISIBLE_ROOMS);
@@ -112,9 +101,9 @@ export function C2Console() {
 
   return (
     <TooltipProvider delayDuration={600}>
-      <div className="relative h-screen w-screen overflow-hidden bg-panel">
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-panel">
         {/* Orthophoto map */}
-        <div className="absolute inset-x-0 bottom-6 top-[52px] isolate z-0">
+        <div className="absolute inset-x-0 bottom-6 top-0 isolate z-0">
           <ClientOnly fallback={<div className="absolute inset-0 bg-panel" />}>
             <Suspense fallback={<div className="absolute inset-0 bg-panel" />}>
               <MapView
@@ -131,21 +120,6 @@ export function C2Console() {
             </Suspense>
           </ClientOnly>
         </div>
-
-        {/* Top app bar */}
-        <header className="absolute inset-x-0 top-0 z-[200] flex h-[52px] items-center gap-3 bg-panel px-3">
-          <Settings className="size-6 text-foreground/80" aria-hidden />
-          <div className="flex h-9 items-center rounded-[4px] bg-card px-3 text-sm text-foreground">
-            Command &amp; Control
-          </div>
-          <div className="absolute left-1/2 flex h-full -translate-x-1/2 items-center rounded-b-lg bg-[image:var(--gradient-active)] px-8">
-            <Clock />
-          </div>
-          <div className="ml-auto flex items-center gap-4 text-foreground/80">
-            <span className="hidden text-xs text-muted-foreground sm:inline">{MY_C2_NAME}</span>
-            <Bell className="size-5" aria-hidden />
-          </div>
-        </header>
 
         {/* My tools cards */}
         <aside className="absolute bottom-20 left-8 z-[100] space-y-2">
@@ -172,7 +146,7 @@ export function C2Console() {
 
         {/* Pick-on-map banner */}
         {pickMode && (
-          <div className="absolute left-1/2 top-[68px] z-[1000] flex -translate-x-1/2 items-center gap-3 rounded-md border-2 border-active bg-panel/95 px-4 py-2 shadow-[var(--shadow-active)]">
+          <div className="absolute left-1/2 top-4 z-[1000] flex -translate-x-1/2 items-center gap-3 rounded-md border-2 border-active bg-panel/95 px-4 py-2 shadow-[var(--shadow-active)]">
             <Crosshair className="size-4 text-primary" />
             <span className="text-sm text-foreground">Click on the map to set your control station location</span>
             <Button size="sm" variant="ghost" onClick={cancelPick} className="h-7 gap-1 px-2">
@@ -205,7 +179,7 @@ export function C2Console() {
                   <Icon className="size-5" />
                 </ControlButton>
               </TooltipTrigger>
-              <TooltipContent side="top">{label}</TooltipContent>
+              <TooltipContent side="top" className={UI_ZOOM_CLASS}>{label}</TooltipContent>
             </Tooltip>
           ))}
         </nav>

@@ -2,6 +2,7 @@ import { Eye, EyeOff, MapPin, Settings, Video, VideoOff } from "lucide-react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
 import { cn } from "@/lib/utils";
 import { formatLatLng, type C2Settings, type ForeignC2Room } from "@/lib/c2";
 import { C2RoomIcon, ForcePositionsIcon } from "./c2-icons";
@@ -45,14 +46,14 @@ export function C2Widget({
             </ControlButton>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent side="top">Force Positions</TooltipContent>
+        <TooltipContent side="top" className={UI_ZOOM_CLASS}>Force Positions</TooltipContent>
       </Tooltip>
 
       <PopoverContent
         side="top"
         align="start"
         sideOffset={10}
-        className="w-80 overflow-hidden border-border bg-popover p-0 shadow-[var(--shadow-card)]"
+        className={`${UI_ZOOM_CLASS} w-80 overflow-hidden border-border bg-popover p-0 shadow-[var(--shadow-card)]`}
       >
         <div className="flex items-center gap-2 border-b-2 border-primary/40 bg-card px-3 py-2.5">
           <ForcePositionsIcon className="size-5 text-primary" />
