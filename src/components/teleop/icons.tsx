@@ -200,15 +200,14 @@ export function EngineIcon(props: SVGProps<SVGSVGElement>) {
 export function QuietModeIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} strokeWidth={1.6} {...props}>
-      {/* head */}
-      <path d="M8.2 19.6 A9 9 0 1 1 15.8 19.6" />
+      {/* head, open at the bottom where the hand comes up */}
+      <path d="M8.4 20 A9 9 0 1 1 15.6 20" />
       {/* closed eyes */}
-      <path d="M7.4 9.6 Q8.9 10.9 10.4 9.6 M13.6 9.6 Q15.1 10.9 16.6 9.6" />
-      {/* lips behind the finger */}
-      <path d="M8.6 14.6 H10.4 M13.6 14.6 H15.4" />
-      {/* raised index finger and curled fist */}
-      <path d="M10.6 22.6 V12.4 A1.4 1.4 0 0 1 13.4 12.4 V22.6" />
-      <path d="M13.4 17.4 Q15.6 17.2 15.6 19.2 Q15.6 21 13.4 21" />
+      <path d="M7 10 Q8.5 11.6 10 10 M14 10 Q15.5 11.6 17 10" />
+      {/* raised index finger over the lips */}
+      <path d="M10.8 23 V13.6 A1.2 1.2 0 0 1 13.2 13.6 V23" />
+      {/* curled fingers */}
+      <path d="M13.2 18.2 H14.6 A1.6 1.6 0 0 1 14.6 21.4 H13.2" />
     </svg>
   );
 }
