@@ -285,8 +285,8 @@ function Index() {
 
         {/* Video */}
         <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
-          {/* Demo off-road truck clip (public sample clip) until a real vehicle feed is connected */}
-          <video src="https://videos.pexels.com/video-files/17530622/17530622-sd_960_540_30fps.mp4" poster={camera}
+          {/* Demo forward-facing off-road drive clip (public sample clip) until a real vehicle feed is connected */}
+          <video src="https://videos.pexels.com/video-files/10358963/10358963-hd_1920_1080_30fps.mp4" poster={camera}
             autoPlay muted loop playsInline aria-label={thermalVideo ? "Front camera — thermal" : "Front camera"}
             className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
