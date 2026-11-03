@@ -89,6 +89,56 @@ export function HeadlightIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Rear lights — mirrored lamp with beams pointing back (right) */
+export function RearLightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <g transform="matrix(-1 0 0 1 24 0)">
+        <path d="M13.5 5.5 C18.5 5.5 21 8.5 21 12 C21 15.5 18.5 18.5 13.5 18.5 C12.5 16.5 12 14.3 12 12 C12 9.7 12.5 7.5 13.5 5.5 Z" />
+        <path d="M3 7.5 H9.5 M3 10.5 H9.5 M3 13.5 H9.5 M3 16.5 H9.5" />
+      </g>
+    </svg>
+  );
+}
+
+/** Front cylinder lights — small lamp shining forward above a hydraulic lift cylinder */
+export function CylinderLightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M16.5 2.5 C19.8 2.5 21.5 4.4 21.5 6.6 C21.5 8.8 19.8 10.7 16.5 10.7 C15.9 9.4 15.6 8 15.6 6.6 C15.6 5.2 15.9 3.8 16.5 2.5 Z" />
+      <path d="M8.5 4 H13 M8.5 6.6 H13 M8.5 9.2 H13" />
+      <rect x="9.5" y="14.5" width="11" height="5" rx="1" />
+      <path d="M4 17 H9.5" />
+      <circle cx="2.8" cy="17" r="1.2" />
+      <circle cx="21.8" cy="17" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Riper lights — ripper shank with a lamp shining back (right) */
+export function RiperLightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.5} {...props}>
+      <path d="M3 3.5 H8 L7.5 14 C7 17 5.8 19.5 4 21.5 L4.6 15.5 L3 14.5 Z" />
+      <path d="M11.5 4 C14.8 4 16.5 5.9 16.5 8.1 C16.5 10.3 14.8 12.2 11.5 12.2 C10.9 10.9 10.6 9.5 10.6 8.1 C10.6 6.7 10.9 5.3 11.5 4 Z" transform="matrix(-1 0 0 1 27.1 0)" />
+      <path d="M18.5 5.5 H22 M18.5 8.1 H22 M18.5 10.7 H22" />
+    </svg>
+  );
+}
+
+/** Vehicle horn — air-horn bell facing forward (left) on its compressor, with sound waves */
+export function HornIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} strokeWidth={1.6} {...props}>
+      <path d="M7 5.5 V18.5 L13.5 13.6 V10.4 Z" />
+      <path d="M13.5 10.6 H15.5 M13.5 13.4 H15.5" />
+      <rect x="15.5" y="8" width="6" height="8" rx="1.2" />
+      <path d="M4.6 9 C3.6 10.6 3.6 13.4 4.6 15" />
+      <path d="M2.4 6.8 C0.8 9.6 0.8 14.4 2.4 17.2" />
+    </svg>
+  );
+}
+
 /** D9 dozer in profile — blade at the front (left), cab, hull, track with rollers and ripper at the rear (right) */
 export function D9Icon(props: SVGProps<SVGSVGElement>) {
   return (
