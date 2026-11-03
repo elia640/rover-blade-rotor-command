@@ -23,4 +23,5 @@
 - [x] Three-line menu opens Systems Control Center (empty tabs; Hardware shows running engine and system hours).
 - [x] Vehicle menu: Command & Control screen (from Command Center Layers) below the shared top bar; Planning, Database, Video listed as Soon.
 - [ ] Mirror intercom changes into the other projects that carry the app (blocked: other projects can only be changed from their own chat).
-- [ ] New "shh" quiet-mode icon: waiting for user approval, then mirror to other projects with the control (blocked: only editable from their own chat).
+- [x] Quiet-mode button uses the approved eye-with-slash icon; horn uses a bulb air-horn icon.
+- [ ] Mirror the quiet-mode icon into NADAV&IZHAKI (blocked: only editable from its own chat; paste-ready prompt given).
