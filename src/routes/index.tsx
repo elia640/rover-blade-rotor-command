@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Settings, ChevronUp, Folder, Bell, Menu, BatteryCharging, MapPin, Monitor, Wifi, Moon,
+  Settings, ChevronUp, Folder, Bell, Menu, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Truck, Bug, Video, Play, Pause,
+  Expand, Factory, Bug, Video, Play, Pause,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
@@ -24,7 +24,8 @@ import { IntercomToolbar } from "@/components/intercom/IntercomToolbar";
 import { IntercomVideoAlerts } from "@/components/intercom/IntercomVideoAlerts";
 import { HealthMenu } from "@/components/teleop/HealthMenu";
 import { PlatformStatusIcon } from "@/components/teleop/HealthIcons";
-import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, nextHealthStatus } from "@/components/teleop/health";
+import { INITIAL_PLATFORM_HEALTH, INITIAL_SYSTEM_HEALTH, MAX_SATELLITES, locationHealth, nextHealthStatus, zuptActive } from "@/components/teleop/health";
+import { ZuptAlert } from "@/components/teleop/ZuptAlert";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
 import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
@@ -110,6 +111,14 @@ function Index() {
   const [fastSpeed, setFastSpeed] = useState(false); // turtle (slow) by default, tap toggles to rabbit (fast)
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
+  const [satellites, setSatellites] = useState(MAX_SATELLITES);
+  const [zuptSeconds, setZuptSeconds] = useState(0); // ZUPT stop countdown, set from the simulation
+  const zuptRunning = zuptActive(zuptSeconds);
+  useEffect(() => {
+    if (!zuptRunning) return;
+    const id = setInterval(() => setZuptSeconds((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(id);
+  }, [zuptRunning]);
   const intercom = useIntercom();
   const [intercomOpen, setIntercomOpen] = useState(false);
   const [lights, setLights] = useState(ALL_LIGHTS_OFF);
@@ -206,8 +215,8 @@ function Index() {
         <div className="flex items-center gap-5 px-5">
           <Menu className="h-5 w-5" />
           <span role="img" aria-label="Ignition" title="Ignition"><IgnitionKeyIcon className="h-6 w-6 text-primary" /></span>
-          <div className="flex flex-col items-center text-[10px] leading-none"><BatteryCharging className="h-5 w-5" />24.0%</div>
-          <div className="flex flex-col items-center text-[10px] leading-none"><Truck className="h-5 w-5" />Payload 1</div>
+          {/* ZUPT alert takes the old battery/payload spot; empty when everything is fine */}
+          <ZuptAlert secondsLeft={zuptSeconds} />
         </div>
         <div className="mx-auto flex items-center gap-3 border-r-2 border-header1 pr-4 text-primary">
           <D9Icon className="h-7 w-7" /> <span className="w-40 text-sm font-semibold">PANDA</span> <ChevronUp className="h-4 w-4 rotate-180" />
@@ -215,7 +224,7 @@ function Index() {
         <div className="flex items-center gap-8 pr-4">
           {/* Location · system · platform · communication sit right next to the lights (gears) menu */}
           <div className="flex items-center gap-3">
-            <MapPin className="h-5 w-5 text-primary" />
+            <HealthMenu title="Location" items={locationHealth(satellites, zuptSeconds)} okClassName="text-primary"><MapPin /></HealthMenu>
             <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
             <HealthMenu title="Platform status" items={platformHealth}><PlatformStatusIcon /></HealthMenu>
             <Wifi className="h-5 w-5 text-muted-foreground" />
@@ -325,6 +334,7 @@ function Index() {
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
+              satellites={satellites} onSatellites={setSatellites} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
                 if (key === "bladeHeight" || key === "bladeAngle" || key === "bladePitch") {
                   if (bladeFloat) setCommand(null);
@@ -333,7 +343,7 @@ function Index() {
               }}
               onAttitude={(key, value) => setAttitude((s) => ({ ...s, [key]: value }))}
               onClose={() => setSimulationOpen(false)}
-              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); }}
+              onReset={() => { setImp({ bladeHeight: 20, bladeAngle: 0, bladePitch: 0, rotorHeight: 40, rotorAngle: 0 }); setAttitude({ pitch: 0, roll: 0 }); setCommand(null); setSystemHealth(INITIAL_SYSTEM_HEALTH); setPlatformHealth(INITIAL_PLATFORM_HEALTH); setSatellites(MAX_SATELLITES); setZuptSeconds(0); }}
             /> : <Button variant="outline" size="sm" onClick={() => setSimulationOpen(true)} className="h-11 border-input bg-panel/90 text-primary"><SlidersHorizontal /> Simulation</Button>}
           </div>
 
