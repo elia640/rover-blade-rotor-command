@@ -1,5 +1,5 @@
 import { BellOff, Lightbulb, LightbulbOff } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import { useState, type ComponentType, type SVGProps } from "react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CylinderLightIcon, HeadlightIcon, RearLightIcon, RiperLightIcon } from "./icons";
@@ -19,8 +19,9 @@ export function LightsMenu({ lights, quiet, onToggle, onAll }: {
   lights: LightsState; quiet: boolean; onToggle: (key: LightKey) => void; onAll: (on: boolean) => void;
 }) {
   const count = lightsOnCount(lights);
+  const [open, setOpen] = useState(false);
   return (
-    <Popover open={quiet ? false : undefined}>
+    <Popover open={open && !quiet} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" aria-label="Vehicle lights" disabled={quiet}
           title={quiet ? "Vehicle lights — blocked, quiet mode on" : "Vehicle lights"}
