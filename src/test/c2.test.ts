@@ -9,7 +9,7 @@ import {
   validateCoordinates,
   ownVideoCardFor,
   videoCardFor,
-} from "./c2";
+} from "@/lib/c2";
 import { MY_C2_NAME, MY_TOOLS, OTHER_C2_ROOMS } from "@/components/c2/c2-data";
 
 describe("Control station color coding", () => {
