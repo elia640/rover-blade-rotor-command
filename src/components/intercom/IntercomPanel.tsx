@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { ROLE_LABEL, useHold, type Intercom, type Role, type Room, type User } from "./useIntercom";
 import { Button } from "@/components/ui/button";
 import { HornIcon } from "@/components/teleop/icons";
-import { QuietLock } from "./IntercomToolbar";
+import { QuietLock } from "@/components/teleop/QuietLock";
 
 /** Internal Communication System menu — rooms, members, private calls and commander broadcast. */
 export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => void }) {
