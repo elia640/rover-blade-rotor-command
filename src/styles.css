@@ -226,6 +226,10 @@
   --glow-success: 0 0 10px oklch(0.71 0.15 145 / 0.5);
   --shadow-panel: -8px 0 24px oklch(0 0 0 / 0.5);
 }
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0.68 0 0) transparent;
+}
 @utility glow-active { box-shadow: var(--glow-active); }
 @utility glow-danger { box-shadow: var(--glow-danger); }
 @utility glow-success { box-shadow: var(--glow-success); }

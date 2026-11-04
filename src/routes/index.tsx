@@ -126,6 +126,7 @@ function Index() {
   const [lights, setLights] = useState(ALL_LIGHTS_OFF);
   const quiet = intercom.quietMode;
   const changeQuiet = (on: boolean) => { if (on) setLights(ALL_LIGHTS_OFF); intercom.setQuietMode(on); };
+  useEffect(() => { if (quiet) setLights(ALL_LIGHTS_OFF); }, [quiet]); // quiet mode from the intercom simulation also turns the lights off
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
   const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
   const [gaugeHidden, setGaugeHidden] = useState(false);

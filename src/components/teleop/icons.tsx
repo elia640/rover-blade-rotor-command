@@ -126,24 +126,6 @@ export function RiperLightIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Vehicle horn — bulb air horn from the operator's reference: solid rubber bulb (left), collar and mounting bracket, long tube flaring to an open bell (right) */
-export function HornIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg {...base} strokeWidth={1.6} {...props}>
-      {/* rubber bulb */}
-      <circle cx="4.4" cy="12" r="3.4" fill="currentColor" />
-      {/* collar */}
-      <rect x="7.6" y="10.5" width="1.8" height="3" rx="0.4" fill="currentColor" />
-      {/* mounting bracket */}
-      <path d="M11.6 11 V7.6 L13.4 7" />
-      {/* tube flaring into the bell */}
-      <path d="M9.4 11.2 L16 10.6 C18.4 10.2 19.8 8.2 20.8 6 M9.4 12.8 L16 13.4 C18.4 13.8 19.8 15.8 20.8 18" />
-      {/* open bell mouth */}
-      <ellipse cx="21" cy="12" rx="1.4" ry="6" />
-    </svg>
-  );
-}
-
 /** D9 dozer in profile — blade at the front (left), cab, hull, track with rollers and ripper at the rear (right) */
 export function D9Icon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -198,25 +180,5 @@ export function EngineIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Quiet (stealth) mode — eye crossed by a diagonal slash ("unseen"); bold strokes, solid pupil and a cut gap around the slash keep it readable small */
-export function QuietModeIcon(props: SVGProps<SVGSVGElement>) {
-  const mask = `quiet-eye-${useId().replace(/:/g, "")}`;
-  return (
-    <svg {...base} strokeWidth={2.2} {...props}>
-      <defs>
-        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-          <rect width="24" height="24" fill="white" />
-          <path d="M3.5 3.5 L20.5 20.5" stroke="black" strokeWidth={4.4} />
-        </mask>
-      </defs>
-      <g mask={`url(#${mask})`}>
-        {/* almond eye */}
-        <path d="M1.8 12 C4.6 7 8 5 12 5 C16 5 19.4 7 22.2 12 C19.4 17 16 19 12 19 C8 19 4.6 17 1.8 12 Z" />
-        {/* solid pupil */}
-        <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />
-      </g>
-      {/* slash */}
-      <path d="M3.5 3.5 L20.5 20.5" />
-    </svg>
-  );
-}
+/** Horn and quiet-mode icons live in the intercom icon file (copied from the intercom project) so both share one drawing. */
+export { HornIcon, QuietModeIcon } from "@/components/intercom/icons";
