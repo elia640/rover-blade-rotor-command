@@ -134,6 +134,8 @@ export default function MapView(props: MapViewProps) {
       maxZoom: 19,
       zoomControl: false,
     });
+    // Bottom-right is taken by the map controls; keep the imagery credit visible on the left.
+    map.attributionControl.setPosition("bottomleft");
     L.tileLayer(ORTHO_URL, {
       maxZoom: 19,
       attribution: "Imagery © Esri, Maxar, Earthstar Geographics",

@@ -1,20 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import {
-  Crosshair,
-  Hand,
-  History,
-  Layers,
-  Map as MapIcon,
-  Ruler,
-  Signal,
-  Wrench,
-  X,
-} from "lucide-react";
+import { Crosshair, Hand, Signal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
   formatCoord,
   toggleLayer,
@@ -26,18 +15,10 @@ import {
 import { INITIAL_SETTINGS, INITIAL_VISIBLE_ROOMS, MY_C2_NAME, MY_TOOLS, OTHER_C2_ROOMS } from "./c2-data";
 import { C2SettingsDialog, draftFromSettings, type SettingsDraft } from "./C2SettingsDialog";
 import { C2Widget } from "./C2Widget";
-import { ControlButton } from "./ControlButton";
+import { MapControls } from "./MapControls";
 import { VideoCard } from "./VideoCard";
 
 const MapView = lazy(() => import("./MapView"));
-
-const PLACEHOLDER_CONTROLS = [
-  { label: "Measure", icon: Ruler },
-  { label: "History", icon: History },
-  { label: "Tools", icon: Wrench },
-  { label: "Layers", icon: Layers },
-  { label: "Map", icon: MapIcon },
-];
 
 /**
  * Command & Control screen (ported from "Command Center Layers").
@@ -137,7 +118,7 @@ export function C2Console() {
                   <span className="size-2.5 rounded-sm bg-own" aria-hidden />
                   <span className="text-sm font-semibold text-foreground">{tool.name}</span>
                 </div>
-                <div className="text-xs text-muted-foreground">LR3 · {MY_C2_NAME}</div>
+                <div className="text-xs text-muted-foreground">{MY_C2_NAME}</div>
                 <div className="text-[11px] text-success">Connected</div>
               </div>
             </div>
@@ -155,34 +136,23 @@ export function C2Console() {
           </div>
         )}
 
-        {/* Main control panel list — Force Positions widget is the leftmost control */}
-        <nav
-          aria-label="Map controls"
-          className="absolute bottom-10 right-4 z-[300] flex items-end gap-2"
-        >
-          <C2Widget
-            open={menuOpen}
-            onOpenChange={setMenuOpen}
-            settings={settings}
-            rooms={OTHER_C2_ROOMS}
-            visibleRoomIds={visibleRoomIds}
-            onToggleRoom={(id) => setVisibleRoomIds((v) => toggleLayer(v, id))}
-            onSetAll={(visible) =>
-              setVisibleRoomIds(visible ? OTHER_C2_ROOMS.map((r) => r.id) : [])
-            }
-            onOpenSettings={openSettings}
-          />
-          {PLACEHOLDER_CONTROLS.map(({ label, icon: Icon }) => (
-            <Tooltip key={label}>
-              <TooltipTrigger asChild>
-                <ControlButton aria-label={label}>
-                  <Icon className="size-5" />
-                </ControlButton>
-              </TooltipTrigger>
-              <TooltipContent side="top" className={UI_ZOOM_CLASS}>{label}</TooltipContent>
-            </Tooltip>
-          ))}
-        </nav>
+        {/* Map controls from the operator reference — Force Positions stays the leftmost control */}
+        <MapControls
+          leading={
+            <C2Widget
+              open={menuOpen}
+              onOpenChange={setMenuOpen}
+              settings={settings}
+              rooms={OTHER_C2_ROOMS}
+              visibleRoomIds={visibleRoomIds}
+              onToggleRoom={(id) => setVisibleRoomIds((v) => toggleLayer(v, id))}
+              onSetAll={(visible) =>
+                setVisibleRoomIds(visible ? OTHER_C2_ROOMS.map((r) => r.id) : [])
+              }
+              onOpenSettings={openSettings}
+            />
+          }
+        />
 
         {/* Status bar */}
         <footer className="absolute inset-x-0 bottom-0 z-[200] flex h-6 items-center justify-end gap-6 bg-panel px-4 font-mono text-xs text-muted-foreground">

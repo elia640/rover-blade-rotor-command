@@ -2,6 +2,7 @@ import type { ReactNode, SVGProps } from "react";
 import { History, Layers, MapPinned, Minimize, Search, SlidersVertical } from "lucide-react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
 import { ControlButton } from "./ControlButton";
 
 /** Crossed wrench and screwdriver (reference "tools" button). */
@@ -50,7 +51,7 @@ function Tip({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
+      <TooltipContent side="top" className={UI_ZOOM_CLASS}>{label}</TooltipContent>
     </Tooltip>
   );
 }
