@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
-import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
