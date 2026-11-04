@@ -1,0 +1,85 @@
+import type { ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { UI_ZOOM_CLASS } from "./uiScale";
+import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, stepAutoValue, type AutoSettings } from "./autoDrive";
+
+interface Props {
+  settings: AutoSettings;
+  onChange: (next: AutoSettings) => void;
+}
+
+/** Rail tile: small caption over the current value; tapping opens its flyout to the left. */
+function Flyout({ caption, value, title, children, wide }: { caption: string; value: ReactNode; title: string; children: ReactNode; wide?: boolean }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button type="button" aria-label={`${title}: ${typeof value === "string" ? value : caption}`}
+          className="flex min-h-12 short:min-h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
+          <span className="text-[8px] font-semibold uppercase tracking-wide">{caption}</span>
+          <span className="text-xs font-bold leading-none text-foreground tabular-nums">{value}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent side="left" align="center" sideOffset={8} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
+        data-implement-ui aria-label={title}
+        className={cn(UI_ZOOM_CLASS, "flex flex-col gap-2 rounded-sm border-input bg-panel p-2 text-xs text-foreground", wide ? "w-[260px]" : "w-auto")}>
+        <div className="font-semibold uppercase tracking-wide text-primary">{title}</div>
+        {children}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function SliderBody({ field, value, unit, onValue }: { field: "speed" | "corridor"; value: number; unit: string; onValue: (v: number) => void }) {
+  const { min, max, step } = AUTO_LIMITS[field];
+  const label = field === "speed" ? "Speed" : "Corridor width";
+  return (
+    <>
+      <div className="text-center text-2xl font-bold tabular-nums">{value}<span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span></div>
+      <div className="flex items-center gap-2">
+        <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onValue(stepAutoValue(field, value, -1))}
+          className="flex size-11 shrink-0 items-center justify-center rounded-sm border border-input hover:bg-accent disabled:opacity-40"><Minus className="size-5" /></button>
+        <input aria-label={label} type="range" min={min} max={max} step={step} value={value}
+          onChange={(e) => onValue(setAutoValue(field, Number(e.target.value)))} className="h-11 w-full touch-pan-y accent-active" />
+        <button type="button" aria-label={`Increase ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onValue(stepAutoValue(field, value, 1))}
+          className="flex size-11 shrink-0 items-center justify-center rounded-sm border border-input hover:bg-accent disabled:opacity-40"><Plus className="size-5" /></button>
+      </div>
+      <div className="flex justify-between px-[52px] text-[10px] text-muted-foreground tabular-nums"><span>{min}</span><span>{max} {unit}</span></div>
+    </>
+  );
+}
+
+const choiceBtn = (on: boolean) => cn(
+  "flex h-11 items-center justify-center rounded-sm border px-3 font-bold touch-manipulation",
+  on ? "border-active bg-gradient-active text-foreground shadow-glow-active" : "border-input text-muted-foreground hover:bg-accent",
+);
+
+/** Replaces the Blade/Riper control while AUTO drive is selected: speed, gear, corridor width, obstacle policy. */
+export function AutoControls({ settings, onChange }: Props) {
+  const set = <K extends keyof AutoSettings>(key: K, value: AutoSettings[K]) => onChange({ ...settings, [key]: value });
+  const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles)!;
+  return (
+    <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-1 rounded-sm border-2 border-active bg-btn-idle p-1">
+      <Flyout caption="Speed" value={`${settings.speed}`} title="Speed (km/h)" wide>
+        <SliderBody field="speed" value={settings.speed} unit="km/h" onValue={(v) => set("speed", v)} />
+      </Flyout>
+      <div className="mx-1 h-px bg-border" />
+      <Flyout caption="Gear" value={`${settings.gear}`} title="Gear">
+        <div className="flex gap-1">
+          {GEARS.map((g) => <button key={g} type="button" aria-pressed={settings.gear === g} aria-label={`Gear ${g}`} onClick={() => set("gear", g)} className={cn(choiceBtn(settings.gear === g), "w-11 text-base")}>{g}</button>)}
+        </div>
+      </Flyout>
+      <div className="mx-1 h-px bg-border" />
+      <Flyout caption="Corridor" value={`${settings.corridor}m`} title="Corridor width (m)" wide>
+        <SliderBody field="corridor" value={settings.corridor} unit="m" onValue={(v) => set("corridor", v)} />
+      </Flyout>
+      <div className="mx-1 h-px bg-border" />
+      <Flyout caption="Obstacles" value={<span className="text-[8px] tracking-tight">{obstacle.label}</span>} title="Obstacle attitude">
+        <div className="flex w-[160px] flex-col gap-1">
+          {OBSTACLE_POLICIES.map((o) => <button key={o.value} type="button" aria-pressed={settings.obstacles === o.value} onClick={() => set("obstacles", o.value)} className={choiceBtn(settings.obstacles === o.value)}>{o.label}</button>)}
+        </div>
+      </Flyout>
+    </div>
+  );
+}
