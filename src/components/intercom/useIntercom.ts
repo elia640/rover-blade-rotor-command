@@ -39,7 +39,7 @@ const INITIAL_ROOMS: RawRoom[] = [
 const DISPATCH: Names = { en: "Dispatch", he: "מוקד" };
 export function useIntercom() {
   /** English only in this console; the Hebrew strings stay so the code matches the source project. */
-  const lang: Lang = "en";
+  const lang = "en" as Lang;
   const setLang = (_l: Lang) => {};
   /** Pick the string for the current language. */
   const t = (en: string, he: string) => (lang === "he" ? he : en);
