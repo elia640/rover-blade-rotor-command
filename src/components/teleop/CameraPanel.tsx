@@ -5,8 +5,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import popFeed from "@/assets/pop-feed.jpg";
-import rotorFeed from "@/assets/rotor-feed.jpg";
+import popFeed from "@/assets/pop-desert-feed.mp4.asset.json";
+import riperFeed from "@/assets/riper-desert-feed.mp4.asset.json";
 import { layoutViewport, toLayoutPx } from "./uiScale";
 
 export type CameraSource = "pop" | "rotor";
@@ -156,7 +156,9 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
             <VideoOff className="h-8 w-8" /><span className="text-xs font-semibold uppercase">Camera stowed</span>
           </div>
         ) : (
-          <img src={src === "pop" ? popFeed : rotorFeed} alt={src === "pop" ? "POP observation camera" : "Riper camera"} width={992} height={672} loading="lazy"
+          // Demo looping feeds in the same desert scene as the main camera until real vehicle streams are connected
+          <video key={src} src={src === "pop" ? popFeed.url : riperFeed.url} aria-label={src === "pop" ? "POP observation camera" : "Riper camera"}
+            autoPlay muted loop playsInline
             className="h-full w-full object-cover transition-transform" style={{ filter, transform: src === "pop" ? `scale(${1 + (zoom - 1) * 0.15})` : undefined }} draggable={false} />
         )}
         {src === "pop" && !stowed && <div className="pointer-events-none absolute inset-6 border border-foreground/40" />}
