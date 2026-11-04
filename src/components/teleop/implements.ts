@@ -2,22 +2,24 @@ export type ImplementMode = "blade" | "rotor" | null;
 
 export type BladeCommand = "float" | "tilt-both" | "tilt-left" | null;
 export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt"): BladeCommand => {
-  if (current === "float") return "float"; // Float Blade holds until Riper is selected or controls are locked
   if (command === "tilt") return current === "tilt-both" ? "tilt-left" : current === "tilt-left" ? null : "tilt-both";
-  return "float";
+  return current === "float" ? null : "float";
 };
 
 /**
- * Implement selection requests (tap Blade/Riper, tap outside). Float Blade is only left by
- * selecting Riper; locking the controls clears everything separately via `lockedImplements`.
+ * Implement selection by tapping Blade/Riper: any tap (Riper, or Blade again) leaves Float Blade.
  */
 export const requestImplementMode = (
-  current: { mode: ImplementMode; command: BladeCommand },
+  _current: { mode: ImplementMode; command: BladeCommand },
   requested: ImplementMode,
-): { mode: ImplementMode; command: BladeCommand } => {
-  if (current.command === "float" && requested !== "rotor") return current;
-  return { mode: requested, command: null };
-};
+): { mode: ImplementMode; command: BladeCommand } => ({ mode: requested, command: null });
+
+/**
+ * Tapping elsewhere on the screen closes the open implement, except Float Blade, which is only
+ * left via Tilt, Float again, Blade again, Riper, or locking the controls.
+ */
+export const outsideTapImplements = (current: { mode: ImplementMode; command: BladeCommand }) =>
+  current.command === "float" ? current : { mode: null as ImplementMode, command: null as BladeCommand };
 /** Locking the controls always releases the implement, including Float Blade. */
 export const lockedImplements = (): { mode: ImplementMode; command: BladeCommand } => ({ mode: null, command: null });
 export interface VehicleAttitude { pitch: number; roll: number }

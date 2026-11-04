@@ -34,7 +34,7 @@ import { ScreenMenu, type AppScreen } from "@/components/teleop/ScreenMenu";
 import { C2Console } from "@/components/c2/C2Console";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
-import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand, requestImplementMode, lockedImplements } from "@/components/teleop/implements";
+import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand, requestImplementMode, outsideTapImplements, lockedImplements } from "@/components/teleop/implements";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -178,7 +178,7 @@ function Index() {
     if (!mode) return;
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element | null)?.closest?.("[data-implement-ui]")) return;
-      const next = requestImplementMode({ mode, command }, null);
+      const next = outsideTapImplements({ mode, command });
       setMode(next.mode);
       setCommand(next.command);
     };
