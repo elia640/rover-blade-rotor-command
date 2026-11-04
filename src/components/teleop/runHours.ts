@@ -1,4 +1,4 @@
-/** Browser-safe running-hour counters shown in the Systems Control Center (Hardware tab). */
+/** Browser-safe running-hour counters shown in the Systems Control Center (Logs tab). */
 
 /** "21:22:34" → seconds. Hours may exceed 24. */
 export function parseHms(hms: string): number {
