@@ -10,6 +10,8 @@ import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
+import { AutoControls } from "@/components/teleop/AutoControls";
+import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
@@ -150,6 +152,10 @@ function Index() {
     if (next.mode) setCamControl(false);
   };
   const lockImplements = () => { const next = lockedImplements(); setMode(next.mode); setCommand(next.command); };
+  const [driveMode, setDriveMode] = useState<DriveMode>("manual");
+  const [autoSettings, setAutoSettings] = useState<AutoSettings>(DEFAULT_AUTO);
+  // AUTO swaps the Blade/Riper control for the auto-drive settings, so the implements are released and locked
+  const changeDriveMode = (next: DriveMode) => { if (next === "auto") { lockImplements(); setLocked(true); } setDriveMode(next); };
   const changeCommand = (requested: "float" | "tilt") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
@@ -359,12 +365,14 @@ function Index() {
 
         {/* Right rail */}
         <nav className="flex w-[66px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
-          <RailBtn><span className="rounded-sm border border-muted-foreground px-0.5 text-[8px] font-bold">AUTO</span></RailBtn>
-          <RailBtn active><Gamepad2 className="h-5 w-5" /></RailBtn>
+          <RailBtn active={driveMode === "auto"} onClick={() => changeDriveMode("auto")} label="Auto drive"><span className={cn("rounded-sm border px-0.5 text-[8px] font-bold", driveMode === "auto" ? "border-foreground" : "border-muted-foreground")}>AUTO</span></RailBtn>
+          <RailBtn active={driveMode === "manual"} onClick={() => changeDriveMode("manual")} label="Joystick drive"><Gamepad2 className="h-5 w-5" /></RailBtn>
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
+          {driveMode === "auto"
+            ? <div data-implement-ui className="w-full"><AutoControls settings={autoSettings} onChange={setAutoSettings} /></div>
+            : <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>}
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Video className="h-5 w-5 text-success" /></RailBtn>

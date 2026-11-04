@@ -26,3 +26,4 @@
 - [x] Quiet-mode button uses the approved eye-with-slash icon; horn uses a bulb air-horn icon.
 - [ ] Mirror the quiet-mode icon into NADAV&IZHAKI (blocked: only editable from its own chat; paste-ready prompt given).
 - [x] Replace intercom with the one from 'Internal communication system' (English only, keep --ui-zoom, Rooms/Vehicle groups, colors); check all 3 roles at 2160×1440.
+- [x] AUTO button takes the blue highlight from the joystick and swaps Blade/Riper for speed, gear, corridor width and obstacle-attitude settings.
