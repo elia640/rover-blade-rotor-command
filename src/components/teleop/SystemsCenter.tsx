@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Menu, MonitorCog, X } from "lucide-react";
+import { Gauge, Menu, MonitorCog, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { EngineIcon } from "./icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { ENGINE_HOURS_START, SYSTEM_HOURS_START, formatHms } from "./runHours";
+import { ENGINE_HOURS_START, ODOMETER_KM_START, SYSTEM_HOURS_START, formatHms, formatKm } from "./runHours";
 import { UI_ZOOM_CLASS, layoutViewport, toLayoutPx } from "./uiScale";
 
 /** Same tabs as the NADAV&IZHAKI "Systems Control Center", in English. */
@@ -101,6 +101,7 @@ export function SystemsCenter() {
             <div className="grid grid-cols-4 gap-3">
               <HourTile label="Engine hours" icon={<EngineIcon />} value={formatHms(ENGINE_HOURS_START + elapsed)} />
               <HourTile label="System hours" icon={<MonitorCog strokeWidth={1.6} />} value={formatHms(SYSTEM_HOURS_START + elapsed)} />
+              <HourTile label="Odometer" icon={<Gauge strokeWidth={1.6} />} value={formatKm(ODOMETER_KM_START)} />
             </div>
           </TabsContent>
           {TABS.filter((t) => t.value !== "logs").map((t) => (
