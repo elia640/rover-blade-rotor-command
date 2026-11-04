@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
+import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
@@ -325,8 +326,7 @@ function Index() {
                 <span className="rounded-b-sm bg-header1 px-2 text-[11px]">{gaugeHidden ? "CLICK TO SHOW" : "CLICK TO HIDE"}</span>
               </button>
               {/* Hidden keeps its space so the button stays in place */}
-              <div className={cn("pointer-events-none -mt-[30px] h-28 w-40 rounded-b-full border-4 border-t-0 border-muted-foreground/70", gaugeHidden && "invisible")} />
-              <span className={cn("-mt-3 rounded-sm border-2 border-foreground bg-panel px-1 text-xs font-bold", gaugeHidden && "invisible")}>070°</span>
+              <DrivingGauge attitude={attitude} heading={70} className={cn("-mt-[34px] h-[164px] w-[180px]", gaugeHidden && "invisible")} />
             </div>
             <div className={cn("mt-8 text-center text-xs leading-tight", gaugeHidden && "invisible")}><b className="text-base">N</b><br />Gear<br /><b className="text-base">0</b><br />RPM</div>
           </div>
