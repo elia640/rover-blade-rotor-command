@@ -26,6 +26,8 @@ export type MapViewProps = {
   onCursor: (p: LatLng | null) => void;
   /** Double-click on a vehicle; roomId is null for my own (blue) tools. */
   onOpenVideo: (toolId: string, roomId: string | null) => void;
+  /** Starting zoom (defaults to the full-screen C2 zoom). */
+  zoom?: number;
 };
 
 const ORTHO_URL =
@@ -126,7 +128,7 @@ export default function MapView(props: MapViewProps) {
 
     const map = L.map(containerRef.current, {
       center: [32.0042, 34.9105],
-      zoom: 17,
+      zoom: propsRef.current.zoom ?? 17,
       maxZoom: 19,
       zoomControl: false,
     });
@@ -243,8 +245,12 @@ export default function MapView(props: MapViewProps) {
     map.on("mouseout", () => propsRef.current.onCursor(null));
 
     mapRef.current = map;
+    // Small or initially hidden containers (e.g. the console mini map) need a size refresh.
+    const resize = new ResizeObserver(() => map.invalidateSize());
+    resize.observe(containerRef.current);
     const layers = roomLayersRef.current;
     return () => {
+      resize.disconnect();
       map.remove();
       mapRef.current = null;
       layers.clear();

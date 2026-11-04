@@ -15,7 +15,8 @@ import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
-import { RotorIcon, TurtleIcon, RabbitIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
+import { RotorIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
+import { C2MiniMap } from "@/components/c2/C2MiniMap";
 import { LightsMenu, QuietButton } from "@/components/teleop/LightsMenu";
 import { ALL_LIGHTS_OFF, setAllLights, toggleLight } from "@/components/teleop/vehicleSignals";
 import { ScreenFrame } from "@/components/teleop/ScreenFrame";
@@ -115,7 +116,6 @@ function Index() {
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
   const [screen, setScreen] = useState<AppScreen>("vehicle"); // area below the shared top bar
-  const [fastSpeed, setFastSpeed] = useState(false); // turtle (slow) by default, tap toggles to rabbit (fast)
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
   const [satellites, setSatellites] = useState(MAX_SATELLITES);
@@ -271,17 +271,13 @@ function Index() {
             </div>
           </div>
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <img src={satellite} alt="Satellite map" width={816} height={816} className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute left-[44%] top-[58%] flex flex-col items-center text-xs">
-              <span className="font-serif text-foreground">PANDA</span>
-              <span className="mt-1 h-10 w-10 rounded-full border-2 border-active bg-active/40" />
-            </div>
-            <div className="absolute left-1.5 top-2 flex flex-col gap-2 short:gap-1">
+            <C2MiniMap />
+            <div className="absolute left-1.5 top-2 z-10 flex flex-col gap-2 short:gap-1">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
               ))}
             </div>
-            <span className="absolute right-0 top-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
+            <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
           </div>
         </aside>
 
@@ -362,9 +358,6 @@ function Index() {
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
-          <RailBtn onClick={() => setFastSpeed((v) => !v)} label={fastSpeed ? "Fast speed (tap for slow)" : "Slow speed (tap for fast)"} className="mt-1 border-2 border-input bg-btn-idle text-foreground">
-            {fastSpeed ? <RabbitIcon className="h-9 w-9" /> : <TurtleIcon className="h-9 w-9" />}
-          </RailBtn>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Video className="h-5 w-5 text-success" /></RailBtn>
