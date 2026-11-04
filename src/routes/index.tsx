@@ -365,10 +365,10 @@ function Index() {
 
         {/* Right rail */}
         <nav className="flex w-[66px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
-          <RailBtn active={driveMode === "auto"} onClick={() => changeDriveMode("auto")} label="Auto drive"><span className={cn("rounded-sm border px-0.5 text-[8px] font-bold", driveMode === "auto" ? "border-foreground" : "border-muted-foreground")}>AUTO</span></RailBtn>
-          <RailBtn active={driveMode === "manual"} onClick={() => changeDriveMode("manual")} label="Joystick drive"><Gamepad2 className="h-5 w-5" /></RailBtn>
-          <RailBtn><Hand className="h-5 w-5" /></RailBtn>
-          <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
+          <RailBtn active={driveMode === "auto"} onClick={() => changeDriveMode("auto")} label="Auto drive"><span className={cn("rounded-[3px] border-[1.5px] px-1 py-px text-[13px] font-bold leading-none tracking-wide", driveMode === "auto" ? "border-foreground" : "border-muted-foreground")}>AUTO</span></RailBtn>
+          <RailBtn active={driveMode === "manual"} onClick={() => changeDriveMode("manual")} label="Joystick drive"><Gamepad2 className="size-8" /></RailBtn>
+          <RailBtn><Hand className="size-7" /></RailBtn>
+          <RailBtn className="text-[30px] font-black leading-none text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           {driveMode === "auto"
             ? <div data-implement-ui className="w-full"><AutoControls settings={autoSettings} onChange={setAutoSettings} /></div>
