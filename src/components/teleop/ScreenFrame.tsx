@@ -14,6 +14,8 @@ const PRESETS = [
   { key: "150", w: 1440, h: 960, label: "@150% — 1440×960" },
   { key: "125", w: 1728, h: 1152, label: "@125% — 1728×1152" },
   { key: "200", w: 1080, h: 720, label: "@200% — 1080×720" },
+  // A common Full HD 16:9 monitor, for comparison; it is not the 12" device, so no 1:1 size.
+  { key: "fhd", w: 1920, h: 1080, label: "1920×1080 (16:9 monitor)" },
 ] as const;
 
 /** Physical active area of a 12" 3:2 display, in millimetres. */
@@ -57,8 +59,9 @@ export function ScreenFrame() {
     return () => ro.disconnect();
   }, [preset.w, preset.h]);
 
-  const scale = physical ? physicalScale(preset.w, pxPerMm) : fitScale;
-  const bezel = physical ? BEZEL_MM * pxPerMm : 0;
+  const physicalAllowed = preset.key !== "fhd";
+  const scale = physical && physicalAllowed ? physicalScale(preset.w, pxPerMm) : fitScale;
+  const bezel = physical && physicalAllowed ? BEZEL_MM * pxPerMm : 0;
 
   const saveCalibration = () => {
     localStorage.setItem(CAL_KEY, String(pxPerMm));
@@ -70,7 +73,7 @@ export function ScreenFrame() {
     <div className="flex h-screen flex-col bg-background text-foreground">
       <header className="flex flex-wrap items-center gap-2 border-b border-border bg-header2 px-3 py-2 text-sm">
         <Monitor className="h-4 w-4 shrink-0 text-primary" />
-        <span className="font-semibold text-primary">12-inch screen 3:2</span>
+        <span className="font-semibold text-primary">{physicalAllowed ? "12-inch screen 3:2" : "Full HD monitor 16:9"}</span>
         <div className="ml-auto flex flex-wrap gap-1">
           {PRESETS.map((p) => (
             <button key={p.key} type="button" aria-pressed={p.key === presetKey} onClick={() => setPresetKey(p.key)}
@@ -80,9 +83,9 @@ export function ScreenFrame() {
             </button>
           ))}
         </div>
-        <button type="button" aria-pressed={physical} onClick={() => setPhysical((v) => !v)}
-          className={cn("rounded-sm border border-input px-2 py-1 text-xs text-muted-foreground hover:bg-accent",
-            physical && "border-active bg-gradient-active text-foreground shadow-glow-active")}>
+        <button type="button" aria-pressed={physical && physicalAllowed} disabled={!physicalAllowed} onClick={() => setPhysical((v) => !v)}
+          className={cn("rounded-sm border border-input px-2 py-1 text-xs text-muted-foreground hover:bg-accent disabled:opacity-40",
+            physical && physicalAllowed && "border-active bg-gradient-active text-foreground shadow-glow-active")}>
           Real size 1:1 (25.4×16.9 cm)
         </button>
         <button type="button" onClick={() => setCalibrating(true)}
