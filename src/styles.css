@@ -218,10 +218,14 @@
 @theme inline {
   --color-hover: var(--hover);
   --color-active-deep: var(--active-deep);
+  --color-active-strong: var(--active-strong);
 }
 :root {
   --hover: oklch(1 0 0 / 8%);
   --active-deep: oklch(0.4 0.11 255);
+  /* C2 map controls: solid blue for switched-on layers, dark navy for the large collapse button */
+  --active-strong: oklch(0.5 0.17 258);
+  --gradient-navy: linear-gradient(160deg, oklch(0.33 0.09 262) 0%, oklch(0.2 0.06 262) 100%);
   --glow-danger: 0 0 12px oklch(0.63 0.21 27 / 0.45);
   --glow-success: 0 0 10px oklch(0.71 0.15 145 / 0.5);
   --shadow-panel: -8px 0 24px oklch(0 0 0 / 0.5);
