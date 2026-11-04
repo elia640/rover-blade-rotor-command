@@ -372,7 +372,7 @@ function Index() {
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
-              onTakeControl={(take) => { setCamControl(take); if (take) { setMode(null); setCommand(null); setLocked(true); } }}
+              onTakeControl={(take) => { setCamControl(take); if (take) { lockImplements(); setLocked(true); } }}
               onClose={() => { setCamPanel(null); setCamControl(false); }} />
           )}
         </nav>
