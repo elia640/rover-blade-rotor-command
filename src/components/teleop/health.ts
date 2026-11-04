@@ -84,6 +84,6 @@ export function locationHealth(satellites: number, timerSeconds: number, zuptSec
   return [
     { key: "satellites", label: "Satellites", value: String(satellites), status: satelliteStatus(satellites) },
     { key: "timer", label: "Timer", value: formatCountdown(timerSeconds), status: countdownStatus(timerSeconds) },
-    { key: "zupt", label: "ZUPT", value: zupt ? formatCountdown(zuptSeconds) : undefined, status: countdownStatus(zuptSeconds), lit: zupt },
+    { key: "zupt", label: "ZUPT", ...(zupt ? { value: formatCountdown(zuptSeconds) } : {}), status: countdownStatus(zuptSeconds), lit: zupt },
   ];
 }

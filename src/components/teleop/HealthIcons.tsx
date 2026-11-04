@@ -138,7 +138,7 @@ export function PlatformStatusIcon({ className }: { className?: string }) {
 }
 
 /** ZUPT (zero-velocity update) alert: a speed gauge with its needle resting on 0 and a stop bar under it — "stop the vehicle". */
-export function ZuptIcon({ className }: { className?: string }) {
+export function ZuptIcon({ className }: { className?: string | undefined }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M3.2 15.5 A8.8 8.8 0 0 1 20.8 15.5" strokeWidth={1.7} />
