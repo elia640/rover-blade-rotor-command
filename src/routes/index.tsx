@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import camera from "@/assets/camera-feed.jpg";
-import d9CabPov from "@/assets/d9-cab-pov.mp4.asset.json";
+import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import satellite from "@/assets/satellite.jpg";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -286,10 +286,10 @@ function Index() {
 
         {/* Video */}
         <main className="relative min-w-0 flex-1 overflow-hidden bg-panel">
-          {/* Demo D9 cab-view drive clip (camera ~2 m up, looking at the road) until a real vehicle feed is connected */}
+          {/* Demo high cab-roof view over the olive blade until a real vehicle feed is connected; bottom-anchored so the blade stays in frame */}
           <video src={d9CabPov.url} poster={camera}
             autoPlay muted loop playsInline aria-label={thermalVideo ? "Front camera — thermal" : "Front camera"}
-            className="absolute inset-0 h-full w-full object-cover" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
+            className="absolute inset-0 h-full w-full object-cover object-bottom" style={thermalVideo ? { filter: "grayscale(1) contrast(1.6) brightness(1.1)" } : undefined} />
           <div className="absolute left-3 top-4 flex flex-col gap-3">
             <span className="flex items-center gap-1">
               <button type="button" onClick={() => setThermalVideo((v) => !v)} aria-pressed={thermalVideo}
