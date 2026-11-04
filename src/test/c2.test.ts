@@ -28,8 +28,8 @@ describe("Control station color coding", () => {
     expect(new Set(colors).size).toBe(colors.length);
   });
 
-  it("labels my controlled tool as LR3 - SIM", () => {
-    expect(MY_TOOLS.map((t) => t.name)).toContain("LR3 - SIM");
+  it("labels my controlled tool as PANDA 1", () => {
+    expect(MY_TOOLS.map((t) => t.name)).toContain("PANDA 1");
   });
 });
 
@@ -97,7 +97,7 @@ describe("Foreign vehicle video card", () => {
 
   it("titles the card with the tool name and its control station name", () => {
     if (!gefen?.tools[0]) throw new Error("Expected Gefen sample data");
-    expect(videoCardFor(gefen.tools[0], gefen).title).toBe("LR3 - Gefen 1 · Gefen Control Station");
+    expect(videoCardFor(gefen.tools[0], gefen).title).toBe("PANDA 2 - Gefen · Gefen Control Station");
   });
 
   it("shows the feed only when that station shares video", () => {
@@ -109,11 +109,11 @@ describe("Foreign vehicle video card", () => {
 
 describe("Own vehicle video card", () => {
   it("titles my vehicle's card with its name and my station, in blue, with the feed shown", () => {
-    const sim = MY_TOOLS.find((t) => t.name === "LR3 - SIM");
-    if (!sim) throw new Error("Expected LR3 - SIM");
+    const sim = MY_TOOLS.find((t) => t.name === "PANDA 1");
+    if (!sim) throw new Error("Expected PANDA 1");
     expect(ownVideoCardFor(sim, MY_C2_NAME)).toEqual({
       toolId: sim.id,
-      title: "LR3 - SIM · Haluts Control Station",
+      title: "PANDA 1 · MY Control Station",
       streamAllowed: true,
       variant: "own",
     });
@@ -123,5 +123,24 @@ describe("Own vehicle video card", () => {
     const gefen = OTHER_C2_ROOMS[0];
     if (!gefen?.tools[0]) throw new Error("Expected sample data");
     expect(videoCardFor(gefen.tools[0], gefen).variant).toBe("foreign");
+  });
+});
+
+describe("tool naming", () => {
+  it("numbers every PANDA tool in sequence and tags it with its station name only", () => {
+    const pandas = [...MY_TOOLS, ...OTHER_C2_ROOMS.flatMap((r) => r.tools)]
+      .map((t) => t.name)
+      .filter((n) => n.startsWith("PANDA"));
+    expect(pandas).toEqual([
+      "PANDA 1",
+      "PANDA 2 - Gefen",
+      "PANDA 3 - Gefen",
+      "PANDA 4 - Tamar",
+      "PANDA 5 - Tamar",
+      "PANDA 6 - Oren",
+      "PANDA 7 - Oren",
+      "PANDA 8 - Dekel",
+    ]);
+    expect([...MY_TOOLS, ...OTHER_C2_ROOMS.flatMap((r) => r.tools)].some((t) => t.name.includes("LR3"))).toBe(false);
   });
 });
