@@ -42,8 +42,7 @@ export function ImplementControl({ mode, locked, onModeChange, onLockChange, com
     timer.current = window.setTimeout(() => {
       longFired.current = true;
       setPressing(false);
-      onLockChange(!locked);
-      if (!locked) onModeChange(null); // locking releases any active implement
+      onLockChange(!locked); // the parent releases the implement (incl. Float Blade) on lock
       navigator.vibrate?.(40);
     }, LONG_PRESS_MS);
   };

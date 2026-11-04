@@ -34,7 +34,7 @@ import { ScreenMenu, type AppScreen } from "@/components/teleop/ScreenMenu";
 import { C2Console } from "@/components/c2/C2Console";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal } from "lucide-react";
-import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand } from "@/components/teleop/implements";
+import { LIMITS, clamp, type ImplementMode, type ImplementState, type BladeCommand, type VehicleAttitude, nextBladeCommand, requestImplementMode, lockedImplements } from "@/components/teleop/implements";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -142,7 +142,13 @@ function Index() {
     const bump = <T extends { key: string; status: ReturnType<typeof nextHealthStatus> }>(list: T[]) => list.map((i) => (i.key === key ? { ...i, status: nextHealthStatus(i.status) } : i));
     if (group === "system") setSystemHealth(bump); else setPlatformHealth(bump);
   };
-  const changeMode = (next: ImplementMode) => { setMode(next); setCommand(null); if (next) setCamControl(false); };
+  const changeMode = (requested: ImplementMode) => {
+    const next = requestImplementMode({ mode, command }, requested);
+    setMode(next.mode);
+    setCommand(next.command);
+    if (next.mode) setCamControl(false);
+  };
+  const lockImplements = () => { const next = lockedImplements(); setMode(next.mode); setCommand(next.command); };
   const changeCommand = (requested: "float" | "tilt") => {
     const next = nextBladeCommand(command, requested);
     setCommand(next);
@@ -151,7 +157,7 @@ function Index() {
   const [imp, setImp] = useState<ImplementState>({ bladeHeight: 20, bladeAngle: 0, rotorHeight: 40, rotorAngle: 0 });
 
   const jogHeight = (dir: 1 | -1) => {
-    if (mode === "blade") setCommand(null); // manual height change exits float mode
+    if (bladeFloat) return; // Float Blade holds; only Riper or lock leaves it
     setImp((s) =>
       mode === "blade"
         ? { ...s, bladeHeight: clamp(s.bladeHeight + dir * LIMITS.bladeHeight.step, LIMITS.bladeHeight.min, LIMITS.bladeHeight.max) }
@@ -159,7 +165,7 @@ function Index() {
     );
   };
   const jogAngle = (dir: 1 | -1) => {
-    if (bladeFloat) setCommand(null); // manual tilt exits float mode
+    if (bladeFloat) return; // Float Blade holds; only Riper or lock leaves it
     setImp((s) =>
       mode === "blade"
         ? { ...s, bladeAngle: clamp(s.bladeAngle + dir * LIMITS.bladeAngle.step, LIMITS.bladeAngle.min, LIMITS.bladeAngle.max) }
@@ -172,12 +178,13 @@ function Index() {
     if (!mode) return;
     const onDown = (e: PointerEvent) => {
       if ((e.target as Element | null)?.closest?.("[data-implement-ui]")) return;
-      setMode(null);
-      setCommand(null);
+      const next = requestImplementMode({ mode, command }, null);
+      setMode(next.mode);
+      setCommand(next.command);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [mode]);
+  }, [mode, command]);
 
   // Keyboard: arrows jog the active implement, [ ] tilt the blade
   useEffect(() => {
@@ -356,7 +363,7 @@ function Index() {
           <RailBtn><Hand className="h-5 w-5" /></RailBtn>
           <RailBtn className="text-xl font-black text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
-          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (!l) setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
+          <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>
           <div className="mt-auto flex w-full flex-col gap-1">
             <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Video className="h-5 w-5 text-success" /></RailBtn>
@@ -365,7 +372,7 @@ function Index() {
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
-              onTakeControl={(take) => { setCamControl(take); if (take) { setMode(null); setCommand(null); setLocked(true); } }}
+              onTakeControl={(take) => { setCamControl(take); if (take) { lockImplements(); setLocked(true); } }}
               onClose={() => { setCamPanel(null); setCamControl(false); }} />
           )}
         </nav>

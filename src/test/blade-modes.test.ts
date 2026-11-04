@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBladeCommand, vehicleProfileTransform } from "@/components/teleop/implements";
+import { nextBladeCommand, requestImplementMode, lockedImplements, vehicleProfileTransform } from "@/components/teleop/implements";
 
 describe("Blade command selection", () => {
   it("cycles tilt through both directions, left only, and off", () => {
@@ -7,14 +7,30 @@ describe("Blade command selection", () => {
     expect(nextBladeCommand("tilt-both", "tilt")).toBe("tilt-left");
     expect(nextBladeCommand("tilt-left", "tilt")).toBe(null);
   });
-  it("selecting tilt replaces float", () => {
-    expect(nextBladeCommand("float", "tilt")).toBe("tilt-both");
+  it("tilt cannot replace float", () => {
+    expect(nextBladeCommand("float", "tilt")).toBe("float");
   });
   it("selecting float replaces tilt", () => {
     expect(nextBladeCommand("tilt-left", "float")).toBe("float");
   });
-  it("pressing an active mode turns it off", () => {
-        expect(nextBladeCommand("float", "float")).toBe(null);
+  it("pressing float again keeps float on", () => {
+    expect(nextBladeCommand("float", "float")).toBe("float");
+  });
+});
+
+describe("Float Blade exits only via Riper or lock", () => {
+  const floating = { mode: "blade" as const, command: "float" as const };
+  it("switching to Riper leaves float", () => {
+    expect(requestImplementMode(floating, "rotor")).toEqual({ mode: "rotor", command: null });
+  });
+  it("deselecting Blade or tapping outside keeps float", () => {
+    expect(requestImplementMode(floating, null)).toEqual(floating);
+  });
+  it("locking leaves float", () => {
+    expect(lockedImplements()).toEqual({ mode: null, command: null });
+  });
+  it("without float, deselecting Blade still closes it", () => {
+    expect(requestImplementMode({ mode: "blade", command: "tilt-both" }, null)).toEqual({ mode: null, command: null });
   });
 });
 
