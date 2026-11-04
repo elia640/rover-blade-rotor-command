@@ -25,4 +25,4 @@
 - [ ] Mirror intercom changes into the other projects that carry the app (blocked: other projects can only be changed from their own chat).
 - [x] Quiet-mode button uses the approved eye-with-slash icon; horn uses a bulb air-horn icon.
 - [ ] Mirror the quiet-mode icon into NADAV&IZHAKI (blocked: only editable from its own chat; paste-ready prompt given).
-- [ ] Replace intercom with the one from 'Internal communication system' (English only, keep --ui-zoom, Rooms/Vehicle groups, colors); check all 3 roles at 2160×1440.
+- [x] Replace intercom with the one from 'Internal communication system' (English only, keep --ui-zoom, Rooms/Vehicle groups, colors); check all 3 roles at 2160×1440.
