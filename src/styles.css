@@ -406,6 +406,11 @@
   filter: drop-shadow(0 0 2px oklch(0 0 0 / 70%));
 }
 
+/* Driving gauge over the video stays readable on bright footage */
+.hud-gauge {
+  filter: drop-shadow(0 1px 1.5px var(--panel));
+}
+
 /* Dark popups */
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
