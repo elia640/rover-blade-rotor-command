@@ -4,7 +4,7 @@ export type BladeCommand = "float" | "tilt-both" | "tilt-left" | null;
 export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt"): BladeCommand => {
   if (current === "float") return "float"; // Float Blade holds until Riper is selected or controls are locked
   if (command === "tilt") return current === "tilt-both" ? "tilt-left" : current === "tilt-left" ? null : "tilt-both";
-  return current === command ? null : command;
+  return "float";
 };
 
 /**
