@@ -254,7 +254,7 @@ export default function MapView(props: MapViewProps) {
       if (!p.fitToMarkers || !map.getSize().x) return;
       const shown = p.rooms.filter((r) => p.visibleRoomIds.includes(r.id));
       const points = [p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
-      map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng] as [number, number])), { padding: [36, 36], animate: false });
+      map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng] as [number, number])), { paddingTopLeft: [80, 40], paddingBottomRight: [50, 30], animate: false });
     });
     resize.observe(containerRef.current);
     const layers = roomLayersRef.current;
