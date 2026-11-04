@@ -14,6 +14,8 @@ const Drop = ({ cx, cy, r }: { cx: number; cy: number; r: number }) =>
   <path d={`M${cx} ${cy - r * 1.6} C${cx + r * 0.6} ${cy - r * 0.6} ${cx + r} ${cy - r * 0.1} ${cx + r} ${cy + r * 0.45} a${r} ${r} 0 0 1 -${r * 2} 0 C${cx - r} ${cy - r * 0.1} ${cx - r * 0.6} ${cy - r * 0.6} ${cx} ${cy - r * 1.6} Z`} />;
 
 export function HealthIcon({ id, className }: { id: HealthKey; className?: string }) {
+  // ZUPT uses the same drawing as the ZUPT alert in the top bar, so both read as one indicator.
+  if (id === "zupt") return <ZuptIcon className={className} />;
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {id === "manager" && <>

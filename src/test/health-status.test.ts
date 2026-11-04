@@ -36,6 +36,10 @@ describe("Status menus", () => {
     expect(locationHealth(8, 45)[1]).toMatchObject({ value: "0:45", status: "warning" });
     expect(locationHealth(8, 0)[1]).toMatchObject({ value: "0:00", status: "ok" });
   });
+  it("ZUPT indicator in the location menu lights up only while ZUPT runs", () => {
+    expect(locationHealth(8, 0, 30)[2]).toMatchObject({ key: "zupt", value: "0:30", status: "warning", lit: true });
+    expect(locationHealth(8, 0, 0)[2]).toMatchObject({ key: "zupt", value: undefined, status: "ok", lit: false });
+  });
   it("countdown reads minutes:seconds", () => {
     expect(formatCountdown(75)).toBe("1:15");
     expect(formatCountdown(0)).toBe("0:00");
