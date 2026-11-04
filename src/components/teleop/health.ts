@@ -4,7 +4,7 @@ export type HealthStatus = "ok" | "warning" | "critical";
 export type SystemKey = "manager" | "mission" | "control" | "location" | "mapping" | "decisions";
 export type PlatformKey =
   | "fuel" | "battery" | "coolantTemp" | "oilTemp" | "hydraulicTemp" | "oilPressure" | "airFilter";
-export type LocationKey = "satellites" | "timer";
+export type LocationKey = "satellites" | "timer" | "zupt";
 export type HealthKey = SystemKey | PlatformKey | LocationKey;
 
 export interface HealthItem<K extends string = string> {
@@ -13,6 +13,8 @@ export interface HealthItem<K extends string = string> {
   /** Reading shown under the icon (platform items only). */
   value?: string;
   status: HealthStatus;
+  /** Indicator that lights up (glows) while active, e.g. ZUPT. */
+  lit?: boolean;
 }
 
 export const STATUS_LABEL: Record<HealthStatus, string> = { ok: "OK", warning: "Warning", critical: "Fault" };
@@ -73,10 +75,15 @@ export function formatCountdown(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Location menu: satellite count and its own timer (not linked to ZUPT). */
-export function locationHealth(satellites: number, timerSeconds: number): HealthItem<LocationKey>[] {
+/**
+ * Location menu: satellite count, its own timer, and the ZUPT indicator.
+ * ZUPT lights up orange with its countdown while the ZUPT alert runs, and is white ("ZUPT") when off.
+ */
+export function locationHealth(satellites: number, timerSeconds: number, zuptSeconds = 0): HealthItem<LocationKey>[] {
+  const zupt = countdownActive(zuptSeconds);
   return [
     { key: "satellites", label: "Satellites", value: String(satellites), status: satelliteStatus(satellites) },
     { key: "timer", label: "Timer", value: formatCountdown(timerSeconds), status: countdownStatus(timerSeconds) },
+    { key: "zupt", label: "ZUPT", value: zupt ? formatCountdown(zuptSeconds) : undefined, status: countdownStatus(zuptSeconds), lit: zupt },
   ];
 }

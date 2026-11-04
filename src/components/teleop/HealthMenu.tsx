@@ -29,7 +29,7 @@ export function HealthMenu({ title, items, children, okClassName }: { title: str
           <div key={item.key} role="img" aria-label={`${item.label}${item.value ? ` ${item.value}` : ""} — ${STATUS_LABEL[item.status]}`}
             title={`${item.label} — ${STATUS_LABEL[item.status]}`} data-status={item.status}
             className={cn("flex flex-col items-center gap-0.5 px-0.5 py-1.5 text-center [&+&]:border-t [&+&]:border-border", statusText[item.status])}>
-            <HealthIcon id={item.key} className="size-7" />
+            <HealthIcon id={item.key} className={cn("size-7", item.lit && "drop-shadow-[0_0_6px_var(--color-warning)]")} />
             <span className={cn("leading-tight", item.value ? "text-[11px] font-bold tabular-nums" : "text-[10px]")}>{item.value ?? item.label}</span>
           </div>
         ))}

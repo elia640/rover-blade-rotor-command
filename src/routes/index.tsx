@@ -235,7 +235,7 @@ function Index() {
         <div className="flex items-center gap-8 pr-4">
           {/* Location · system · platform · communication sit right next to the lights (gears) menu */}
           <div className="flex items-center gap-3">
-            <HealthMenu title="Location" items={locationHealth(satellites, timerSeconds)}><MapPin /></HealthMenu>
+            <HealthMenu title="Location" items={locationHealth(satellites, timerSeconds, zuptSeconds)}><MapPin /></HealthMenu>
             <HealthMenu title="System status" items={systemHealth}><Monitor /></HealthMenu>
             <HealthMenu title="Platform status" items={platformHealth}><PlatformStatusIcon /></HealthMenu>
             <Wifi className="h-5 w-5 text-muted-foreground" />

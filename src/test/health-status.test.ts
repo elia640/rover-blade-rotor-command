@@ -21,7 +21,7 @@ describe("Status menus", () => {
   });
   it("the timer lives in the location menu, not the platform menu", () => {
     expect(INITIAL_PLATFORM_HEALTH.some((i) => (i.key as string) === "idleTimer")).toBe(false);
-    expect(locationHealth(8, 0).map((i) => i.key)).toEqual(["satellites", "timer"]);
+    expect(locationHealth(8, 0).map((i) => i.key)).toEqual(["satellites", "timer", "zupt"]);
   });
   it("satellites: 0 fault, under 5 warning, 5 and above OK", () => {
     expect(satelliteStatus(0)).toBe("critical");
