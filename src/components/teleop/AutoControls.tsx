@@ -11,11 +11,11 @@ interface Props {
 }
 
 /** Rail tile: small caption over the current value; tapping opens its flyout to the left. */
-function Flyout({ caption, value, title, children, wide }: { caption: string; value: ReactNode; title: string; children: ReactNode; wide?: boolean }) {
+function Flyout({ caption, value, spoken, title, children, wide }: { caption: string; value: ReactNode; spoken: string; title: string; children: ReactNode; wide?: boolean }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`${title}: ${typeof value === "string" ? value : caption}`}
+        <button type="button" aria-label={`${title}: ${spoken}`}
           className="flex min-h-12 short:min-h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
           <span className="text-[8px] font-semibold uppercase tracking-wide">{caption}</span>
           <span className="text-xs font-bold leading-none text-foreground tabular-nums">{value}</span>
@@ -61,21 +61,21 @@ export function AutoControls({ settings, onChange }: Props) {
   const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles)!;
   return (
     <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-1 rounded-sm border-2 border-active bg-btn-idle p-1">
-      <Flyout caption="Speed" value={`${settings.speed}`} title="Speed (km/h)" wide>
+      <Flyout caption="Speed" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Speed (km/h)" wide>
         <SliderBody field="speed" value={settings.speed} unit="km/h" onValue={(v) => set("speed", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Gear" value={`${settings.gear}`} title="Gear">
+      <Flyout caption="Gear" value={`${settings.gear}`} spoken={`${settings.gear}`} title="Gear">
         <div className="flex gap-1">
           {GEARS.map((g) => <button key={g} type="button" aria-pressed={settings.gear === g} aria-label={`Gear ${g}`} onClick={() => set("gear", g)} className={cn(choiceBtn(settings.gear === g), "w-11 text-base")}>{g}</button>)}
         </div>
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Corridor" value={`${settings.corridor}m`} title="Corridor width (m)" wide>
+      <Flyout caption="Corridor" value={`${settings.corridor}m`} spoken={`${settings.corridor} m`} title="Corridor width (m)" wide>
         <SliderBody field="corridor" value={settings.corridor} unit="m" onValue={(v) => set("corridor", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Obstacles" value={<span className="text-[8px] tracking-tight">{obstacle.label}</span>} title="Obstacle attitude">
+      <Flyout caption="Obstacles" value={<span className="text-[8px] tracking-tight">{obstacle.label}</span>} spoken={obstacle.label} title="Obstacle attitude">
         <div className="flex w-[160px] flex-col gap-1">
           {OBSTACLE_POLICIES.map((o) => <button key={o.value} type="button" aria-pressed={settings.obstacles === o.value} onClick={() => set("obstacles", o.value)} className={choiceBtn(settings.obstacles === o.value)}>{o.label}</button>)}
         </div>
