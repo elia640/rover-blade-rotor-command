@@ -8,7 +8,7 @@ const noop = () => {};
 /** Command & Control orthophoto map shrunk into a small console window (zoomed out so every station fits). */
 export function C2MiniMap() {
   return (
-    <div className="absolute inset-0 isolate z-0" aria-label="Command & Control map">
+    <div className="c2-mini absolute inset-0 isolate z-0" aria-label="Command & Control map">
       <ClientOnly fallback={<div className="absolute inset-0 bg-panel" />}>
         <Suspense fallback={<div className="absolute inset-0 bg-panel" />}>
           <MapView
@@ -19,6 +19,7 @@ export function C2MiniMap() {
             settings={INITIAL_SETTINGS}
             pickMode={false}
             zoom={15}
+            fitToMarkers
             onPick={noop}
             onCursor={noop}
             onOpenVideo={noop}

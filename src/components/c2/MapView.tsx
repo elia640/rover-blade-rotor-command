@@ -28,6 +28,8 @@ export type MapViewProps = {
   onOpenVideo: (toolId: string, roomId: string | null) => void;
   /** Starting zoom (defaults to the full-screen C2 zoom). */
   zoom?: number;
+  /** Keep my station, my tools and the visible stations in view whenever the map resizes. */
+  fitToMarkers?: boolean;
 };
 
 const ORTHO_URL =
@@ -246,7 +248,14 @@ export default function MapView(props: MapViewProps) {
 
     mapRef.current = map;
     // Small or initially hidden containers (e.g. the console mini map) need a size refresh.
-    const resize = new ResizeObserver(() => map.invalidateSize());
+    const resize = new ResizeObserver(() => {
+      map.invalidateSize();
+      const p = propsRef.current;
+      if (!p.fitToMarkers || !map.getSize().x) return;
+      const shown = p.rooms.filter((r) => p.visibleRoomIds.includes(r.id));
+      const points = [p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
+      map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng] as [number, number])), { padding: [36, 36], animate: false });
+    });
     resize.observe(containerRef.current);
     const layers = roomLayersRef.current;
     return () => {
