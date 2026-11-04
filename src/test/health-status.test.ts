@@ -21,7 +21,7 @@ describe("Status menus", () => {
   });
   it("the timer lives in the location menu, not the platform menu", () => {
     expect(INITIAL_PLATFORM_HEALTH.some((i) => (i.key as string) === "idleTimer")).toBe(false);
-    expect(locationHealth(8, 0).map((i) => i.key)).toEqual(["satellites", "timer"]);
+    expect(locationHealth(8, 0).map((i) => i.key)).toEqual(["satellites", "timer", "zupt"]);
   });
   it("satellites: 0 fault, under 5 warning, 5 and above OK", () => {
     expect(satelliteStatus(0)).toBe("critical");
@@ -35,6 +35,11 @@ describe("Status menus", () => {
   it("location timer reads its own seconds, independent of ZUPT", () => {
     expect(locationHealth(8, 45)[1]).toMatchObject({ value: "0:45", status: "warning" });
     expect(locationHealth(8, 0)[1]).toMatchObject({ value: "0:00", status: "ok" });
+  });
+  it("ZUPT indicator in the location menu lights up only while ZUPT runs", () => {
+    expect(locationHealth(8, 0, 30)[2]).toMatchObject({ key: "zupt", value: "0:30", status: "warning", lit: true });
+    expect(locationHealth(8, 0, 0)[2]).toMatchObject({ key: "zupt", status: "ok", lit: false });
+    expect(locationHealth(8, 0, 0)[2]?.value).toBeUndefined();
   });
   it("countdown reads minutes:seconds", () => {
     expect(formatCountdown(75)).toBe("1:15");
