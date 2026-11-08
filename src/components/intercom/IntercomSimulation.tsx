@@ -13,8 +13,10 @@ function Check({ label, checked, disabled, onChange }: { label: string; checked:
   );
 }
 
-/** Hebrew / English switch for the intercom (not shown: this console is English only). */
+/** Hebrew / English switch for the intercom. */
 export function LangSwitch({ ic, className }: { ic: Intercom; className?: string }) {
+  // This console is English only: the switch stays in code to match the source project but is hidden.
+  if (ic.lang === "en") return null;
   const opts: { v: Lang; label: string }[] = [{ v: "he", label: "עב" }, { v: "en", label: "EN" }];
   return (
     <div role="radiogroup" aria-label={ic.t("Language", "שפה")} dir="ltr" className={cn("flex shrink-0 overflow-hidden rounded-sm border border-input", className)}>
@@ -32,8 +34,11 @@ export function LangSwitch({ ic, className }: { ic: Intercom; className?: string
 export function IntercomSimulation({ ic }: { ic: Intercom }) {
   const { t } = ic;
   return (
-    <div dir={ic.dir} className="mt-2 border-t border-border pt-2" data-intercom-ui>
-      <div className="mb-1 text-muted-foreground">{t("Intercom", "קשר פנימי")}</div>
+    <div dir={ic.dir} className="text-sm text-foreground" data-intercom-ui>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="font-semibold">{t("Intercom simulation", "הדמיית קשר פנימי")}</span>
+        <LangSwitch ic={ic} />
+      </div>
       <label className="grid grid-cols-[auto_1fr] items-center gap-2">
         <span className="text-muted-foreground">{t("My role", "התפקיד שלי")}</span>
         <select aria-label={t("My intercom role", "התפקיד שלי בקשר")} value={ic.me.role} onChange={(e) => { const r = roles.find((x) => x === e.target.value); if (r) ic.setMyRole(r); }}
@@ -44,8 +49,9 @@ export function IntercomSimulation({ ic }: { ic: Intercom }) {
       <Check label={t("Incoming private call", "שיחה פרטית נכנסת")} checked={Boolean(ic.incomingPrivate)} disabled={ic.broadcasting || ic.externalActive} onChange={ic.simulateIncomingPrivate} />
       <Check label={ic.isCommander ? t("All-rooms broadcast", "כריזה לכלל החדרים") : t("Incoming commander broadcast", "פריצת מפקד לקשר")} checked={ic.broadcasting} disabled={Boolean(ic.privateTarget) || ic.externalActive}
         onChange={(v) => { if (ic.isCommander) { if (v) ic.startBroadcast(); else ic.stopBroadcast(); } else ic.simulateCommanderBroadcast(v); }} />
-      <Check label={t("Vehicle quiet mode", "מצב שקט ברכב")} checked={ic.quietMode} onChange={ic.setQuietMode} />
-      {ic.me.role === "gunner" && (
+      {(ic.hasHorn || ic.hasVehiclePA) && <Check label={t("Vehicle quiet mode", "מצב שקט ברכב")} checked={ic.quietMode} onChange={ic.setQuietMode} />}
+      {ic.hasVehicleTelephonyStatus && <Check label={t("Vehicle telephony connected", "טלפוניה בין הכלים מחוברת")} checked={ic.vehicleTelephonyConnected} onChange={ic.setVehicleTelephonyConnected} />}
+      {ic.canReceiveExternal && (
         <Button variant="outline" size="sm" className="mt-1 h-10 w-full" disabled={Boolean(ic.externalCall)} onClick={ic.simulateExternalCall}><PhoneIncoming /> {t("Incoming external call", "שיחה נכנסת מגורם חיצוני")}</Button>
       )}
     </div>

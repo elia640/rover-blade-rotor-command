@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { startRingtone } from "./sounds";
 
-/** Internal Communication System — copied from the "Internal communication system" project; this console is locked to English. */
+/** Internal Communication System — synced with the PANDA project; every label exists in Hebrew and English. */
 export type Lang = "he" | "en";
 export type Role = "driver" | "gunner" | "commander" | "comms" | "external";
 type Names = { en: string; he: string };
@@ -10,7 +11,7 @@ export const ROLE_LABEL: Record<Role, Names> = {
   gunner: { en: "Gunner", he: "מקלען" },
   commander: { en: "Commander", he: "מפקד" },
   comms: { en: "Comms", he: "איש קשר" },
-  external: { en: "External operator", he: "מפעיל חיצוני" },
+  external: { en: "Viewer", he: "צופה" },
 };
 
 export type User = { id: string; name: string; role: Role; online: boolean };
@@ -37,8 +38,9 @@ const INITIAL_ROOMS: RawRoom[] = [
 ];
 
 const DISPATCH: Names = { en: "Dispatch", he: "מוקד" };
+
 export function useIntercom() {
-  /** English only in this console; the Hebrew strings stay so the code matches the source project. */
+  /** This console is English only; the Hebrew strings stay so the code matches the source project. */
   const lang = "en" as Lang;
   const setLang = (_l: Lang) => {};
   /** Pick the string for the current language. */
@@ -60,7 +62,8 @@ export function useIntercom() {
   const noticeTimer = useRef<number | null>(null);
   const externalActiveRef = useRef(false);
 
-  const me = users.find((u) => u.id === "me")!;
+  const me = users.find((u) => u.id === "me") ?? users[0];
+  if (!me) throw new Error("Intercom requires a current user");
   const isCommander = me.role === "commander";
   const currentRoom = rooms.find((r) => r.members.includes("me")) ?? null;
   const hasRoom = !!currentRoom;
@@ -131,6 +134,7 @@ export function useIntercom() {
   const [quietMode, setQuietModeState] = useState(false);
   const [horn, setHorn] = useState(false);
   const setVehiclePA = (on: boolean) => {
+    if (on && me.role !== "driver") return;
     if (on && quietMode) return notify(t("Quiet mode is on — vehicle PA is off", "מצב שקט פעיל — הכריזה לרכב כבויה"));
     if (on === vehiclePA) return;
     if (on) { micBeforePA.current = micMuted; setMicMuted(true); }
@@ -139,6 +143,7 @@ export function useIntercom() {
   };
   /** Horn sounds only while the control is held. */
   const startHorn = () => {
+    if (me.role !== "driver") return;
     if (quietMode) return notify(t("Quiet mode is on — horn is off", "מצב שקט פעיל — הצופר כבוי"));
     setHorn(true);
   };
@@ -149,12 +154,18 @@ export function useIntercom() {
   };
   const hasVehicleAudio = me.role === "driver" || me.role === "gunner";
   const hasVehiclePA = me.role === "driver";
+  const hasHorn = me.role === "driver";
+  const hasVehicleControls = hasVehicleAudio || hasVehiclePA || hasHorn || isCommander;
+  const hasVehicleTelephonyStatus = me.role === "gunner";
+  // Demo equipment-link health, independent of room membership and audio mute.
+  const [vehicleTelephonyConnected, setVehicleTelephonyConnected] = useState(true);
 
-  // External call (gunner only)
+  // External call from dispatch (gunner and commander)
+  const canReceiveExternal = me.role === "gunner" || isCommander;
   const [rawExternal, setExternalCall] = useState<{ status: "incoming" | "active"; caller: Names; startedAt?: number } | null>(null);
   const externalCall = rawExternal ? { ...rawExternal, caller: rawExternal.caller[lang] } : null;
   const simulateExternalCall = () => {
-    if (me.role !== "gunner") return notify(t("External calls are available to the gunner only", "שיחה חיצונית זמינה למקלען בלבד"));
+    if (!canReceiveExternal) return notify(t("External calls are available to the gunner and commander only", "שיחה חיצונית זמינה למקלען ולמפקד בלבד"));
     setExternalCall({ status: "incoming", caller: DISPATCH });
   };
   const audioBeforeExt = useRef(true);
@@ -172,6 +183,9 @@ export function useIntercom() {
   };
   const externalActive = rawExternal?.status === "active";
   externalActiveRef.current = externalActive;
+  const ringing = rawExternal?.status === "incoming";
+  useEffect(() => (ringing ? startRingtone() : undefined), [ringing]);
+
 
   // Demo: let non-commander roles experience a commander broadcast
   const simulateCommanderBroadcast = (on: boolean) => setBroadcasting(on);
@@ -201,6 +215,8 @@ export function useIntercom() {
 
   const setMyRole = (role: Role) => {
     if (vehiclePA) setVehiclePA(false);
+    setHorn(false);
+    setQuietModeState(false);
     setUsers((us) => us.map((u) => (u.id === "me" ? { ...u, role } : u)));
     setBroadcasting(false);
     setExternalCall(null);
@@ -209,9 +225,10 @@ export function useIntercom() {
   return {
     lang, setLang, t, roleLabel, dir,
     users, rooms, me, isCommander, currentRoom, micMuted, deafened, privateTarget, broadcasting, speaking, notice,
-    vehicleAudio, setVehicleAudio, vehiclePA, setVehiclePA, hasVehicleAudio, hasVehiclePA,
+    vehicleAudio, setVehicleAudio, vehiclePA, setVehiclePA, hasVehicleAudio, hasVehiclePA, hasHorn, hasVehicleControls,
+    hasVehicleTelephonyStatus, vehicleTelephonyConnected, setVehicleTelephonyConnected,
     horn, startHorn, stopHorn, quietMode, setQuietMode,
-    setMicMuted, setDeafened, externalCall, externalActive, simulateExternalCall, acceptExternal, declineExternal, endExternal, simulateCommanderBroadcast, deleteRoom, deletedNotice, setDeletedNotice, canEnter, joinRoom, leaveRoom, createRoom,
+    setMicMuted, setDeafened, canReceiveExternal, externalCall, externalActive, simulateExternalCall, acceptExternal, declineExternal, endExternal, simulateCommanderBroadcast, deleteRoom, deletedNotice, setDeletedNotice, canEnter, joinRoom, leaveRoom, createRoom,
     startBroadcast, stopBroadcast, startPrivate, stopPrivate, setMyRole, notify, incomingPrivate, simulateIncomingPrivate,
   };
 }

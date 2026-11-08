@@ -22,6 +22,7 @@ describe("vehicle lights", () => {
 describe("horn and quiet mode", () => {
   it("horn sounds only while held", () => {
     const { result } = renderHook(() => useIntercom());
+    act(() => result.current.setMyRole("driver"));
     act(() => result.current.startHorn());
     expect(result.current.horn).toBe(true);
     act(() => result.current.stopHorn());
@@ -29,6 +30,7 @@ describe("horn and quiet mode", () => {
   });
   it("quiet mode stops the horn and blocks it", () => {
     const { result } = renderHook(() => useIntercom());
+    act(() => result.current.setMyRole("driver"));
     act(() => result.current.startHorn());
     act(() => result.current.setQuietMode(true));
     expect(result.current.horn).toBe(false);

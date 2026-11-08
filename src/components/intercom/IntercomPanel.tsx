@@ -6,14 +6,16 @@ import { cn } from "@/lib/utils";
 import { useHold, type Intercom, type Role, type Room, type User } from "./useIntercom";
 import { Button } from "@/components/ui/button";
 import { HornIcon, QuietLock } from "./icons";
+import { LangSwitch } from "./IntercomSimulation";
 
 /** Internal Communication System menu — rooms, members, private calls and commander broadcast. */
 export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => void }) {
   const { t } = ic;
   const [confirmRoom, setConfirmRoom] = useState<Room | null>(null);
   const [deleteRoom, setDeleteRoom] = useState<Room | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [creating, setCreating] = useState(false);
-  const hornHold = useHold(ic.startHorn, ic.stopHorn, 250);
+  const hornHold = useHold(ic.startHorn, ic.stopHorn, 0);
   const target = ic.users.find((u) => u.id === ic.privateTarget);
   const micBlocked = (ic.broadcasting && !ic.isCommander) || ic.externalActive || ic.vehiclePA;
   const others = ic.rooms.filter((r) => r.id !== ic.currentRoom?.id);
@@ -27,6 +29,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
       <div className="flex items-center gap-2 border-b border-border bg-card px-3 py-1.5">
         <Radio className="size-5 shrink-0 text-primary" />
         <h2 className="min-w-0 flex-1 truncate text-base font-semibold text-primary">{t("Internal Communication", "מערכת קשר פנימי")}</h2>
+        <LangSwitch ic={ic} />
         {ic.isCommander && (
           <button type="button" onClick={() => setCreating(true)} title={t("Create room", "יצירת חדר")} aria-label={t("Create room", "יצירת חדר")} className="grid size-10 place-items-center rounded-sm bg-gradient-active text-foreground glow-active">
             <Plus className="size-5" />
@@ -35,12 +38,6 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
         <button type="button" onClick={onClose} title={t("Close (stays connected)", "סגירה (החיבור נשמר)")} aria-label={t("Close intercom", "סגירת הקשר הפנימי")} className="grid size-10 place-items-center rounded-sm text-muted-foreground hover:bg-hover hover:text-foreground">
           <X className="size-5" />
         </button>
-      </div>
-
-      {/* Identity */}
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-sm">
-        <span className="text-muted-foreground">{t("Signed in as:", "מחובר כ:")} <b className="text-foreground">{ic.roleLabel(ic.me.role)}</b></span>
-        <span className="flex items-center gap-1.5 text-success"><span className="size-2 rounded-full bg-success glow-success" />{t("Connected", "מחובר")}</span>
       </div>
 
       {ic.incomingPrivate && (() => {
@@ -58,7 +55,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
         );
       })()}
 
-      {ic.broadcasting && (
+      {ic.broadcasting && !ic.isCommander && (
         <div className="flex items-start gap-2 border-b border-destructive/50 bg-destructive/15 px-3 py-2 text-sm">
           <Megaphone className="mt-0.5 size-4 shrink-0 text-destructive animate-broadcast" />
           <div>
@@ -88,12 +85,22 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
       )}
 
       <div className="flex flex-col pb-1">
-        <div className="mx-3 mt-2 rounded-lg border border-input bg-card p-1.5">
-          <div className="mb-1 px-1 text-sm font-semibold text-muted-foreground">{t("My vehicle", "הכלי שלי")}</div>
+        {ic.hasVehicleControls && <div className="mx-3 mt-2 rounded-lg border border-input bg-card p-1.5">
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1 text-sm font-semibold text-muted-foreground">
+            <span>{t("My vehicle", "הכלי שלי")}</span>
+            {ic.hasVehicleTelephonyStatus && (
+              <span role="status" aria-label={t("Vehicle-to-vehicle telephony", "טלפוניה בין הכלים")}
+                title={t("Vehicle-to-vehicle telephony", "טלפוניה בין הכלים")}
+                className={cn("flex items-center gap-1.5", ic.vehicleTelephonyConnected ? "text-success" : "text-destructive")}>
+                <span className={cn("size-2 shrink-0 rounded-full", ic.vehicleTelephonyConnected ? "bg-success glow-success" : "bg-destructive")} />
+                {ic.vehicleTelephonyConnected ? t("Connected", "מחובר") : t("Not connected", "לא מחובר")}
+              </span>
+            )}
+          </div>
           <div className="flex gap-1.5">
             {ic.hasVehicleAudio && (
               <button type="button" onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} disabled={ic.externalActive}
-                className={cn("flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehicleAudio ? "border-primary/60 text-primary" : "border-input bg-card text-foreground")}>
+                className={cn("flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehicleAudio ? "border-primary/60 text-primary hover:text-primary" : "border-input bg-card text-foreground")}>
                 <Headphones className="size-4 shrink-0" /> {t("Audio", "שמע")}: {ic.vehicleAudio ? t("On", "פועל") : t("Off", "כבוי")}
               </button>
             )}
@@ -103,15 +110,26 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
                 <Mic className="size-4 shrink-0" /> {t("PA", "כריזה")}: {ic.vehiclePA ? t("On", "פועלת") : t("Off", "כבויה")}{ic.quietMode && <QuietLock />}
               </button>
             )}
-            <button type="button" {...hornHold} disabled={ic.quietMode} aria-pressed={ic.horn} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")}
+            {ic.isCommander && <BroadcastButton ic={ic} compact />}
+            {ic.hasHorn && <Button variant="ghost" type="button" {...hornHold} disabled={ic.quietMode} aria-pressed={ic.horn} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")}
               title={ic.quietMode ? t("Horn — blocked, quiet mode on", "צופר — חסום, מצב שקט פעיל") : t("Horn — press and hold", "צופר — לחיצה ממושכת")}
               className={cn("relative flex min-h-11 flex-1 touch-none select-none items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45",
-                ic.horn ? "border-intercom-headset text-intercom-headset" : "border-input text-foreground")}>
+                ic.horn ? "border-primary/60 text-primary hover:text-primary" : "border-input text-foreground")}>
               <HornIcon className="size-5 shrink-0" /> {ic.horn ? t("Horn", "צופר") : t("Horn (hold)", "צופר (החזק)")}{ic.quietMode && <QuietLock />}
-            </button>
+            </Button>}
           </div>
           {ic.quietMode && <div className="mt-1 px-1 text-xs text-warning">{t("Quiet mode is on — horn, PA and lights are off", "מצב שקט פעיל — צופר, כריזה ותאורה כבויים")}</div>}
-        </div>
+        </div>}
+
+        {ic.broadcasting && ic.isCommander && (
+          <div role="status" className="flex items-start gap-2 border-b border-warning/50 bg-warning/15 px-3 py-2 text-sm">
+            <Megaphone className="mt-0.5 size-4 shrink-0 text-warning animate-broadcast" />
+            <div>
+              <div className="font-semibold text-warning">{t("Commander all-rooms broadcast active", "כריזת מפקד לכלל החדרים פעילה")}</div>
+              <div className="text-sm text-muted-foreground">{t("All rooms are muted — everyone hears you", "כל החדרים מושתקים — כולם שומעים אותך")}</div>
+            </div>
+          </div>
+        )}
 
         <SectionTitle>{t("My room", "החדר שלי")}</SectionTitle>
         {ic.currentRoom ? (
@@ -133,7 +151,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
                 icon={<Mic />} label={ic.micMuted ? t("Mic muted", "מיקרופון מושתק") : t("Mute mic", "השתקת מיקרופון")} />
               <CtrlButton active={ic.deafened || ic.externalActive} disabled={ic.externalActive} tone="danger" onClick={() => ic.setDeafened(!ic.deafened)}
                 icon={<Headphones />} label={ic.deafened ? t("Audio muted", "שמע מושתק") : t("Mute audio", "השתקת שמע")} />
-              <CtrlButton tone="warning" onClick={ic.leaveRoom} icon={<LogOut />} label={t("Leave room", "יציאה מהחדר")} />
+              <CtrlButton tone="warning" onClick={() => setConfirmLeave(true)} icon={<LogOut />} label={t("Leave room", "יציאה מהחדר")} />
             </div>
           </div>
         ) : (
@@ -179,16 +197,20 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
         )}
       </div>
 
-      {ic.isCommander && (
-        <div className="border-t border-border p-1.5">
-          <BroadcastButton ic={ic} />
-        </div>
+      {confirmLeave && ic.currentRoom && (
+        <Modal onClose={() => setConfirmLeave(false)}>
+          <div className="mb-2 flex items-center gap-2 text-destructive"><LogOut className="size-5" /><b>{t("Leave room", "יציאה מהחדר")}</b></div>
+          <p className="mb-2 text-base">{t("Are you sure you want to leave", "האם אתה בטוח שברצונך לצאת מהחדר")} "<b className="text-primary hover:text-primary">{ic.currentRoom.name}</b>"?</p>
+          <div className="flex gap-2">
+            <button type="button" className="h-11 flex-1 rounded-sm bg-destructive font-semibold text-destructive-foreground glow-danger" onClick={() => { ic.leaveRoom(); setConfirmLeave(false); }}>{t("Leave", "יציאה")}</button>
+            <button type="button" className="h-11 flex-1 rounded-sm border border-input hover:bg-hover" onClick={() => setConfirmLeave(false)}>{t("Cancel", "ביטול")}</button>
+          </div>
+        </Modal>
       )}
-
       {deleteRoom && (
         <Modal onClose={() => setDeleteRoom(null)}>
           <div className="mb-2 flex items-center gap-2 text-destructive"><Trash2 className="size-5" /><b>{t("Delete room", "מחיקת חדר")}</b></div>
-          <p className="mb-2 text-base">{t("Delete room", "למחוק את החדר")} "<b className="text-primary">{deleteRoom.name}</b>"?</p>
+          <p className="mb-2 text-base">{t("Delete room", "למחוק את החדר")} "<b className="text-primary hover:text-primary">{deleteRoom.name}</b>"?</p>
           {othersInDelete > 0 && (
             <p className="mb-4 rounded-sm border border-warning/50 bg-warning/10 px-2 py-1.5 text-sm text-warning">
               {t(
@@ -214,7 +236,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
       )}
       {confirmRoom && (
         <Modal onClose={() => setConfirmRoom(null)}>
-          <p className="mb-4 text-base">{t("Join room", "להיכנס לחדר")} "<b className="text-primary">{confirmRoom.name}</b>"?</p>
+          <p className="mb-4 text-base">{t("Join room", "להיכנס לחדר")} "<b className="text-primary hover:text-primary">{confirmRoom.name}</b>"?</p>
           <div className="flex gap-2">
             <button type="button" className="h-11 flex-1 rounded-sm bg-gradient-active font-semibold glow-active" onClick={() => { ic.joinRoom(confirmRoom.id); setConfirmRoom(null); }}>{t("Join", "כניסה")}</button>
             <button type="button" className="h-11 flex-1 rounded-sm border border-input hover:bg-hover" onClick={() => setConfirmRoom(null)}>{t("Cancel", "ביטול")}</button>
@@ -271,7 +293,7 @@ function CtrlButton({ icon, label, onClick, active, tone, disabled }: { icon: Re
   );
 }
 
-export function BroadcastButton({ ic }: { ic: Intercom }) {
+export function BroadcastButton({ ic, compact = false }: { ic: Intercom; compact?: boolean }) {
   const { t } = ic;
   const hold = useHold(ic.startBroadcast, ic.stopBroadcast, 250);
   return (
@@ -285,14 +307,15 @@ export function BroadcastButton({ ic }: { ic: Intercom }) {
       aria-pressed={ic.broadcasting}
       title={t("Long-press — broadcast to all rooms", "לחיצה ארוכה — כריזה לכלל החדרים")}
       className={cn(
-        "flex h-14 w-full touch-none select-none items-center justify-center gap-2 whitespace-normal rounded-sm border-2 text-base font-semibold transition",
+        "flex touch-none select-none items-center justify-center whitespace-normal rounded-sm border-2 font-semibold transition",
+        compact ? "min-h-11 min-w-0 flex-1 gap-1 px-1 py-1 text-sm leading-tight" : "h-14 w-full gap-2 text-base",
         ic.broadcasting
           ? "border-warning bg-warning/20 text-warning animate-broadcast hover:bg-warning/20 hover:text-warning"
           : "border-input bg-card text-foreground hover:border-warning hover:text-warning",
       )}
     >
       <Megaphone className="size-5" />
-      {ic.broadcasting ? t("Broadcasting to all rooms...", "משדר לכלל החדרים...") : t("Long-press: broadcast to all rooms", "לחיצה ארוכה: כריזה לכלל החדרים")}
+      {compact ? t("All rooms (hold)", "כל החדרים (החזק)") : ic.broadcasting ? t("Broadcasting to all rooms...", "משדר לכלל החדרים...") : t("Long-press: broadcast to all rooms", "לחיצה ארוכה: כריזה לכלל החדרים")}
     </Button>
   );
 }
