@@ -29,3 +29,4 @@
 - [x] AUTO button takes the blue highlight from the joystick and swaps Blade/Riper for speed, gear, corridor width and obstacle-attitude settings.
 - [x] Refresh Command & Control with the latest Force Positions screen from Command Center Layers (new map buttons, PANDA names), keeping this console's top bar and intercom.
 - [ ] Redesign obstacle-attitude icons from the newly supplied reference; present for approval before fitting them into the AUTO control (waiting on design approval).
+- [ ] Refine the right stopping icon so the vehicle clearly stands directly facing the boulder; preserve the other two icons.
