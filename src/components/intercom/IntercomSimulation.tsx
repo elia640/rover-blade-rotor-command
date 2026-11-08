@@ -15,6 +15,8 @@ function Check({ label, checked, disabled, onChange }: { label: string; checked:
 
 /** Hebrew / English switch for the intercom. */
 export function LangSwitch({ ic, className }: { ic: Intercom; className?: string }) {
+  // This console is English only: the switch stays in code to match the source project but is hidden.
+  if (!ic.setLang.length || ic.lang === "en") return null;
   const opts: { v: Lang; label: string }[] = [{ v: "he", label: "עב" }, { v: "en", label: "EN" }];
   return (
     <div role="radiogroup" aria-label={ic.t("Language", "שפה")} dir="ltr" className={cn("flex shrink-0 overflow-hidden rounded-sm border border-input", className)}>
