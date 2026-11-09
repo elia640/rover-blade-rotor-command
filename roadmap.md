@@ -31,3 +31,4 @@
 - [ ] Redesign obstacle-attitude icons from the newly supplied reference; present for approval before fitting them into the AUTO control (waiting on design approval).
 - [x] Refine the right stopping icon so the vehicle clearly stands directly facing the boulder; preserve the other two icons.
 - [x] Make Tilt a two-direction/one-direction toggle, default both, without blue highlighting; place it above Float Blade and verify at 2160×1440.
+- [ ] Add double-tap expanded views for Location, System status, Platform status, lights, Blade and Riper, with X to restore the normal screen; verify at 2160×1440.
