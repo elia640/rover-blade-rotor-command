@@ -117,6 +117,7 @@ function Index() {
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
   const [popView, setPopView] = useState<{ az: number; fov: number } | null>({ az: 0, fov: 60 });
+  const keepPopView = useCallback((v: { az: number; fov: number } | null) => { if (v) setPopView(v); }, []);
   const [screen, setScreen] = useState<AppScreen>("vehicle"); // area below the shared top bar
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
@@ -381,7 +382,7 @@ function Index() {
             <RailBtn active={playback === "pause"} onClick={() => setPlayback((p) => (p === "pause" ? null : "pause"))} label="Pause"><Pause className="h-5 w-5" /></RailBtn>
           </div>
           {camPanel && (
-            <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl} onPopView={(v) => { if (v) setPopView(v); }}
+            <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl} onPopView={keepPopView}
               onTakeControl={(take) => { setCamControl(take); if (take) { lockImplements(); setLocked(true); } }}
               onClose={() => { setCamPanel(null); setCamControl(false); }} />
           )}
