@@ -26,10 +26,10 @@ export function LightsMenu({ lights, quiet, onToggle, onAll }: {
   return (
     <><Popover open={open && !quiet && !expanded} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" type="button" aria-label="Vehicle lights"
+        <Button variant="ghost" size="icon" type="button" aria-label="Vehicle lights"
           onDoubleClick={() => { setOpen(false); setExpanded(true); }}
           title={quiet ? "Vehicle lights — blocked, quiet mode on" : "Vehicle lights"}
-          className={cn("relative flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent disabled:opacity-45",
+          className={cn("relative flex size-11 touch-manipulation items-center justify-center rounded-sm p-0 hover:bg-accent data-[state=open]:bg-accent disabled:opacity-45 [&_svg]:size-7",
             count ? "text-primary" : "text-foreground")}>
           <HeadlightIcon className="size-7" />
           {count > 0 && <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}
