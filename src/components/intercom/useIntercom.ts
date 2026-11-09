@@ -130,7 +130,7 @@ export function useIntercom() {
   const [vehicleAudio, setVehicleAudio] = useState(true);
   const [vehiclePA, setVehiclePAState] = useState(false);
   const micBeforePA = useRef(false);
-  // Quiet mode (vehicle-wide, on by default): horn and lights are off; vehicle PA stays allowed.
+  // Quiet mode (vehicle-wide, on by default): lights are off; horn and vehicle PA stay allowed.
   const [quietMode, setQuietModeState] = useState(true);
   const [horn, setHorn] = useState(false);
   const setVehiclePA = (on: boolean) => {
@@ -143,12 +143,10 @@ export function useIntercom() {
   /** Horn sounds only while the control is held. */
   const startHorn = () => {
     if (me.role !== "driver") return;
-    if (quietMode) return notify(t("Quiet mode is on — horn is off", "מצב שקט פעיל — הצופר כבוי"));
     setHorn(true);
   };
   const stopHorn = () => setHorn(false);
   const setQuietMode = (on: boolean) => {
-    if (on) setHorn(false);
     setQuietModeState(on);
   };
   const hasVehicleAudio = me.role === "driver" || me.role === "gunner";

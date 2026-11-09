@@ -29,15 +29,12 @@ describe("horn and quiet mode", () => {
     act(() => result.current.stopHorn());
     expect(result.current.horn).toBe(false);
   });
-  it("quiet mode stops the horn and blocks it", () => {
+  it("horn works while quiet mode is on", () => {
     const { result } = renderHook(() => useIntercom());
     act(() => result.current.setMyRole("driver"));
-    act(() => result.current.setQuietMode(false));
-    act(() => result.current.startHorn());
     act(() => result.current.setQuietMode(true));
-    expect(result.current.horn).toBe(false);
     act(() => result.current.startHorn());
-    expect(result.current.horn).toBe(false);
+    expect(result.current.horn).toBe(true);
   });
   it("quiet mode is on by default", () => {
     const { result } = renderHook(() => useIntercom());

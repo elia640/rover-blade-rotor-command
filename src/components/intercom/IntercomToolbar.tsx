@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { HornIcon, QuietLock } from "./icons";
+import { HornIcon } from "./icons";
 import { IntercomPanel } from "./IntercomPanel";
 import { ExternalCall } from "./ExternalCall";
 import { useHold, type Intercom } from "./useIntercom";
@@ -87,12 +87,12 @@ export function IntercomToolbar({ ic, open, onOpenChange }: { ic: Intercom; open
             onClick={() => ic.setVehicleAudio(!ic.vehicleAudio)} className={ic.vehicleAudio ? "text-primary hover:text-primary" : "text-foreground"}><Headphones /></DockBtn>
         )}
         {ic.hasVehiclePA && (
-          <DockBtn title={ic.quietMode ? t("Vehicle PA — blocked, quiet mode on", "כריזה לרכב — חסום, מצב שקט פעיל") : t("Vehicle PA", "כריזה לרכב")} aria-label={t("Vehicle PA", "כריזה לרכב")} aria-pressed={ic.vehiclePA} disabled={ic.quietMode}
-            onClick={() => ic.setVehiclePA(!ic.vehiclePA)} className={cn("relative", ic.vehiclePA ? "text-primary hover:text-primary" : "text-foreground")}><Mic />{ic.quietMode && <QuietLock />}</DockBtn>
+          <DockBtn title={t("Vehicle PA", "כריזה לרכב")} aria-label={t("Vehicle PA", "כריזה לרכב")} aria-pressed={ic.vehiclePA}
+            onClick={() => ic.setVehiclePA(!ic.vehiclePA)} className={cn("relative", ic.vehiclePA ? "text-primary hover:text-primary" : "text-foreground")}><Mic /></DockBtn>
         )}
-        {ic.hasHorn && <DockBtn {...hornHold} title={ic.quietMode ? t("Horn — blocked, quiet mode on", "צופר — חסום, מצב שקט פעיל") : t("Horn — press and hold", "צופר — לחיצה ממושכת")} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")} aria-pressed={ic.horn} disabled={ic.quietMode}
+        {ic.hasHorn && <DockBtn {...hornHold} title={t("Horn — press and hold", "צופר — לחיצה ממושכת")} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")} aria-pressed={ic.horn}
           className={cn("relative touch-none select-none [&_svg]:size-6", ic.horn ? "bg-primary/15 text-primary hover:text-primary" : "text-foreground")}>
-          <HornIcon />{ic.quietMode && <QuietLock />}
+          <HornIcon />
         </DockBtn>}
       </Group>}
     </div>
