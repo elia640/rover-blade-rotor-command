@@ -45,10 +45,10 @@ export const INITIAL_SYSTEM_HEALTH: HealthItem<SystemKey>[] = [
 export const INITIAL_PLATFORM_HEALTH: HealthItem<PlatformKey>[] = [
   { key: "fuel", label: "Fuel", value: "63%", status: "ok" },
   { key: "battery", label: "Battery", value: "27 V", status: "ok" },
-  { key: "coolantTemp", label: "Engine temp", value: "71°", status: "ok" },
+  { key: "coolantTemp", label: "Eng temp", value: "71°", status: "ok" },
   { key: "oilTemp", label: "Oil temp", value: "0°", status: "ok" },
-  { key: "hydraulicTemp", label: "Hydraulic temp", value: "54°", status: "ok" },
-  { key: "oilPressure", label: "Oil pressure", value: "93 PSI", status: "ok" },
+  { key: "hydraulicTemp", label: "Hydr temp", value: "54°", status: "ok" },
+  { key: "oilPressure", label: "Oil press", value: "93 PSI", status: "ok" },
   { key: "airFilter", label: "Air filter", status: "ok" },
 ];
 
