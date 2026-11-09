@@ -36,7 +36,7 @@ describe("Expanded control safety", () => {
     const onToggle = vi.fn();
     render(<LightsMenu lights={ALL_LIGHTS_OFF} quiet onAll={onAll} onToggle={onToggle} />);
     fireEvent.doubleClick(screen.getByRole("button", { name: "Vehicle lights" }));
-    fireEvent.click(screen.getByRole("button", { name: "All on", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^All on$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Front lights off" }));
     expect(onAll).not.toHaveBeenCalled();
     expect(onToggle).not.toHaveBeenCalled();
