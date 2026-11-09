@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
