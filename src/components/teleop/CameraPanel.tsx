@@ -19,6 +19,8 @@ interface Props {
   hasControl: boolean;
   onTakeControl: (take: boolean) => void;
   onClose: () => void;
+  /** Reports the POP camera's pan (relative to the nose) and field of view so the map can draw it. */
+  onPopView?: (view: { az: number; fov: number } | null) => void;
 }
 
 const BASE_W = 442;
@@ -80,7 +82,7 @@ function AzimuthDial({ az, fov }: { az: number; fov: number }) {
 }
 
 /** Floating, draggable observation camera card. */
-export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeControl, onClose }: Props) {
+export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeControl, onClose, onPopView }: Props) {
   const [src, setSrc] = useState<CameraSource>(rotorOnly ? "rotor" : initialSource);
   const [pos, setPos] = useState(() => ({ x: 8, y: typeof window !== "undefined" ? Math.max(120, layoutViewport().h - 420) : 400 }));
   const [big, setBig] = useState(false);
@@ -94,6 +96,8 @@ export function CameraPanel({ rotorOnly, initialSource, hasControl, onTakeContro
   const card = useRef<HTMLDivElement>(null);
   const controlOpen = hasControl && src === "pop";
   const fov = Math.round(60 / zoom);
+  useEffect(() => { onPopView?.(src === "pop" ? { az, fov } : null); }, [src, az, fov, onPopView]);
+  useEffect(() => () => onPopView?.(null), [onPopView]);
 
   // Keep the whole card (including the control drawer) on screen when it grows or the screen resizes.
   const keepInside = (p: { x: number; y: number }) => {

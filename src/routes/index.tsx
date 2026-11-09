@@ -116,6 +116,7 @@ function Index() {
   const [simulationOpen, setSimulationOpen] = useState(false);
   const [camPanel, setCamPanel] = useState<"pop" | "rotor" | null>(null);
   const [camControl, setCamControl] = useState(false);
+  const [popView, setPopView] = useState<{ az: number; fov: number } | null>(null);
   const [screen, setScreen] = useState<AppScreen>("vehicle"); // area below the shared top bar
   const [systemHealth, setSystemHealth] = useState(INITIAL_SYSTEM_HEALTH);
   const [platformHealth, setPlatformHealth] = useState(INITIAL_PLATFORM_HEALTH);
@@ -225,7 +226,7 @@ function Index() {
       </header>
 
       {/* Below the shared top bar: Command & Control replaces the vehicle screen; the vehicle screen stays mounted (hidden) so its state survives */}
-      {screen === "c2" && <C2Console />}
+      {screen === "c2" && <C2Console popView={popView} />}
       <div className={cn("flex min-h-0 flex-1 flex-col", screen !== "vehicle" && "hidden")}>
       {/* Second bar */}
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
@@ -284,7 +285,7 @@ function Index() {
             </div>
           </div>
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <C2MiniMap />
+            <C2MiniMap popView={popView} />
             <div className="absolute left-1.5 top-2 z-10 flex flex-col gap-2 short:gap-1">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
@@ -380,7 +381,7 @@ function Index() {
             <RailBtn active={playback === "pause"} onClick={() => setPlayback((p) => (p === "pause" ? null : "pause"))} label="Pause"><Pause className="h-5 w-5" /></RailBtn>
           </div>
           {camPanel && (
-            <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl}
+            <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl} onPopView={setPopView}
               onTakeControl={(take) => { setCamControl(take); if (take) { lockImplements(); setLocked(true); } }}
               onClose={() => { setCamPanel(null); setCamControl(false); }} />
           )}

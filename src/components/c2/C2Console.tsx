@@ -24,7 +24,7 @@ const MapView = lazy(() => import("./MapView"));
  * Command & Control screen (ported from "Command Center Layers").
  * Fills the console below the shared top bar; the top bar (clock, intercom, alerts) stays the host's.
  */
-export function C2Console() {
+export function C2Console({ popView = null }: { popView?: { az: number; fov: number } | null } = {}) {
   const [settings, setSettings] = useState<C2Settings>(INITIAL_SETTINGS);
   const [visibleRoomIds, setVisibleRoomIds] = useState<string[]>(INITIAL_VISIBLE_ROOMS);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,6 +97,7 @@ export function C2Console() {
                 onPick={handlePick}
                 onCursor={setCursor}
                 onOpenVideo={openVideo}
+                popView={popView}
               />
             </Suspense>
           </ClientOnly>
