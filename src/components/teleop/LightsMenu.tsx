@@ -6,6 +6,8 @@ import { CylinderLightIcon, HeadlightIcon, QuietModeIcon, RearLightIcon, RiperLi
 import { QuietLock } from "./QuietLock";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import { LIGHTS, lightsOnCount, type LightKey, type LightsState } from "./vehicleSignals";
+import { ExpandedPanel } from "./ExpandedPanel";
+import { Button } from "@/components/ui/button";
 
 const LIGHT_ICON: Record<LightKey, ComponentType<SVGProps<SVGSVGElement>>> = {
   front: HeadlightIcon,
@@ -20,17 +22,19 @@ export function LightsMenu({ lights, quiet, onToggle, onAll }: {
 }) {
   const count = lightsOnCount(lights);
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   return (
-    <Popover open={open && !quiet} onOpenChange={setOpen}>
+    <><Popover open={open && !quiet && !expanded} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label="Vehicle lights" disabled={quiet}
+        <Button variant="ghost" type="button" aria-label="Vehicle lights"
+          onDoubleClick={() => { setOpen(false); setExpanded(true); }}
           title={quiet ? "Vehicle lights — blocked, quiet mode on" : "Vehicle lights"}
           className={cn("relative flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent disabled:opacity-45",
             count ? "text-primary" : "text-foreground")}>
           <HeadlightIcon className="size-7" />
           {count > 0 && <span className="absolute right-0.5 top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}
           {quiet && <QuietLock />}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
         aria-label="Vehicle lights" className={`${UI_ZOOM_CLASS} flex w-[112px] flex-col gap-1 rounded-sm border-input bg-panel p-1 text-foreground`}>
@@ -61,6 +65,22 @@ export function LightsMenu({ lights, quiet, onToggle, onAll }: {
         })}
       </PopoverContent>
     </Popover>
+    <ExpandedPanel title="Vehicle lights" open={expanded} onOpenChange={setExpanded}>
+      <div className="mb-5 flex items-center gap-4">
+        <Button variant="outline" disabled={quiet} onClick={() => onAll(true)} className="h-12 text-lg"><Lightbulb />All on</Button>
+        <Button variant="outline" disabled={quiet} onClick={() => onAll(false)} className="h-12 text-lg"><LightbulbOff />All off</Button>
+        {quiet && <span className="text-lg text-warning">Quiet mode</span>}
+      </div>
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+        {LIGHTS.map(({ key, label }) => {
+          const Icon = LIGHT_ICON[key];
+          return <Button key={key} variant="ghost" disabled={quiet} aria-label={`${label} ${lights[key] ? "on" : "off"}`} aria-pressed={lights[key]} onClick={() => onToggle(key)}
+            className={cn("h-auto min-h-56 flex-col gap-4 whitespace-normal rounded-sm border border-input p-4 text-center [&_svg]:size-16", lights[key] ? "bg-gradient-active text-foreground" : "bg-header2 text-foreground")}>
+            <Icon /><span className="text-xl">{label}</span><strong className="text-2xl">{lights[key] ? "ON" : "OFF"}</strong>
+          </Button>;
+        })}
+      </div>
+    </ExpandedPanel></>
   );
 }
 
