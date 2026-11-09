@@ -30,3 +30,4 @@
 - [x] Refresh Command & Control with the latest Force Positions screen from Command Center Layers (new map buttons, PANDA names), keeping this console's top bar and intercom.
 - [ ] Redesign obstacle-attitude icons from the newly supplied reference; present for approval before fitting them into the AUTO control (waiting on design approval).
 - [x] Refine the right stopping icon so the vehicle clearly stands directly facing the boulder; preserve the other two icons.
+- [x] Make Tilt a two-direction/one-direction toggle, default both, without blue highlighting; place it above Float Blade and verify at 2160×1440.
