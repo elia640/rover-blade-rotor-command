@@ -87,3 +87,24 @@ export function locationHealth(satellites: number, timerSeconds: number, zuptSec
     { key: "zupt", label: "ZUPT", ...(zupt ? { value: formatCountdown(zuptSeconds) } : {}), status: countdownStatus(zuptSeconds), lit: zupt },
   ];
 }
+
+/** Short meaning of each status, shown under the icon (minimal wording). */
+const NOTES: Partial<Record<HealthKey, [string, string, string]>> = {
+  manager: ["Running", "Degraded", "Down"],
+  mission: ["Ready", "Check plan", "Failed"],
+  control: ["Linked", "Weak link", "No link"],
+  location: ["Locked", "Drifting", "No fix"],
+  mapping: ["Mapping", "Partial", "No map"],
+  decisions: ["Active", "Limited", "Stopped"],
+  fuel: ["Normal", "Low", "Empty"],
+  battery: ["Normal", "Low", "Dead"],
+  coolantTemp: ["Normal", "High", "Overheat"],
+  oilTemp: ["Normal", "High", "Overheat"],
+  hydraulicTemp: ["Normal", "High", "Overheat"],
+  oilPressure: ["Normal", "Low", "No pressure"],
+  airFilter: ["Clean", "Dirty", "Blocked"],
+};
+const IDX: Record<HealthStatus, 0 | 1 | 2> = { ok: 0, warning: 1, critical: 2 };
+export function statusNote(key: HealthKey, status: HealthStatus): string | undefined {
+  return NOTES[key]?.[IDX[status]];
+}

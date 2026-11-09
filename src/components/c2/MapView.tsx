@@ -30,6 +30,8 @@ export type MapViewProps = {
   zoom?: number;
   /** Keep my station, my tools and the visible stations in view whenever the map resizes. */
   fitToMarkers?: boolean;
+  /** POP camera view of my first vehicle (PANDA 1): pan relative to its nose and field of view, in degrees. */
+  popView?: { az: number; fov: number } | null;
 };
 
 const ORTHO_URL =
@@ -298,6 +300,26 @@ export default function MapView(props: MapViewProps) {
     }
     map.panTo([lat, lng], { animate: true });
   }, [lat, lng]);
+
+  // POP camera field of view, drawn as a wedge from PANDA 1.
+  const fovRef = useRef<L.Polygon | null>(null);
+  const az = props.popView?.az, fovDeg = props.popView?.fov;
+  useEffect(() => {
+    const map = mapRef.current;
+    const tool = propsRef.current.myTools[0];
+    fovRef.current?.remove();
+    fovRef.current = null;
+    if (!map || !tool || az === undefined || fovDeg === undefined) return;
+    const range = 180; // metres, display only
+    const { lat: la, lng: ln } = tool.position;
+    const pts: [number, number][] = [[la, ln]];
+    const center = tool.heading + az;
+    for (let i = 0; i <= 12; i++) {
+      const b = ((center - fovDeg / 2 + (fovDeg * i) / 12) * Math.PI) / 180;
+      pts.push([la + (range * Math.cos(b)) / 111320, ln + (range * Math.sin(b)) / (111320 * Math.cos((la * Math.PI) / 180))]);
+    }
+    fovRef.current = L.polygon(pts, { color: "var(--own)", weight: 1.5, fillColor: "var(--own)", fillOpacity: 0.25, interactive: false }).addTo(map);
+  }, [az, fovDeg]);
 
   // Leaflet owns the inner container's classes, so pick-mode styling lives on a wrapper.
   return (

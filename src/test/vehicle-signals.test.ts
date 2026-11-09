@@ -23,6 +23,7 @@ describe("horn and quiet mode", () => {
   it("horn sounds only while held", () => {
     const { result } = renderHook(() => useIntercom());
     act(() => result.current.setMyRole("driver"));
+    act(() => result.current.setQuietMode(false));
     act(() => result.current.startHorn());
     expect(result.current.horn).toBe(true);
     act(() => result.current.stopHorn());
@@ -31,20 +32,22 @@ describe("horn and quiet mode", () => {
   it("quiet mode stops the horn and blocks it", () => {
     const { result } = renderHook(() => useIntercom());
     act(() => result.current.setMyRole("driver"));
+    act(() => result.current.setQuietMode(false));
     act(() => result.current.startHorn());
     act(() => result.current.setQuietMode(true));
     expect(result.current.horn).toBe(false);
     act(() => result.current.startHorn());
     expect(result.current.horn).toBe(false);
   });
-  it("quiet mode turns off vehicle PA and blocks it", () => {
+  it("quiet mode is on by default", () => {
+    const { result } = renderHook(() => useIntercom());
+    expect(result.current.quietMode).toBe(true);
+  });
+  it("vehicle PA still works while quiet mode is on", () => {
     const { result } = renderHook(() => useIntercom());
     act(() => result.current.setMyRole("driver"));
+    act(() => result.current.setQuietMode(true));
     act(() => result.current.setVehiclePA(true));
     expect(result.current.vehiclePA).toBe(true);
-    act(() => result.current.setQuietMode(true));
-    expect(result.current.vehiclePA).toBe(false);
-    act(() => result.current.setVehiclePA(true));
-    expect(result.current.vehiclePA).toBe(false);
   });
 });

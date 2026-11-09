@@ -6,7 +6,7 @@ const MapView = lazy(() => import("./MapView"));
 const noop = () => {};
 
 /** Command & Control orthophoto map shrunk into a small console window (zoomed out so every station fits). */
-export function C2MiniMap() {
+export function C2MiniMap({ popView }: { popView?: { az: number; fov: number } | null }) {
   return (
     <div className="c2-mini absolute inset-0 isolate z-0" aria-label="Command & Control map">
       <ClientOnly fallback={<div className="absolute inset-0 bg-panel" />}>
@@ -20,6 +20,7 @@ export function C2MiniMap() {
             pickMode={false}
             zoom={15}
             fitToMarkers
+            popView={popView ?? null}
             onPick={noop}
             onCursor={noop}
             onOpenVideo={noop}
