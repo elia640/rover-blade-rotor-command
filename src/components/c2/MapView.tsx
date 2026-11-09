@@ -310,7 +310,7 @@ export default function MapView(props: MapViewProps) {
     fovRef.current?.remove();
     fovRef.current = null;
     if (!map || !tool || az === undefined || fovDeg === undefined) return;
-    const range = 180; // metres, display only
+    const range = 350; // metres, display only
     const { lat: la, lng: ln } = tool.position;
     const pts: [number, number][] = [[la, ln]];
     const center = tool.heading + az;
