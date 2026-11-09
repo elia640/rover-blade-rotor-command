@@ -4,7 +4,7 @@ import { ExpandedPanel } from "./ExpandedPanel";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HealthIcon } from "./HealthIcons";
-import { STATUS_LABEL, statusNote, worstStatus, type HealthItem, type HealthKey, type HealthStatus } from "./health";
+import { STATUS_LABEL, worstStatus, type HealthItem, type HealthKey, type HealthStatus } from "./health";
 import { UI_ZOOM_CLASS } from "./uiScale";
 
 /** White = OK, orange = warning, red = fault. */
@@ -36,7 +36,7 @@ export function HealthMenu({ title, items, children, okClassName }: { title: str
             className={cn("flex flex-col items-center gap-0.5 px-0.5 py-1.5 text-center [&+&]:border-t [&+&]:border-border", statusText[item.status])}>
             <HealthIcon id={item.key} className={cn("size-7", item.lit && "drop-shadow-[0_0_6px_var(--color-warning)]")} />
             <span className={cn("leading-tight", item.value ? "text-[11px] font-bold tabular-nums" : "text-[10px]")}>{item.value ?? item.label}</span>
-            {statusNote(item.key, item.status) && <span className="text-[9px] font-semibold uppercase leading-tight tracking-wide opacity-90">{statusNote(item.key, item.status)}</span>}
+            {item.value && <span className="text-[9px] leading-tight">{item.label}</span>}
           </div>
         ))}
       </PopoverContent>
@@ -49,7 +49,6 @@ export function HealthMenu({ title, items, children, okClassName }: { title: str
           <HealthIcon id={item.key} className={cn("size-16", item.lit && "drop-shadow-[0_0_6px_var(--color-warning)]")} />
           <span className="text-xl font-semibold">{item.label}</span>
           {item.value && <strong className="text-3xl tabular-nums">{item.value}</strong>}
-          <span className="text-base font-semibold uppercase">{statusNote(item.key, item.status) ?? STATUS_LABEL[item.status]}</span>
         </div>)}
       </div>
     </ExpandedPanel></>
