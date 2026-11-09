@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { nextBladeCommand, requestImplementMode, outsideTapImplements, lockedImplements, vehicleProfileTransform } from "@/components/teleop/implements";
 
 describe("Blade command selection", () => {
-  it("cycles tilt through both directions, left only, and off", () => {
+  it("toggles tilt between both directions and left only without an off state", () => {
     expect(nextBladeCommand(null, "tilt")).toBe("tilt-both");
     expect(nextBladeCommand("tilt-both", "tilt")).toBe("tilt-left");
-    expect(nextBladeCommand("tilt-left", "tilt")).toBe(null);
+    expect(nextBladeCommand("tilt-left", "tilt")).toBe("tilt-both");
+  });
+  it("defaults to both directions when Blade is selected", () => {
+    expect(requestImplementMode({ mode: null, command: null }, "blade")).toEqual({ mode: "blade", command: "tilt-both" });
   });
   it("selecting tilt leaves float", () => {
     expect(nextBladeCommand("float", "tilt")).toBe("tilt-both");
@@ -14,7 +17,7 @@ describe("Blade command selection", () => {
     expect(nextBladeCommand("tilt-left", "float")).toBe("float");
   });
   it("pressing float again leaves float", () => {
-    expect(nextBladeCommand("float", "float")).toBe(null);
+    expect(nextBladeCommand("float", "float")).toBe("tilt-both");
   });
 });
 

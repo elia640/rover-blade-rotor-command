@@ -2,8 +2,8 @@ export type ImplementMode = "blade" | "rotor" | null;
 
 export type BladeCommand = "float" | "tilt-both" | "tilt-left" | null;
 export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt"): BladeCommand => {
-  if (command === "tilt") return current === "tilt-both" ? "tilt-left" : current === "tilt-left" ? null : "tilt-both";
-  return current === "float" ? null : "float";
+  if (command === "tilt") return current === "tilt-both" ? "tilt-left" : "tilt-both";
+  return current === "float" ? "tilt-both" : "float";
 };
 
 /**
@@ -12,7 +12,7 @@ export const nextBladeCommand = (current: BladeCommand, command: "float" | "tilt
 export const requestImplementMode = (
   _current: { mode: ImplementMode; command: BladeCommand },
   requested: ImplementMode,
-): { mode: ImplementMode; command: BladeCommand } => ({ mode: requested, command: null });
+): { mode: ImplementMode; command: BladeCommand } => ({ mode: requested, command: requested === "blade" ? "tilt-both" : null });
 
 /**
  * Tapping elsewhere on the screen closes the open implement, except Float Blade, which is only
