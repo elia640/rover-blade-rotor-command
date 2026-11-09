@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { ExpandedPanel } from "./ExpandedPanel";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { HealthIcon } from "./HealthIcons";
@@ -15,13 +17,16 @@ export const statusText: Record<HealthStatus, string> = {
 /** Status-colored trigger that drops a narrow column of health icons below it. */
 export function HealthMenu({ title, items, children, okClassName }: { title: string; items: HealthItem<HealthKey>[]; children: ReactNode; /** Trigger color while everything is OK (default white). */ okClassName?: string }) {
   const status = worstStatus(items.map((i) => i.status));
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   return (
-    <Popover>
+    <><Popover open={open && !expanded} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`${title} — ${STATUS_LABEL[status]}`} title={title} data-status={status}
+        <Button variant="ghost" type="button" aria-label={`${title} — ${STATUS_LABEL[status]}`} title={title} data-status={status}
+          onDoubleClick={() => { setOpen(false); setExpanded(true); }}
           className={cn("flex size-11 touch-manipulation items-center justify-center rounded-sm hover:bg-accent data-[state=open]:bg-accent [&_svg]:size-5", status === "ok" && okClassName ? okClassName : statusText[status])}>
           {children}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
         aria-label={title} className={`${UI_ZOOM_CLASS} flex w-[74px] flex-col rounded-sm border-input bg-panel p-1 text-foreground`}>
@@ -35,5 +40,17 @@ export function HealthMenu({ title, items, children, okClassName }: { title: str
         ))}
       </PopoverContent>
     </Popover>
+    <ExpandedPanel title={title} open={expanded} onOpenChange={setExpanded}>
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        {items.map((item) => <div key={item.key} role="img" data-status={item.status}
+          aria-label={`${item.label}${item.value ? ` ${item.value}` : ""} — ${STATUS_LABEL[item.status]}`}
+          className={cn("flex min-h-48 flex-col items-center justify-center gap-3 rounded-sm border border-input bg-header2 p-4 text-center", statusText[item.status])}>
+          <HealthIcon id={item.key} className={cn("size-16", item.lit && "drop-shadow-[0_0_6px_var(--color-warning)]")} />
+          <span className="text-xl font-semibold">{item.label}</span>
+          {item.value && <strong className="text-3xl tabular-nums">{item.value}</strong>}
+          <span className="text-base">{STATUS_LABEL[item.status]}</span>
+        </div>)}
+      </div>
+    </ExpandedPanel></>
   );
 }
