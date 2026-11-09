@@ -5,7 +5,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useHold, type Intercom, type Role, type Room, type User } from "./useIntercom";
 import { Button } from "@/components/ui/button";
-import { HornIcon, QuietLock } from "./icons";
+import { HornIcon } from "./icons";
 import { LangSwitch } from "./IntercomSimulation";
 
 /** Internal Communication System menu — rooms, members, private calls and commander broadcast. */
@@ -118,7 +118,7 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
               <HornIcon className="size-5 shrink-0" /> {ic.horn ? t("Horn", "צופר") : t("Horn (hold)", "צופר (החזק)")}
             </Button>}
           </div>
-          {ic.quietMode && <div className="mt-1 px-1 text-xs text-warning">{t("Quiet mode is on — horn, PA and lights are off", "מצב שקט פעיל — צופר, כריזה ותאורה כבויים")}</div>}
+          {ic.quietMode && <div className="mt-1 px-1 text-xs text-warning">{t("Quiet mode is on — lights are off", "מצב שקט פעיל — התאורה כבויה")}</div>}
         </div>}
 
         {ic.broadcasting && ic.isCommander && (
