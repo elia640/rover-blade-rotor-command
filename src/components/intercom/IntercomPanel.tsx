@@ -105,17 +105,17 @@ export function IntercomPanel({ ic, onClose }: { ic: Intercom; onClose: () => vo
               </button>
             )}
             {ic.hasVehiclePA && (
-              <button type="button" onClick={() => ic.setVehiclePA(!ic.vehiclePA)} disabled={ic.quietMode}
+              <button type="button" onClick={() => ic.setVehiclePA(!ic.vehiclePA)}
                 className={cn("relative flex min-h-11 flex-1 items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45", ic.vehiclePA ? "border-primary bg-primary/25 text-primary animate-broadcast" : "border-input bg-card text-foreground")}>
-                <Mic className="size-4 shrink-0" /> {t("PA", "כריזה")}: {ic.vehiclePA ? t("On", "פועלת") : t("Off", "כבויה")}{ic.quietMode && <QuietLock />}
+                <Mic className="size-4 shrink-0" /> {t("PA", "כריזה")}: {ic.vehiclePA ? t("On", "פועלת") : t("Off", "כבויה")}
               </button>
             )}
             {ic.isCommander && <BroadcastButton ic={ic} compact />}
-            {ic.hasHorn && <Button variant="ghost" type="button" {...hornHold} disabled={ic.quietMode} aria-pressed={ic.horn} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")}
-              title={ic.quietMode ? t("Horn — blocked, quiet mode on", "צופר — חסום, מצב שקט פעיל") : t("Horn — press and hold", "צופר — לחיצה ממושכת")}
+            {ic.hasHorn && <Button variant="ghost" type="button" {...hornHold} aria-pressed={ic.horn} aria-label={t("Horn (hold)", "צופר (לחיצה ממושכת)")}
+              title={t("Horn — press and hold", "צופר — לחיצה ממושכת")}
               className={cn("relative flex min-h-11 flex-1 touch-none select-none items-center justify-center gap-1 rounded-sm border-2 px-1 text-sm font-semibold leading-tight disabled:opacity-45",
                 ic.horn ? "border-primary/60 text-primary hover:text-primary" : "border-input text-foreground")}>
-              <HornIcon className="size-5 shrink-0" /> {ic.horn ? t("Horn", "צופר") : t("Horn (hold)", "צופר (החזק)")}{ic.quietMode && <QuietLock />}
+              <HornIcon className="size-5 shrink-0" /> {ic.horn ? t("Horn", "צופר") : t("Horn (hold)", "צופר (החזק)")}
             </Button>}
           </div>
           {ic.quietMode && <div className="mt-1 px-1 text-xs text-warning">{t("Quiet mode is on — horn, PA and lights are off", "מצב שקט פעיל — צופר, כריזה ותאורה כבויים")}</div>}
