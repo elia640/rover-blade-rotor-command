@@ -28,7 +28,7 @@
 - [x] Replace intercom with the one from 'Internal communication system' (English only, keep --ui-zoom, Rooms/Vehicle groups, colors); check all 3 roles at 2160×1440.
 - [x] AUTO button takes the blue highlight from the joystick and swaps Blade/Riper for speed, gear, corridor width and obstacle-attitude settings.
 - [x] Refresh Command & Control with the latest Force Positions screen from Command Center Layers (new map buttons, PANDA names), keeping this console's top bar and intercom.
-- [ ] Redesign obstacle-attitude icons from the newly supplied reference; present for approval before fitting them into the AUTO control (waiting on design approval).
+- [x] Replace obstacle-attitude text choices with reference-based vehicle/log pictograms; CAUTIOUS = no-entry, MODERATE = ?, DETERMINED = check; selection and fit verified at 2160×1440 and 1080×720.
 - [x] Refine the right stopping icon so the vehicle clearly stands directly facing the boulder; preserve the other two icons.
 - [x] Make Tilt a two-direction/one-direction toggle, default both, without blue highlighting; place it above Float Blade and verify at 2160×1440.
 - [x] Add double-tap expanded views for Location, System status, Platform status, lights, Blade and Riper, with X to restore the normal screen; verified all six at 2160×1440, live light changes and smaller-screen fit; 36 tests pass.
