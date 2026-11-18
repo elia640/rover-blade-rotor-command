@@ -2,9 +2,6 @@
 
 export type DriveMode = "manual" | "auto";
 export type ObstaclePolicy = "cautious" | "moderate" | "determined";
-export const OBSTACLE_SIGNS: Record<ObstaclePolicy, "no-entry" | "question" | "check"> = {
-  cautious: "no-entry", moderate: "question", determined: "check",
-};
 
 export interface AutoSettings {
   speed: number; // km/h
