@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ObstacleIcon } from "./ObstacleIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, stepAutoValue, type AutoSettings } from "./autoDrive";
@@ -15,11 +17,11 @@ function Flyout({ caption, value, spoken, title, children, wide }: { caption: st
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" aria-label={`${title}: ${spoken}`}
-          className="flex min-h-12 short:min-h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
+        <Button variant="ghost" type="button" aria-label={`${title}: ${spoken}`}
+          className="flex h-auto min-h-12 short:min-h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
           <span className="text-[8px] font-semibold uppercase tracking-wide">{caption}</span>
           <span className="text-xs font-bold leading-none text-foreground tabular-nums">{value}</span>
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent side="left" align="center" sideOffset={8} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
         data-implement-ui aria-label={title}
@@ -58,7 +60,8 @@ const choiceBtn = (on: boolean) => cn(
 /** Replaces the Blade/Riper control while AUTO drive is selected: speed, gear, corridor width, obstacle policy. */
 export function AutoControls({ settings, onChange }: Props) {
   const set = <K extends keyof AutoSettings>(key: K, value: AutoSettings[K]) => onChange({ ...settings, [key]: value });
-  const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles)!;
+  const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles);
+  if (!obstacle) return null;
   return (
     <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-1 rounded-sm border-2 border-active bg-btn-idle p-1">
       <Flyout caption="Speed" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Speed (km/h)" wide>
@@ -75,9 +78,15 @@ export function AutoControls({ settings, onChange }: Props) {
         <SliderBody field="corridor" value={settings.corridor} unit="m" onValue={(v) => set("corridor", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Obstacles" value={<span className="text-[8px] tracking-tight">{obstacle.label}</span>} spoken={obstacle.label} title="Obstacle attitude">
-        <div className="flex w-[160px] flex-col gap-1">
-          {OBSTACLE_POLICIES.map((o) => <button key={o.value} type="button" aria-pressed={settings.obstacles === o.value} onClick={() => set("obstacles", o.value)} className={choiceBtn(settings.obstacles === o.value)}>{o.label}</button>)}
+      <Flyout caption="Obstacles" value={<ObstacleIcon policy={settings.obstacles} className="!h-9 !w-12" />} spoken={obstacle.label} title="Obstacle attitude">
+        <div className="flex gap-2">
+          {(["determined", "moderate", "cautious"] as const).map((policy) => {
+            const option = OBSTACLE_POLICIES.find((o) => o.value === policy);
+            return <Button key={policy} variant="ghost" type="button" title={option?.label} aria-label={option?.label} aria-pressed={settings.obstacles === policy}
+              onClick={() => set("obstacles", policy)} className={cn(choiceBtn(settings.obstacles === policy), "h-[84px] w-[100px] shrink-0 p-1 text-foreground [&_svg]:!h-[72px] [&_svg]:!w-[96px]")}>
+              <ObstacleIcon policy={policy} />
+            </Button>;
+          })}
         </div>
       </Flyout>
     </div>

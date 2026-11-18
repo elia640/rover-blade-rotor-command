@@ -25,4 +25,5 @@
 - Draw the on-video driving gauge (under CLICK TO HIDE) through DrivingGauge, fed by the shared vehicle attitude, so its pitch/roll readouts and limit colors match the HUD.
 - The vehicle console's lower-left map reuses the C2 MapView through C2MiniMap (lazy, ClientOnly, fit-to-markers, shrunk markers) so both screens show the same stations and tools.
 - Keep auto-drive settings (limits, gears, obstacle policies) in the browser-safe autoDrive module, rendered by AutoControls in place of ImplementControl while AUTO is selected, so the ranges stay testable.
+- Reuse ObstacleIcon for obstacle-policy choices and the current rail selection so their reference-based vehicle/log drawings and signs stay consistent.
 - Use ExpandedPanel for double-tap presentation views with live shared menu state and zoom-aware sizing; presentation views must not reset or unlock implements.
