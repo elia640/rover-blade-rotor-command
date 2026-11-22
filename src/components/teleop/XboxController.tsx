@@ -38,8 +38,9 @@ export function XboxController({ onClose }: { onClose: () => void }) {
 
   const part = (id: XboxInput) => ({
     onClick: (e: React.MouseEvent) => { e.stopPropagation(); setSel(id); },
-    className: cn("cursor-pointer transition-colors", live.pressed.has(id) ? "fill-[var(--active)]" : sel === id ? "fill-primary/40" : "fill-[var(--header2)] hover:fill-primary/25"),
-    stroke: sel === id ? "var(--primary)" : "currentColor", strokeWidth: sel === id ? 3 : 1.5,
+    className: cn("cursor-pointer transition-colors hover:brightness-150", live.pressed.has(id) ? "!fill-[var(--active)]" : sel === id && "!fill-primary/40"),
+    fill: "var(--xbox-part)",
+    stroke: sel === id ? "var(--primary)" : "var(--xbox-shell-hi)", strokeWidth: sel === id ? 3 : 1.5,
     role: "button", "aria-label": XBOX_INPUTS.find((i) => i.id === id)?.label,
   });
   const txt = (x: number, y: number, t: string, s = 16) => <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={s} fontWeight={700} fill="currentColor" pointerEvents="none">{t}</text>;
@@ -54,34 +55,50 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className="ml-auto flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
         <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded bg-header2"><X className="h-5 w-5" /></button>
       </div>
-      <svg viewBox="0 0 600 340" className="w-full text-foreground">
-        {/* Bumpers & triggers */}
-        <path d="M110 40 h90 v26 h-110 z" {...part("LT")} /><path d="M400 40 h90 l20 26 h-110 z" {...part("RT")} />
-        {txt(150, 53, `LT${live.lt ? ` ${Math.round(live.lt * 100)}%` : ""}`, 13)}{txt(450, 53, `RT${live.rt ? ` ${Math.round(live.rt * 100)}%` : ""}`, 13)}
-        <path d="M80 72 h140 v18 h-150 z" {...part("LB")} /><path d="M380 72 h140 l10 18 h-150 z" {...part("RB")} />
-        {txt(150, 81, "LB", 12)}{txt(450, 81, "RB", 12)}
-        {/* Body */}
-        <path d="M120 95 C40 95 20 200 30 270 C40 330 100 330 130 290 L180 235 H420 L470 290 C500 330 560 330 570 270 C580 200 560 95 480 95 Z" fill="var(--header1)" stroke="currentColor" strokeWidth={2} />
+      <svg viewBox="0 0 600 380" className="w-full text-foreground">
+        <defs>
+          <radialGradient id="xb-shell" cx="50%" cy="25%" r="80%"><stop offset="0" stopColor="var(--xbox-shell-hi)" /><stop offset="1" stopColor="var(--xbox-shell)" /></radialGradient>
+          <radialGradient id="xb-part" cx="40%" cy="30%" r="70%"><stop offset="0" stopColor="var(--xbox-part-hi)" /><stop offset="1" stopColor="var(--xbox-part)" /></radialGradient>
+        </defs>
+        {/* Triggers & bumpers peeking above the shell */}
+        <path d="M118 62 Q130 30 190 30 Q215 30 222 58 Z" {...part("LT")} />
+        <path d="M482 62 Q470 30 410 30 Q385 30 378 58 Z" {...part("RT")} />
+        {txt(170, 46, `LT${live.lt ? ` ${Math.round(live.lt * 100)}%` : ""}`, 12)}{txt(430, 46, `RT${live.rt ? ` ${Math.round(live.rt * 100)}%` : ""}`, 12)}
+        <path d="M92 92 Q110 58 190 56 Q232 56 246 74 L240 86 Q190 74 120 98 Z" {...part("LB")} />
+        <path d="M508 92 Q490 58 410 56 Q368 56 354 74 L360 86 Q410 74 480 98 Z" {...part("RB")} />
+        {txt(150, 68, "LB", 11)}{txt(450, 68, "RB", 11)}
+        {/* Shell */}
+        <path d="M300 80 C360 80 400 72 450 76 C520 82 548 120 562 190 C578 270 588 330 548 350 C510 368 478 330 452 296 C436 276 420 268 396 268 L204 268 C180 268 164 276 148 296 C122 330 90 368 52 350 C12 330 22 270 38 190 C52 120 80 82 150 76 C200 72 240 80 300 80 Z"
+          fill="url(#xb-shell)" stroke="var(--xbox-shell-hi)" strokeWidth={2} />
+        {/* Xbox button */}
+        <circle cx={300} cy={112} r={20} {...part("XBOX")} fill="url(#xb-part)" />
+        <g pointerEvents="none" stroke="currentColor" strokeWidth={3} fill="none" strokeLinecap="round"><circle cx={300} cy={112} r={10} /><path d="M293 105 L307 119 M307 105 L293 119" /></g>
+        {/* View / Menu / Share */}
+        <circle cx={262} cy={160} r={11} {...part("VIEW")} fill="url(#xb-part)" />{txt(262, 160, "⧉", 10)}
+        <circle cx={338} cy={160} r={11} {...part("MENU")} fill="url(#xb-part)" />{txt(338, 160, "≡", 12)}
+        <rect x={288} y={184} width={24} height={14} rx={6} {...part("SHARE")} fill="url(#xb-part)" />{txt(300, 191, "⇪", 9)}
         {/* Left stick */}
-        <circle cx={150} cy={160} r={38} {...part("LS")} />
-        <circle cx={150 + live.ls[0] * 18} cy={160 + live.ls[1] * 18} r={22} {...part("L3")} />{txt(150 + live.ls[0] * 18, 160 + live.ls[1] * 18, "L3", 11)}
-        {/* Right stick */}
-        <circle cx={380} cy={230} r={36} {...part("RS")} />
-        <circle cx={380 + live.rs[0] * 18} cy={230 + live.rs[1] * 18} r={21} {...part("R3")} />{txt(380 + live.rs[0] * 18, 230 + live.rs[1] * 18, "R3", 11)}
+        <circle cx={168} cy={155} r={42} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
+        <circle cx={168} cy={155} r={36} {...part("LS")} fill="url(#xb-part)" />
+        <circle cx={168 + live.ls[0] * 16} cy={155 + live.ls[1] * 16} r={24} {...part("L3")} fill="var(--xbox-part)" />{txt(168 + live.ls[0] * 16, 155 + live.ls[1] * 16, "L3", 10)}
         {/* D-pad */}
-        <rect x={207} y={190} width={26} height={30} rx={4} {...part("UP")} /><rect x={207} y={246} width={26} height={30} rx={4} {...part("DOWN")} />
-        <rect x={175} y={220} width={32} height={26} rx={4} {...part("LEFT")} /><rect x={233} y={220} width={32} height={26} rx={4} {...part("RIGHT")} />
-        {txt(220, 205, "▲", 11)}{txt(220, 261, "▼", 11)}{txt(191, 233, "◀", 11)}{txt(249, 233, "▶", 11)}
-        {/* Face buttons */}
-        <circle cx={450} cy={125} r={18} {...part("Y")} />{txt(450, 125, "Y")}
-        <circle cx={415} cy={160} r={18} {...part("X")} />{txt(415, 160, "X")}
-        <circle cx={485} cy={160} r={18} {...part("B")} />{txt(485, 160, "B")}
-        <circle cx={450} cy={195} r={18} {...part("A")} />{txt(450, 195, "A")}
-        {/* Center */}
-        <circle cx={300} cy={118} r={20} {...part("XBOX")} />{txt(300, 118, "⊗", 18)}
-        <circle cx={255} cy={160} r={12} {...part("VIEW")} />{txt(255, 160, "⧉", 11)}
-        <circle cx={345} cy={160} r={12} {...part("MENU")} />{txt(345, 160, "≡", 13)}
-        <rect x={290} y={170} width={20} height={12} rx={4} {...part("SHARE")} />
+        <circle cx={228} cy={238} r={40} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
+        <rect x={216} y={204} width={24} height={26} rx={3} {...part("UP")} fill="url(#xb-part)" />
+        <rect x={216} y={246} width={24} height={26} rx={3} {...part("DOWN")} fill="url(#xb-part)" />
+        <rect x={194} y={226} width={26} height={24} rx={3} {...part("LEFT")} fill="url(#xb-part)" />
+        <rect x={236} y={226} width={26} height={24} rx={3} {...part("RIGHT")} fill="url(#xb-part)" />
+        {txt(228, 216, "▲", 9)}{txt(228, 260, "▼", 9)}{txt(206, 238, "◀", 9)}{txt(250, 238, "▶", 9)}
+        {/* Right stick */}
+        <circle cx={372} cy={238} r={40} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
+        <circle cx={372} cy={238} r={34} {...part("RS")} fill="url(#xb-part)" />
+        <circle cx={372 + live.rs[0] * 16} cy={238 + live.rs[1] * 16} r={23} {...part("R3")} fill="var(--xbox-part)" />{txt(372 + live.rs[0] * 16, 238 + live.rs[1] * 16, "R3", 10)}
+        {/* Face buttons with Xbox colors */}
+        {([["Y", 432, 118, "--xbox-y"], ["X", 398, 152, "--xbox-x"], ["B", 466, 152, "--xbox-b"], ["A", 432, 186, "--xbox-a"]] as const).map(([id, x, y, c]) => (
+          <g key={id}>
+            <circle cx={x} cy={y} r={18} {...part(id)} fill="url(#xb-part)" />
+            <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={19} fontWeight={800} fill={`var(${c})`} pointerEvents="none">{id}</text>
+          </g>
+        ))}
       </svg>
       <div className="mt-2 grid grid-cols-[1fr_1.3fr] gap-3">
         <div className="max-h-[230px] overflow-y-auto rounded border border-header2">

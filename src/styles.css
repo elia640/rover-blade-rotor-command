@@ -475,3 +475,15 @@
 @media (prefers-reduced-motion: reduce) {
   .c2-feed { animation: none; transform: scale(1.04); }
 }
+
+/* Xbox controller drawing (real controller look) */
+:root {
+  --xbox-shell: oklch(0.27 0.004 260);
+  --xbox-shell-hi: oklch(0.36 0.004 260);
+  --xbox-part: oklch(0.2 0.003 260);
+  --xbox-part-hi: oklch(0.3 0.004 260);
+  --xbox-a: oklch(0.72 0.19 145);
+  --xbox-b: oklch(0.62 0.22 25);
+  --xbox-x: oklch(0.62 0.18 250);
+  --xbox-y: oklch(0.85 0.17 95);
+}
