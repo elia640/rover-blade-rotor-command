@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, RotateCcw, Gamepad2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { assign, DEFAULT_MAPPING, loadMapping, PLATFORM_ACTIONS, saveMapping, XBOX_INPUTS, type XboxInput, type XboxMapping } from "./xboxMapping";
+import { assign, comboKey, keyLabel, DEFAULT_MAPPING, loadMapping, PLATFORM_ACTIONS, saveMapping, XBOX_INPUTS, type XboxInput, type XboxMapping } from "./xboxMapping";
 
 type Live = { pressed: Set<XboxInput>; ls: [number, number]; rs: [number, number]; lt: number; rt: number; connected: string | null };
 const EMPTY: Live = { pressed: new Set(), ls: [0, 0], rs: [0, 0], lt: 0, rt: 0, connected: null };
@@ -31,20 +31,29 @@ function useGamepad(): Live {
 
 export function XboxController({ onClose }: { onClose: () => void }) {
   const [mapping, setMapping] = useState<XboxMapping>(DEFAULT_MAPPING);
-  const [sel, setSel] = useState<XboxInput>("LS");
+  const [sel, setSel] = useState<string>("LS");
+  const [combo, setCombo] = useState(false);
+  const [first, setFirst] = useState<XboxInput | null>(null);
+  const pick = (id: XboxInput) => {
+    if (!combo) return setSel(id);
+    if (!first) { setFirst(id); setSel(id); return; }
+    if (first !== id) setSel(comboKey(first, id));
+    setFirst(null); setCombo(false);
+  };
+  const selParts = sel.split("+");
   const live = useGamepad();
   useEffect(() => setMapping(loadMapping()), []);
   const update = (m: XboxMapping) => { setMapping(m); saveMapping(m); };
 
   const part = (id: XboxInput) => ({
-    onClick: (e: React.MouseEvent) => { e.stopPropagation(); setSel(id); },
-    className: cn("cursor-pointer transition-colors hover:brightness-150", live.pressed.has(id) ? "!fill-[var(--active)]" : sel === id && "!fill-primary/40"),
+    onClick: (e: React.MouseEvent) => { e.stopPropagation(); pick(id); },
+    className: cn("cursor-pointer transition-colors hover:brightness-150", live.pressed.has(id) ? "!fill-[var(--active)]" : selParts.includes(id) && "!fill-primary/40"),
     fill: "var(--xbox-part)",
-    stroke: sel === id ? "var(--primary)" : "var(--xbox-shell-hi)", strokeWidth: sel === id ? 3 : 1.5,
+    stroke: selParts.includes(id) ? "var(--primary)" : "var(--xbox-shell-hi)", strokeWidth: selParts.includes(id) ? 3 : 1.5,
     role: "button", "aria-label": XBOX_INPUTS.find((i) => i.id === id)?.label,
   });
   const txt = (x: number, y: number, t: string, s = 16) => <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={s} fontWeight={700} fill="currentColor" pointerEvents="none">{t}</text>;
-  const selInfo = XBOX_INPUTS.find((i) => i.id === sel)!;
+  const combos = Object.keys(mapping).filter((k) => k.includes("+"));
 
   return (
     <div className="w-[640px] rounded-lg border-2 border-header1 bg-panel p-3 text-foreground shadow-2xl">
@@ -52,7 +61,8 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <Gamepad2 className="h-6 w-6 text-primary" />
         <b className="text-base">Xbox controller</b>
         <span className={cn("ml-2 rounded px-2 py-0.5 text-xs", live.connected ? "bg-[var(--active)]" : "bg-header2 text-muted-foreground")}>{live.connected ? "Connected" : "Not connected"}</span>
-        <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className="ml-auto flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
+        <button type="button" aria-pressed={combo} onClick={() => { setCombo(!combo); setFirst(null); }} className={cn("ml-auto flex h-11 items-center rounded px-3 text-sm", combo ? "bg-[var(--active)]" : "bg-header2")}>{combo ? (first ? "Pick 2nd button" : "Pick 1st button") : "Combine 2 buttons"}</button>
+        <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className=" flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
         <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded bg-header2"><X className="h-5 w-5" /></button>
       </div>
       <svg viewBox="0 0 600 380" className="w-full text-foreground">
@@ -103,14 +113,20 @@ export function XboxController({ onClose }: { onClose: () => void }) {
       <div className="mt-2 grid grid-cols-[1fr_1.3fr] gap-3">
         <div className="max-h-[230px] overflow-y-auto rounded border border-header2">
           {XBOX_INPUTS.map((i) => (
-            <button key={i.id} type="button" onClick={() => setSel(i.id)}
+            <button key={i.id} type="button" onClick={() => pick(i.id)}
               className={cn("flex min-h-[36px] w-full items-center justify-between gap-2 border-b border-header2 px-2 text-left text-xs", sel === i.id && "bg-primary/20", live.pressed.has(i.id) && "bg-[var(--active)]")}>
               <span className="font-bold">{i.label}</span><span className={cn("truncate", !mapping[i.id] && "text-muted-foreground")}>{mapping[i.id] ?? "—"}</span>
             </button>
           ))}
+          {combos.map((k) => (
+            <button key={k} type="button" onClick={() => setSel(k)}
+              className={cn("flex min-h-[36px] w-full items-center justify-between gap-2 border-b border-header2 px-2 text-left text-xs", sel === k && "bg-primary/20")}>
+              <span className="font-bold">{keyLabel(k)}</span><span className="truncate">{mapping[k]}</span>
+            </button>
+          ))}
         </div>
         <div className="rounded border border-header2 p-2">
-          <div className="mb-1 text-sm">Role for <b className="text-primary">{selInfo.label}</b></div>
+          <div className="mb-1 text-sm">Role for <b className="text-primary">{keyLabel(sel)}</b></div>
           <div className="max-h-[200px] overflow-y-auto">
             <button type="button" onClick={() => update(assign(mapping, sel, ""))} className={cn("mb-1 h-9 w-full rounded px-2 text-left text-xs", !mapping[sel] ? "bg-[var(--active)]" : "bg-header2")}>No role</button>
             {PLATFORM_ACTIONS.map((g) => (

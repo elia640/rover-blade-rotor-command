@@ -16,31 +16,38 @@ export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axe
 ];
 
 export const PLATFORM_ACTIONS: { group: string; items: string[] }[] = [
-  { group: "Driving", items: ["Drive forward / reverse", "Steering left / right", "Throttle", "Brake", "Parking brake (P)", "Gear up", "Gear down", "AUTO mode", "Joystick mode"] },
-  { group: "Blade", items: ["Blade up / down", "Blade up", "Blade down", "Tilt", "Tilt direction toggle", "Float Blade", "Select Blade"] },
-  { group: "Riper", items: ["Riper up / down", "Riper up", "Riper down", "Select Riper"] },
-  { group: "Camera", items: ["POP pan / tilt", "Zoom in", "Zoom out", "Day / thermal", "Polarity", "Camera Home", "Next camera", "Previous camera"] },
-  { group: "Signals", items: ["Horn", "Lights all on / off", "Quiet mode", "Vehicle PA (hold)"] },
-  { group: "System", items: ["Lock / unlock controls", "Take control", "Emergency stop", "Hide telemetry"] },
+  { group: "Gears", items: ["Forward gear (D)", "Reverse gear (R)", "Neutral (N)", "Park (P)", "Gear up 1/2/3", "Gear down 1/2/3"] },
+  { group: "Driving", items: ["Steer right", "Steer left", "Parking brake"] },
+  { group: "Implements", items: ["Lock / unlock Blade/Riper", "Control Blade / Riper / POP camera"] },
+  { group: "Cameras", items: ["Front camera", "Rear camera", "Right camera", "Left camera", "All cameras"] },
+  { group: "Signals", items: ["Horn"] },
 ];
 
-export type XboxMapping = Partial<Record<XboxInput, string>>;
+/** Key is a single input ("A") or a two-button combo ("LB+A", sorted by input order). */
+export type XboxMapping = Partial<Record<string, string>>;
+
+export const comboKey = (a: XboxInput, b: XboxInput) => {
+  const order = XBOX_INPUTS.map((i) => i.id);
+  return [a, b].sort((x, y) => order.indexOf(x) - order.indexOf(y)).join("+");
+};
+export const keyLabel = (key: string) =>
+  key.split("+").map((k) => XBOX_INPUTS.find((i) => i.id === k)?.label ?? k).join(" + ");
 
 export const DEFAULT_MAPPING: XboxMapping = {
-  LS: "Drive forward / reverse", RS: "Blade up / down", LT: "Brake", RT: "Throttle",
-  LB: "Gear down", RB: "Gear up", A: "Select Blade", B: "Select Riper", X: "Float Blade", Y: "Tilt direction toggle",
-  UP: "Zoom in", DOWN: "Zoom out", LEFT: "Previous camera", RIGHT: "Next camera",
-  L3: "Horn", R3: "Camera Home", VIEW: "Lock / unlock controls", MENU: "Parking brake (P)", XBOX: "Emergency stop",
+  LS: "Steer left", RS: "Control Blade / Riper / POP camera", RB: "Gear up 1/2/3", LB: "Gear down 1/2/3",
+  A: "Forward gear (D)", B: "Reverse gear (R)", X: "Neutral (N)", Y: "Park (P)",
+  UP: "Front camera", DOWN: "Rear camera", LEFT: "Left camera", RIGHT: "Right camera",
+  L3: "Horn", MENU: "Parking brake", VIEW: "Lock / unlock Blade/Riper", "LB+RB": "All cameras",
 };
 
-const KEY = "xbox-mapping-v1";
+const KEY = "xbox-mapping-v2";
 export function loadMapping(): XboxMapping {
   try { const s = localStorage.getItem(KEY); return s ? { ...JSON.parse(s) } : { ...DEFAULT_MAPPING }; } catch { return { ...DEFAULT_MAPPING }; }
 }
 export function saveMapping(m: XboxMapping) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* ignore */ } }
 
 /** Assign an action to an input; empty string clears it. */
-export function assign(m: XboxMapping, input: XboxInput, action: string): XboxMapping {
+export function assign(m: XboxMapping, input: string, action: string): XboxMapping {
   const next = { ...m };
   if (action) next[input] = action; else delete next[input];
   return next;
