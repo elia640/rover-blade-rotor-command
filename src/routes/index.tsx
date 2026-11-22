@@ -14,6 +14,7 @@ import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
 import { DraggableWindow } from "@/components/teleop/DraggableWindow";
+import { XboxController } from "@/components/teleop/XboxController";
 import { SimulationPanel } from "@/components/teleop/SimulationPanel";
 import { CameraPanel } from "@/components/teleop/CameraPanel";
 import { RotorIcon, IgnitionKeyIcon, D9Icon } from "@/components/teleop/icons";
@@ -107,6 +108,8 @@ function Index() {
   const clock = useClock();
   useEffect(() => applyUiZoom(), []); // keep controls the same physical size on the 2160×1440 screen
   const hAnchor = useRef<HTMLButtonElement>(null);
+  const xboxAnchor = useRef<HTMLButtonElement>(null);
+  const [xboxOpen, setXboxOpen] = useState(false);
   const [mode, setMode] = useState<ImplementMode>(null);
   const [locked, setLocked] = useState(true);
   const [hudMin, setHudMin] = useState(false);
@@ -216,6 +219,7 @@ function Index() {
         <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
         <ScreenMenu screen={screen} onChange={setScreen} />
         <button className="ml-3 flex h-11 w-11 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
+        <button ref={xboxAnchor} type="button" aria-label="Xbox controller" aria-pressed={xboxOpen} onClick={() => setXboxOpen((o) => !o)} className={cn("ml-3 flex h-11 w-11 items-center justify-center rounded-sm", xboxOpen ? "bg-[var(--active)]" : "bg-header1")}><Gamepad2 className="h-6 w-6" /></button>
         <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
           {clock}
         </div>
@@ -395,6 +399,7 @@ function Index() {
         <span>Lat: 32.003445, Lon: 34.911998</span>
       </footer>
       </div>
+      {xboxOpen && <div className="relative z-50"><DraggableWindow anchor={xboxAnchor} label="Xbox controller window"><XboxController onClose={() => setXboxOpen(false)} /></DraggableWindow></div>}
     </div>
   );
 }
