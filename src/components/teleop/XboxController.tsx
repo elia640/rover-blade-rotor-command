@@ -19,6 +19,11 @@ function useGamepad(): Live {
         const ls: [number, number] = [a(0), a(1)], rs: [number, number] = [a(2), a(3)];
         if (ls[0] || ls[1]) pressed.add("LS");
         if (rs[0] || rs[1]) pressed.add("RS");
+        const dir = (p: "LS" | "RS", [x, y]: [number, number]) => {
+          if (y < -0.5) pressed.add(`${p}_UP`); if (y > 0.5) pressed.add(`${p}_DOWN`);
+          if (x < -0.5) pressed.add(`${p}_LEFT`); if (x > 0.5) pressed.add(`${p}_RIGHT`);
+        };
+        dir("LS", ls); dir("RS", rs);
         setLive({ pressed, ls, rs, lt: gp.buttons[6]?.value ?? 0, rt: gp.buttons[7]?.value ?? 0, connected: gp.id });
       } else setLive((l) => (l.connected ? EMPTY : l));
       id = requestAnimationFrame(tick);
@@ -91,6 +96,13 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <circle cx={168} cy={155} r={42} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
         <circle cx={168} cy={155} r={36} {...part("LS")} fill="url(#xb-part)" />
         <circle cx={168 + live.ls[0] * 16} cy={155 + live.ls[1] * 16} r={24} {...part("L3")} fill="var(--xbox-part)" />{txt(168 + live.ls[0] * 16, 155 + live.ls[1] * 16, "L3", 10)}
+        {([["LS", 168, 155, 50], ["RS", 372, 238, 48]] as const).map(([st, cx, cy, r]) => (
+          <g key={st}>
+            {([["UP", 0, -1, "▲"], ["DOWN", 0, 1, "▼"], ["LEFT", -1, 0, "◀"], ["RIGHT", 1, 0, "▶"]] as const).map(([d, dx, dy, t]) => (
+              <g key={d}><circle cx={cx + dx * r} cy={cy + dy * r} r={9} {...part(`${st}_${d}` as XboxInput)} />{txt(cx + dx * r, cy + dy * r, t, 8)}</g>
+            ))}
+          </g>
+        ))}
         {/* D-pad */}
         <circle cx={228} cy={238} r={40} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
         <rect x={216} y={204} width={24} height={26} rx={3} {...part("UP")} fill="url(#xb-part)" />

@@ -1,10 +1,14 @@
 /** Xbox controller inputs and the platform actions they can be assigned to. Browser-safe. */
 export type XboxInput =
-  | "LS" | "RS" | "L3" | "R3" | "LT" | "RT" | "LB" | "RB"
+  | "LS" | "RS" | "LS_UP" | "LS_DOWN" | "LS_LEFT" | "LS_RIGHT" | "RS_UP" | "RS_DOWN" | "RS_LEFT" | "RS_RIGHT" | "L3" | "R3" | "LT" | "RT" | "LB" | "RB"
   | "UP" | "DOWN" | "LEFT" | "RIGHT" | "A" | "B" | "X" | "Y" | "VIEW" | "MENU" | "SHARE" | "XBOX";
 
 export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axesL" | "axesR" }[] = [
   { id: "LS", label: "Left stick", gamepad: "axesL" }, { id: "RS", label: "Right stick", gamepad: "axesR" },
+  { id: "LS_UP", label: "Left stick up", gamepad: "axesL" }, { id: "LS_DOWN", label: "Left stick down", gamepad: "axesL" },
+  { id: "LS_LEFT", label: "Left stick left", gamepad: "axesL" }, { id: "LS_RIGHT", label: "Left stick right", gamepad: "axesL" },
+  { id: "RS_UP", label: "Right stick up", gamepad: "axesR" }, { id: "RS_DOWN", label: "Right stick down", gamepad: "axesR" },
+  { id: "RS_LEFT", label: "Right stick left", gamepad: "axesR" }, { id: "RS_RIGHT", label: "Right stick right", gamepad: "axesR" },
   { id: "L3", label: "Left stick press (L3)", gamepad: 10 }, { id: "R3", label: "Right stick press (R3)", gamepad: 11 },
   { id: "LT", label: "Left trigger (LT)", gamepad: 6 }, { id: "RT", label: "Right trigger (RT)", gamepad: 7 },
   { id: "LB", label: "Left bumper (LB)", gamepad: 4 }, { id: "RB", label: "Right bumper (RB)", gamepad: 5 },
@@ -34,13 +38,13 @@ export const keyLabel = (key: string) =>
   key.split("+").map((k) => XBOX_INPUTS.find((i) => i.id === k)?.label ?? k).join(" + ");
 
 export const DEFAULT_MAPPING: XboxMapping = {
-  LS: "Steer left", RS: "Control Blade / Riper / POP camera", RB: "Gear up 1/2/3", LB: "Gear down 1/2/3",
-  A: "Forward gear (D)", B: "Reverse gear (R)", X: "Neutral (N)", Y: "Park (P)",
+  LS_LEFT: "Steer left", LS_RIGHT: "Steer right", LS_UP: "Forward gear (D)", LS_DOWN: "Reverse gear (R)", RS: "Control Blade / Riper / POP camera", RB: "Gear up 1/2/3", LB: "Gear down 1/2/3",
+   X: "Neutral (N)", Y: "Park (P)",
   UP: "Front camera", DOWN: "Rear camera", LEFT: "Left camera", RIGHT: "Right camera",
   L3: "Horn", MENU: "Parking brake", VIEW: "Lock / unlock Blade/Riper", "LB+RB": "All cameras",
 };
 
-const KEY = "xbox-mapping-v2";
+const KEY = "xbox-mapping-v3";
 export function loadMapping(): XboxMapping {
   try { const s = localStorage.getItem(KEY); return s ? { ...JSON.parse(s) } : { ...DEFAULT_MAPPING }; } catch { return { ...DEFAULT_MAPPING }; }
 }
