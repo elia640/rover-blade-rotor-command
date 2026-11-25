@@ -21,7 +21,7 @@ export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axe
 
 export const PLATFORM_ACTIONS: { group: string; items: string[] }[] = [
   { group: "Gears", items: ["Forward gear (D)", "Reverse gear (R)", "Neutral (N)", "Park (P)", "Gear up 1/2/3", "Gear down 1/2/3"] },
-  { group: "Driving", items: ["Steer right", "Steer left", "Parking brake"] },
+  { group: "Driving", items: ["Steer right", "Steer left", "Parking brake", "Brake", "Throttle"] },
   { group: "Implements", items: ["Lock / unlock Blade/Riper", "Control Blade / Riper / POP camera"] },
   { group: "Cameras", items: ["Front camera", "Rear camera", "Right camera", "Left camera", "All cameras"] },
   { group: "Signals", items: ["Horn"] },
@@ -38,15 +38,26 @@ export const keyLabel = (key: string) =>
   key.split("+").map((k) => XBOX_INPUTS.find((i) => i.id === k)?.label ?? k).join(" + ");
 
 export const DEFAULT_MAPPING: XboxMapping = {
+  LT: "Brake", RT: "Throttle",
   LS_LEFT: "Steer left", LS_RIGHT: "Steer right", LS_UP: "Forward gear (D)", LS_DOWN: "Reverse gear (R)", RS: "Control Blade / Riper / POP camera", RB: "Gear up 1/2/3", LB: "Gear down 1/2/3",
    X: "Neutral (N)", Y: "Park (P)",
   UP: "Front camera", DOWN: "Rear camera", LEFT: "Left camera", RIGHT: "Right camera",
   L3: "Horn", MENU: "Parking brake", VIEW: "Lock / unlock Blade/Riper", "LB+RB": "All cameras",
 };
 
-const KEY = "xbox-mapping-v3";
+const KEY = "xbox-mapping-v4";
+const LEGACY_KEY = "xbox-mapping-v3";
 export function loadMapping(): XboxMapping {
-  try { const s = localStorage.getItem(KEY); return s ? { ...JSON.parse(s) } : { ...DEFAULT_MAPPING }; } catch { return { ...DEFAULT_MAPPING }; }
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved) return { ...JSON.parse(saved) };
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    const mapping: XboxMapping = legacy
+      ? { ...JSON.parse(legacy), LT: "Brake", RT: "Throttle" }
+      : { ...DEFAULT_MAPPING };
+    saveMapping(mapping);
+    return mapping;
+  } catch { return { ...DEFAULT_MAPPING }; }
 }
 export function saveMapping(m: XboxMapping) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* ignore */ } }
 
