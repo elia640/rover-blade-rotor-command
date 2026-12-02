@@ -22,9 +22,9 @@ export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axe
 
 export const PLATFORM_ACTIONS: { group: string; items: string[] }[] = [
   { group: "Gears", items: ["Forward gear (D)", "Reverse gear (R)", "Neutral (N)", "Park (P)", "Gear up 1/2/3", "Gear down 1/2/3"] },
-  { group: "Driving", items: ["Steer right", "Steer left", "Parking brake", "Brake", "Throttle"] },
+  { group: "Driving", items: ["Steer right", "Steer left", "Parking brake", "Brake", "Throttle", "STOP"] },
   { group: "Implements", items: ["Lock / unlock Blade/Riper", "Control Blade / Riper / POP camera", "PITCH"] },
-  { group: "Cameras", items: ["Front camera", "Rear camera", "Right camera", "Left camera", "All cameras"] },
+  { group: "Cameras", items: ["Front camera", "Rear camera", "Right camera", "Left camera", "All cameras", "ZOOM IN", "ZOOM OUT"] },
   { group: "Signals", items: ["Horn"] },
 ];
 

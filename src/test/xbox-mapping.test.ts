@@ -52,6 +52,16 @@ describe("Xbox trigger assignments", () => {
 describe("Xbox TO and AUTO profiles", () => {
   beforeEach(() => localStorage.clear());
 
+  it.each(["ZOOM IN", "ZOOM OUT", "STOP"])("supports and persists %s in both Xbox modes", (action) => {
+    expect(PLATFORM_ACTIONS.flatMap((group) => group.items)).toContain(action);
+    const profiles = assignProfile(assignProfile(defaultProfiles(), "TO", "A", action), "AUTO", comboKey("LB", "RB", "CENTER"), action);
+    saveProfiles(profiles);
+    expect(loadProfiles().TO["A"]).toBe(action);
+    expect(loadProfiles().AUTO["LB+RB+CENTER"]).toBe(action);
+    expect(loadProfiles().TO["LT"]).toBe("Brake");
+    expect(loadProfiles().AUTO["RT"]).toBe("Throttle");
+  });
+
   it("allows assigning blade PITCH in either Xbox profile without changing defaults", () => {
     expect(PLATFORM_ACTIONS.find((group) => group.group === "Implements")?.items).toContain("PITCH");
     const profiles = assignProfile(assignProfile(defaultProfiles(), "TO", "RS_UP", "PITCH"), "AUTO", comboKey("LB", "RB"), "PITCH");
