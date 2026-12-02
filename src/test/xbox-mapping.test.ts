@@ -52,7 +52,7 @@ describe("Xbox trigger assignments", () => {
 describe("Xbox TO and AUTO profiles", () => {
   beforeEach(() => localStorage.clear());
 
-  it.each(["ZOOM IN", "ZOOM OUT", "STOP", "Day / Night camera", "4 cameras"])("supports and persists %s in both Xbox modes", (action) => {
+  it.each(["ZOOM IN", "ZOOM OUT", "STOP", "PAUSE", "PLAY", "Day / Night camera", "4 cameras"])("supports and persists %s in both Xbox modes", (action) => {
     expect(PLATFORM_ACTIONS.flatMap((group) => group.items)).toContain(action);
     const profiles = assignProfile(assignProfile(defaultProfiles(), "TO", "A", action), "AUTO", comboKey("LB", "RB", "CENTER"), action);
     saveProfiles(profiles);
