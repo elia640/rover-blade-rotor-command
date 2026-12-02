@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { assign, assignProfile, comboKey, defaultProfiles, DEFAULT_MAPPING, loadMapping, loadProfiles, resetProfile, saveMapping, saveProfiles, XBOX_INPUTS } from "@/components/teleop/xboxMapping";
+import { assign, assignProfile, comboKey, defaultProfiles, DEFAULT_MAPPING, loadMapping, loadProfiles, PLATFORM_ACTIONS, resetProfile, saveMapping, saveProfiles, XBOX_INPUTS } from "@/components/teleop/xboxMapping";
 
 describe("Xbox trigger assignments", () => {
   beforeEach(() => localStorage.clear());
@@ -51,6 +51,16 @@ describe("Xbox trigger assignments", () => {
 
 describe("Xbox TO and AUTO profiles", () => {
   beforeEach(() => localStorage.clear());
+
+  it("allows assigning blade PITCH in either Xbox profile without changing defaults", () => {
+    expect(PLATFORM_ACTIONS.find((group) => group.group === "Implements")?.items).toContain("PITCH");
+    const profiles = assignProfile(assignProfile(defaultProfiles(), "TO", "RS_UP", "PITCH"), "AUTO", comboKey("LB", "RB"), "PITCH");
+    saveProfiles(profiles);
+    expect(loadProfiles().TO["RS_UP"]).toBe("PITCH");
+    expect(loadProfiles().AUTO["LB+RB"]).toBe("PITCH");
+    expect(DEFAULT_MAPPING["RS_UP"]).toBeUndefined();
+    expect(DEFAULT_MAPPING["LB+RB"]).toBe("All cameras");
+  });
 
   it("assigns different commands to the same input in TO and AUTO", () => {
     const to = assignProfile(defaultProfiles(), "TO", "A", "Horn");
