@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { X, RotateCcw, Gamepad2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { assign, comboKey, keyLabel, DEFAULT_MAPPING, loadMapping, PLATFORM_ACTIONS, saveMapping, XBOX_INPUTS, type XboxInput, type XboxMapping } from "./xboxMapping";
+import { assignProfile, comboKey, keyLabel, defaultProfiles, loadProfiles, PLATFORM_ACTIONS, resetProfile, saveProfiles, XBOX_INPUTS, type XboxInput, type XboxMode, type XboxProfiles } from "./xboxMapping";
 
 type Live = { pressed: Set<XboxInput>; ls: [number, number]; rs: [number, number]; lt: number; rt: number; connected: string | null };
 const EMPTY: Live = { pressed: new Set(), ls: [0, 0], rs: [0, 0], lt: 0, rt: 0, connected: null };
@@ -36,7 +36,9 @@ function useGamepad(): Live {
 }
 
 export function XboxController({ onClose }: { onClose: () => void }) {
-  const [mapping, setMapping] = useState<XboxMapping>(DEFAULT_MAPPING);
+  const [profiles, setProfiles] = useState<XboxProfiles>(defaultProfiles);
+  const [mode, setMode] = useState<XboxMode>("TO");
+  const mapping = profiles[mode];
   const [sel, setSel] = useState<string>("LS");
   const [comboSize, setComboSize] = useState<2 | 3 | null>(null);
   const [pending, setPending] = useState<XboxInput[]>([]);
@@ -53,8 +55,8 @@ export function XboxController({ onClose }: { onClose: () => void }) {
   const startCombo = (size: 2 | 3) => { setPending([]); setComboSize(comboSize === size ? null : size); };
   const selParts = sel.split("+");
   const live = useGamepad();
-  useEffect(() => setMapping(loadMapping()), []);
-  const update = (m: XboxMapping) => { setMapping(m); saveMapping(m); };
+  useEffect(() => setProfiles(loadProfiles()), []);
+  const update = (next: XboxProfiles) => { setProfiles(next); saveProfiles(next); };
 
   const part = (id: XboxInput) => ({
     onClick: (e: React.MouseEvent) => { e.stopPropagation(); pick(id); },
@@ -72,8 +74,17 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <Gamepad2 className="h-6 w-6 text-primary" />
         <b className="text-base">Xbox controller</b>
         <span className={cn("ml-2 rounded px-2 py-0.5 text-xs", live.connected ? "bg-[var(--active)]" : "bg-header2 text-muted-foreground")}>{live.connected ? "Connected" : "Not connected"}</span>
-        <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className="ml-auto flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
+        <Button type="button" variant="secondary" onClick={() => update(resetProfile(profiles, mode))} className="ml-auto h-11 gap-1 bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</Button>
         <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded bg-header2"><X className="h-5 w-5" /></button>
+      </div>
+      <div role="group" aria-label="Xbox control mode" className="mb-2 flex items-center gap-2">
+        {(["TO", "AUTO"] as const).map((value) => (
+          <Button key={value} type="button" aria-pressed={mode === value} variant="secondary"
+            onClick={() => { setMode(value); setPending([]); setComboSize(null); }}
+            className={cn("h-11 min-w-20", mode === value ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-header2")}>
+            {value}
+          </Button>
+        ))}
       </div>
       <div className="mb-2 flex items-center gap-2">
         {([2, 3] as const).map((size) => (
@@ -152,15 +163,15 @@ export function XboxController({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className="rounded border border-header2 p-2">
-          <div className="mb-1 text-sm">Role for <b className="text-primary">{keyLabel(sel)}</b></div>
+          <div className="mb-1 text-sm">{mode} · Role for <b className="text-primary">{keyLabel(sel)}</b></div>
           <div className="max-h-[200px] overflow-y-auto">
-            <button type="button" disabled={comboSize !== null} onClick={() => update(assign(mapping, sel, ""))} className={cn("mb-1 h-9 w-full rounded px-2 text-left text-xs disabled:opacity-50", !mapping[sel] ? "bg-[var(--active)]" : "bg-header2")}>No role</button>
+            <button type="button" disabled={comboSize !== null} onClick={() => update(assignProfile(profiles, mode, sel, ""))} className={cn("mb-1 h-9 w-full rounded px-2 text-left text-xs disabled:opacity-50", !mapping[sel] ? "bg-[var(--active)]" : "bg-header2")}>No role</button>
             {PLATFORM_ACTIONS.map((g) => (
               <div key={g.group} className="mb-1">
                 <div className="text-[11px] uppercase text-muted-foreground">{g.group}</div>
                 <div className="grid grid-cols-2 gap-1">
                   {g.items.map((a) => (
-                    <button key={a} type="button" disabled={comboSize !== null} onClick={() => update(assign(mapping, sel, a))}
+                    <button key={a} type="button" disabled={comboSize !== null} onClick={() => update(assignProfile(profiles, mode, sel, a))}
                       className={cn("min-h-9 rounded px-2 text-left text-xs disabled:opacity-50", mapping[sel] === a ? "bg-[var(--active)]" : "bg-header2")}>{a}</button>
                   ))}
                 </div>

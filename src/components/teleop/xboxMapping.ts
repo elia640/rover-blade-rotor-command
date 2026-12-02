@@ -69,3 +69,36 @@ export function assign(m: XboxMapping, input: string, action: string): XboxMappi
   if (action) next[input] = action; else delete next[input];
   return next;
 }
+
+export type XboxMode = "TO" | "AUTO";
+export type XboxProfiles = Record<XboxMode, XboxMapping>;
+const PROFILES_KEY = "xbox-profiles-v1";
+export function defaultProfiles(): XboxProfiles {
+  return { TO: { ...DEFAULT_MAPPING }, AUTO: { ...DEFAULT_MAPPING } };
+}
+export function loadProfiles(): XboxProfiles {
+  try {
+    const saved = localStorage.getItem(PROFILES_KEY);
+    if (saved) {
+      const parsed: unknown = JSON.parse(saved);
+      if (typeof parsed === "object" && parsed !== null && "TO" in parsed && "AUTO" in parsed) {
+        const valid = (value: unknown): value is XboxMapping =>
+          typeof value === "object" && value !== null && !Array.isArray(value) && Object.values(value).every((v) => typeof v === "string");
+        if (valid(parsed.TO) && valid(parsed.AUTO)) return { TO: { ...parsed.TO }, AUTO: { ...parsed.AUTO } };
+      }
+    }
+  } catch { /* Fall back to the existing assignments. */ }
+  const existing = loadMapping();
+  const profiles = { TO: { ...existing }, AUTO: { ...existing } };
+  saveProfiles(profiles);
+  return profiles;
+}
+export function saveProfiles(profiles: XboxProfiles) {
+  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch { /* ignore */ }
+}
+export function assignProfile(profiles: XboxProfiles, mode: XboxMode, input: string, action: string): XboxProfiles {
+  return { ...profiles, [mode]: assign(profiles[mode], input, action) };
+}
+export function resetProfile(profiles: XboxProfiles, mode: XboxMode): XboxProfiles {
+  return { ...profiles, [mode]: { ...DEFAULT_MAPPING } };
+}

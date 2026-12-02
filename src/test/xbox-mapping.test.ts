@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { assign, comboKey, DEFAULT_MAPPING, loadMapping, saveMapping, XBOX_INPUTS } from "@/components/teleop/xboxMapping";
+import { assign, assignProfile, comboKey, defaultProfiles, DEFAULT_MAPPING, loadMapping, loadProfiles, resetProfile, saveMapping, saveProfiles, XBOX_INPUTS } from "@/components/teleop/xboxMapping";
 
 describe("Xbox trigger assignments", () => {
   beforeEach(() => localStorage.clear());
@@ -46,5 +46,48 @@ describe("Xbox trigger assignments", () => {
     saveMapping(assign(mapping, comboKey("CENTER", "LB", "RB"), "All cameras"));
     expect(loadMapping()["CENTER"]).toBe("Horn");
     expect(loadMapping()["LB+RB+CENTER"]).toBe("All cameras");
+  });
+});
+
+describe("Xbox TO and AUTO profiles", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("assigns different commands to the same input in TO and AUTO", () => {
+    const to = assignProfile(defaultProfiles(), "TO", "A", "Horn");
+    const profiles = assignProfile(to, "AUTO", "A", "Parking brake");
+    expect(profiles.TO["A"]).toBe("Horn");
+    expect(profiles.AUTO["A"]).toBe("Parking brake");
+    saveProfiles(profiles);
+    expect(loadProfiles()).toEqual(profiles);
+  });
+
+  it("isolates pair and triple assignments between modes", () => {
+    let profiles = assignProfile(defaultProfiles(), "TO", comboKey("A", "B"), "Horn");
+    profiles = assignProfile(profiles, "AUTO", comboKey("B", "A"), "Park (P)");
+    profiles = assignProfile(profiles, "TO", comboKey("LB", "RB", "CENTER"), "All cameras");
+    profiles = assignProfile(profiles, "AUTO", comboKey("CENTER", "RB", "LB"), "Neutral (N)");
+    expect(profiles.TO["A+B"]).toBe("Horn");
+    expect(profiles.AUTO["A+B"]).toBe("Park (P)");
+    expect(profiles.TO["LB+RB+CENTER"]).toBe("All cameras");
+    expect(profiles.AUTO["LB+RB+CENTER"]).toBe("Neutral (N)");
+  });
+
+  it("preserves existing assignments when creating both profiles", () => {
+    saveMapping({ A: "Horn", LT: "Brake", RT: "Throttle", "LB+RB+A": "All cameras" });
+    const profiles = loadProfiles();
+    expect(profiles.TO).toEqual(loadMapping());
+    expect(profiles.AUTO).toEqual(loadMapping());
+    const changed = assignProfile(profiles, "AUTO", "A", "Neutral (N)");
+    expect(changed.TO["A"]).toBe("Horn");
+  });
+
+  it("clears and resets only the selected profile", () => {
+    const profiles = assignProfile(assignProfile(defaultProfiles(), "TO", "LT", "Horn"), "AUTO", "LT", "Park (P)");
+    const cleared = assignProfile(profiles, "AUTO", "LT", "");
+    expect(cleared.AUTO["LT"]).toBeUndefined();
+    expect(cleared.TO["LT"]).toBe("Horn");
+    const reset = resetProfile(profiles, "AUTO");
+    expect(reset.AUTO["LT"]).toBe("Brake");
+    expect(reset.TO["LT"]).toBe("Horn");
   });
 });

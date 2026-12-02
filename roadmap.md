@@ -35,3 +35,4 @@
 - [x] Add double-tap expanded views for Location, System status, Platform status, lights, Blade and Riper, with X to restore the normal screen; verified all six at 2160×1440, live light changes and smaller-screen fit; 36 tests pass.
 - [x] Allow three-button Xbox assignments alongside existing pairs.
 - [x] Add an assignable round button at the center of the Xbox D-pad (simulated input).
+- [x] Add independent TO/AUTO Xbox command profiles, preserve saved assignments, and verify mode switching.
