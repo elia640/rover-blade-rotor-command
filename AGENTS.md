@@ -27,4 +27,4 @@
 - Keep auto-drive settings (limits, gears, obstacle policies) in the browser-safe autoDrive module, rendered by AutoControls in place of ImplementControl while AUTO is selected, so the ranges stay testable.
 - Reuse ObstacleIcon for obstacle-policy choices and the current rail selection so their reference-based vehicle/log drawings and signs stay consistent.
 - Use ExpandedPanel for double-tap presentation views with live shared menu state and zoom-aware sizing; presentation views must not reset or unlock implements.
-- Keep Xbox controller inputs, assignable platform actions and saved mappings in the browser-safe xboxMapping module, shown by the floating XboxController window, so the role list stays in one place.
+- Keep Xbox controller inputs, assignable platform actions, normalized two/three-button combination keys and saved mappings in the browser-safe xboxMapping module, shown by the floating XboxController window, so assignments remain order-independent and testable.

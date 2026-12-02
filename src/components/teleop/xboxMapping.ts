@@ -1,9 +1,9 @@
 /** Xbox controller inputs and the platform actions they can be assigned to. Browser-safe. */
 export type XboxInput =
   | "LS" | "RS" | "LS_UP" | "LS_DOWN" | "LS_LEFT" | "LS_RIGHT" | "RS_UP" | "RS_DOWN" | "RS_LEFT" | "RS_RIGHT" | "L3" | "R3" | "LT" | "RT" | "LB" | "RB"
-  | "UP" | "DOWN" | "LEFT" | "RIGHT" | "A" | "B" | "X" | "Y" | "VIEW" | "MENU" | "SHARE" | "XBOX";
+  | "UP" | "DOWN" | "LEFT" | "RIGHT" | "CENTER" | "A" | "B" | "X" | "Y" | "VIEW" | "MENU" | "SHARE" | "XBOX";
 
-export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axesL" | "axesR" }[] = [
+export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axesL" | "axesR" | "virtual" }[] = [
   { id: "LS", label: "Left stick", gamepad: "axesL" }, { id: "RS", label: "Right stick", gamepad: "axesR" },
   { id: "LS_UP", label: "Left stick up", gamepad: "axesL" }, { id: "LS_DOWN", label: "Left stick down", gamepad: "axesL" },
   { id: "LS_LEFT", label: "Left stick left", gamepad: "axesL" }, { id: "LS_RIGHT", label: "Left stick right", gamepad: "axesL" },
@@ -14,6 +14,7 @@ export const XBOX_INPUTS: { id: XboxInput; label: string; gamepad: number | "axe
   { id: "LB", label: "Left bumper (LB)", gamepad: 4 }, { id: "RB", label: "Right bumper (RB)", gamepad: 5 },
   { id: "UP", label: "D-pad up", gamepad: 12 }, { id: "DOWN", label: "D-pad down", gamepad: 13 },
   { id: "LEFT", label: "D-pad left", gamepad: 14 }, { id: "RIGHT", label: "D-pad right", gamepad: 15 },
+  { id: "CENTER", label: "D-pad center", gamepad: "virtual" },
   { id: "A", label: "A", gamepad: 0 }, { id: "B", label: "B", gamepad: 1 }, { id: "X", label: "X", gamepad: 2 }, { id: "Y", label: "Y", gamepad: 3 },
   { id: "VIEW", label: "View", gamepad: 8 }, { id: "MENU", label: "Menu", gamepad: 9 },
   { id: "SHARE", label: "Share", gamepad: 17 }, { id: "XBOX", label: "Xbox button", gamepad: 16 },
@@ -27,12 +28,13 @@ export const PLATFORM_ACTIONS: { group: string; items: string[] }[] = [
   { group: "Signals", items: ["Horn"] },
 ];
 
-/** Key is a single input ("A") or a two-button combo ("LB+A", sorted by input order). */
+/** Key is a single input or a two/three-button combo, sorted by input order. */
 export type XboxMapping = Partial<Record<string, string>>;
 
-export const comboKey = (a: XboxInput, b: XboxInput) => {
+export const comboKey = (a: XboxInput, b: XboxInput, c?: XboxInput) => {
   const order = XBOX_INPUTS.map((i) => i.id);
-  return [a, b].sort((x, y) => order.indexOf(x) - order.indexOf(y)).join("+");
+  const inputs = c ? [a, b, c] : [a, b];
+  return [...new Set(inputs)].sort((x, y) => order.indexOf(x) - order.indexOf(y)).join("+");
 };
 export const keyLabel = (key: string) =>
   key.split("+").map((k) => XBOX_INPUTS.find((i) => i.id === k)?.label ?? k).join(" + ");

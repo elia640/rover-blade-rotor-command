@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, RotateCcw, Gamepad2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { assign, comboKey, keyLabel, DEFAULT_MAPPING, loadMapping, PLATFORM_ACTIONS, saveMapping, XBOX_INPUTS, type XboxInput, type XboxMapping } from "./xboxMapping";
 
 type Live = { pressed: Set<XboxInput>; ls: [number, number]; rs: [number, number]; lt: number; rt: number; connected: string | null };
@@ -37,14 +38,19 @@ function useGamepad(): Live {
 export function XboxController({ onClose }: { onClose: () => void }) {
   const [mapping, setMapping] = useState<XboxMapping>(DEFAULT_MAPPING);
   const [sel, setSel] = useState<string>("LS");
-  const [combo, setCombo] = useState(false);
-  const [first, setFirst] = useState<XboxInput | null>(null);
+  const [comboSize, setComboSize] = useState<2 | 3 | null>(null);
+  const [pending, setPending] = useState<XboxInput[]>([]);
   const pick = (id: XboxInput) => {
-    if (!combo) return setSel(id);
-    if (!first) { setFirst(id); setSel(id); return; }
-    if (first !== id) setSel(comboKey(first, id));
-    setFirst(null); setCombo(false);
+    if (!comboSize) return setSel(id);
+    if (pending.includes(id)) return;
+    const next = [...pending, id];
+    const [a, b, c] = next;
+    if (!a) return;
+    setSel(b ? comboKey(a, b, c) : a);
+    if (next.length === comboSize) { setPending([]); setComboSize(null); }
+    else setPending(next);
   };
+  const startCombo = (size: 2 | 3) => { setPending([]); setComboSize(comboSize === size ? null : size); };
   const selParts = sel.split("+");
   const live = useGamepad();
   useEffect(() => setMapping(loadMapping()), []);
@@ -61,14 +67,21 @@ export function XboxController({ onClose }: { onClose: () => void }) {
   const combos = Object.keys(mapping).filter((k) => k.includes("+"));
 
   return (
-    <div className="w-[640px] rounded-lg border-2 border-header1 bg-panel p-3 text-foreground shadow-2xl">
+    <div className="max-h-[calc(100dvh/var(--ui-zoom)-2rem)] w-[640px] overflow-y-auto rounded-lg border-2 border-header1 bg-panel p-3 text-foreground shadow-2xl">
       <div className="mb-2 flex items-center gap-2 cursor-move">
         <Gamepad2 className="h-6 w-6 text-primary" />
         <b className="text-base">Xbox controller</b>
         <span className={cn("ml-2 rounded px-2 py-0.5 text-xs", live.connected ? "bg-[var(--active)]" : "bg-header2 text-muted-foreground")}>{live.connected ? "Connected" : "Not connected"}</span>
-        <button type="button" aria-pressed={combo} onClick={() => { setCombo(!combo); setFirst(null); }} className={cn("ml-auto flex h-11 items-center rounded px-3 text-sm", combo ? "bg-[var(--active)]" : "bg-header2")}>{combo ? (first ? "Pick 2nd button" : "Pick 1st button") : "Combine 2 buttons"}</button>
-        <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className=" flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
+        <button type="button" onClick={() => update({ ...DEFAULT_MAPPING })} className="ml-auto flex h-11 items-center gap-1 rounded bg-header2 px-3 text-sm"><RotateCcw className="h-4 w-4" />Defaults</button>
         <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded bg-header2"><X className="h-5 w-5" /></button>
+      </div>
+      <div className="mb-2 flex items-center gap-2">
+        {([2, 3] as const).map((size) => (
+          <Button key={size} type="button" variant="secondary" aria-pressed={comboSize === size} onClick={() => startCombo(size)} className={cn("h-11 px-3", comboSize === size ? "bg-primary text-primary-foreground" : "bg-header2")}>
+            Combine {size} buttons
+          </Button>
+        ))}
+        {comboSize && <span role="status" className="text-sm text-primary">Pick {pending.length + 1} of {comboSize}</span>}
       </div>
       <svg viewBox="0 0 600 380" className="w-full text-foreground">
         <defs>
@@ -84,7 +97,7 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         {txt(150, 68, "LB", 11)}{txt(450, 68, "RB", 11)}
         {/* Shell */}
         <path d="M300 80 C360 80 400 72 450 76 C520 82 548 120 562 190 C578 270 588 330 548 350 C510 368 478 330 452 296 C436 276 420 268 396 268 L204 268 C180 268 164 276 148 296 C122 330 90 368 52 350 C12 330 22 270 38 190 C52 120 80 82 150 76 C200 72 240 80 300 80 Z"
-          fill="url(#xb-shell)" stroke="var(--xbox-shell-hi)" strokeWidth={2} />
+          fill="url(#xb-shell)" stroke="var(--xbox-shell-hi)" strokeWidth={2} pointerEvents="none" />
         {/* Xbox button */}
         <circle cx={300} cy={112} r={20} {...part("XBOX")} fill="url(#xb-part)" />
         <g pointerEvents="none" stroke="currentColor" strokeWidth={3} fill="none" strokeLinecap="round"><circle cx={300} cy={112} r={10} /><path d="M293 105 L307 119 M307 105 L293 119" /></g>
@@ -110,6 +123,7 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <rect x={194} y={226} width={26} height={24} rx={3} {...part("LEFT")} fill="url(#xb-part)" />
         <rect x={236} y={226} width={26} height={24} rx={3} {...part("RIGHT")} fill="url(#xb-part)" />
         {txt(228, 216, "▲", 9)}{txt(228, 260, "▼", 9)}{txt(206, 238, "◀", 9)}{txt(250, 238, "▶", 9)}
+        <circle cx={228} cy={238} r={7} {...part("CENTER")} fill="url(#xb-part)"><title>D-pad center (simulated)</title></circle>
         {/* Right stick */}
         <circle cx={372} cy={238} r={40} fill="var(--xbox-part)" stroke="var(--xbox-shell-hi)" />
         <circle cx={372} cy={238} r={34} {...part("RS")} fill="url(#xb-part)" />
@@ -140,14 +154,14 @@ export function XboxController({ onClose }: { onClose: () => void }) {
         <div className="rounded border border-header2 p-2">
           <div className="mb-1 text-sm">Role for <b className="text-primary">{keyLabel(sel)}</b></div>
           <div className="max-h-[200px] overflow-y-auto">
-            <button type="button" onClick={() => update(assign(mapping, sel, ""))} className={cn("mb-1 h-9 w-full rounded px-2 text-left text-xs", !mapping[sel] ? "bg-[var(--active)]" : "bg-header2")}>No role</button>
+            <button type="button" disabled={comboSize !== null} onClick={() => update(assign(mapping, sel, ""))} className={cn("mb-1 h-9 w-full rounded px-2 text-left text-xs disabled:opacity-50", !mapping[sel] ? "bg-[var(--active)]" : "bg-header2")}>No role</button>
             {PLATFORM_ACTIONS.map((g) => (
               <div key={g.group} className="mb-1">
                 <div className="text-[11px] uppercase text-muted-foreground">{g.group}</div>
                 <div className="grid grid-cols-2 gap-1">
                   {g.items.map((a) => (
-                    <button key={a} type="button" onClick={() => update(assign(mapping, sel, a))}
-                      className={cn("min-h-9 rounded px-2 text-left text-xs", mapping[sel] === a ? "bg-[var(--active)]" : "bg-header2")}>{a}</button>
+                    <button key={a} type="button" disabled={comboSize !== null} onClick={() => update(assign(mapping, sel, a))}
+                      className={cn("min-h-9 rounded px-2 text-left text-xs disabled:opacity-50", mapping[sel] === a ? "bg-[var(--active)]" : "bg-header2")}>{a}</button>
                   ))}
                 </div>
               </div>

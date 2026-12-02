@@ -33,3 +33,5 @@
 - [x] Refine the right stopping icon so the vehicle clearly stands directly facing the boulder; preserve the other two icons.
 - [x] Make Tilt a two-direction/one-direction toggle, default both, without blue highlighting; place it above Float Blade and verify at 2160×1440.
 - [x] Add double-tap expanded views for Location, System status, Platform status, lights, Blade and Riper, with X to restore the normal screen; verified all six at 2160×1440, live light changes and smaller-screen fit; 36 tests pass.
+- [x] Allow three-button Xbox assignments alongside existing pairs.
+- [x] Add an assignable round button at the center of the Xbox D-pad (simulated input).
