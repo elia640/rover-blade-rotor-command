@@ -36,3 +36,4 @@
 - [x] Allow three-button Xbox assignments alongside existing pairs.
 - [x] Add an assignable round button at the center of the Xbox D-pad (simulated input).
 - [x] Add independent TO/AUTO Xbox command profiles, preserve saved assignments, and verify mode switching.
+- [x] AUTO rail: footsteps button, controls 1/2/3, ABORT; Riper/POP cameras moved to a top-bar "vehicle systems" dropdown.

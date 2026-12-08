@@ -3,9 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Bug, Video, Play, Pause,
+  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { UI_ZOOM_CLASS } from "@/components/teleop/uiScale";
 import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
@@ -135,6 +137,9 @@ function Index() {
   const changeQuiet = (on: boolean) => { if (on) setLights(ALL_LIGHTS_OFF); intercom.setQuietMode(on); };
   useEffect(() => { if (quiet) setLights(ALL_LIGHTS_OFF); }, [quiet]); // quiet mode from the intercom simulation also turns the lights off
   const [playback, setPlayback] = useState<"play" | "pause" | null>(null);
+  const [footsteps, setFootsteps] = useState(false);
+  const [aborted, setAborted] = useState(false);
+  const [systemsOpen, setSystemsOpen] = useState(false);
   const [thermalVideo, setThermalVideo] = useState(false); // sun = day video, moon = thermal video
   const [gaugeHidden, setGaugeHidden] = useState(false);
   const [quality, setQuality] = useState<"H" | "M" | "L">("H");
@@ -256,6 +261,23 @@ function Index() {
           <div className="flex items-center gap-1">
             <LightsMenu lights={lights} quiet={quiet} onToggle={(k) => setLights((s) => toggleLight(s, k, quiet))} onAll={(on) => setLights(setAllLights(on, quiet))} />
             <QuietButton on={quiet} onChange={changeQuiet} />
+            {/* More vehicle systems: drops the Riper and observation camera cards */}
+            <Popover open={systemsOpen} onOpenChange={setSystemsOpen}>
+              <PopoverTrigger asChild>
+                <button type="button" aria-label="More vehicle systems" title="More vehicle systems" aria-pressed={systemsOpen}
+                  className={cn("relative ml-2 flex h-11 w-14 items-center justify-center gap-0.5 rounded-sm border border-primary/60 touch-manipulation", systemsOpen || camPanel ? "bg-gradient-active text-foreground shadow-glow-active" : "bg-primary/10 text-primary hover:bg-accent")}>
+                  <Grid2x2Plus className="size-6" /><ChevronUp className={cn("size-4 transition-transform", !systemsOpen && "rotate-180")} />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent side="bottom" align="center" sideOffset={6} collisionPadding={8} onOpenAutoFocus={(e) => e.preventDefault()}
+                className={cn(UI_ZOOM_CLASS, "flex w-56 flex-col gap-1 rounded-sm border-input bg-panel p-2 text-foreground")}>
+                <div className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-primary">Vehicle systems</div>
+                <button type="button" aria-pressed={camPanel === "rotor"} onClick={() => { setCamPanel((p) => (p === "rotor" ? null : "rotor")); setSystemsOpen(false); }}
+                  className={cn("flex h-12 items-center gap-3 rounded-sm px-3 text-sm font-semibold", camPanel === "rotor" ? "bg-gradient-active shadow-glow-active" : "hover:bg-accent")}><RotorIcon className="h-6 w-6 text-success" /> Riper camera</button>
+                <button type="button" aria-pressed={camPanel === "pop"} onClick={() => { setCamPanel((p) => (p === "pop" ? null : "pop")); setSystemsOpen(false); }}
+                  className={cn("flex h-12 items-center gap-3 rounded-sm px-3 text-sm font-semibold", camPanel === "pop" ? "bg-gradient-active shadow-glow-active" : "hover:bg-accent")}><Video className="h-6 w-6 text-success" /> Observation camera</button>
+              </PopoverContent>
+            </Popover>
           </div>
           <span className="flex h-[52px] w-12 items-center justify-center bg-destructive/30"><Gamepad2 className="h-6 w-6 text-destructive" /></span>
         </div>
@@ -372,6 +394,7 @@ function Index() {
         {/* Right rail */}
         <nav className="flex w-[66px] shrink-0 flex-col items-center gap-1 short:gap-0.5 overflow-y-auto overflow-x-hidden border-l-2 border-header2 bg-panel p-1 [scrollbar-width:none]">
           <RailBtn active={driveMode === "auto"} onClick={() => changeDriveMode("auto")} label="Auto drive"><span className={cn("rounded-[3px] border-[1.5px] px-1 py-px text-[13px] font-bold leading-none tracking-wide", driveMode === "auto" ? "border-foreground" : "border-muted-foreground")}>AUTO</span></RailBtn>
+          <RailBtn active={footsteps} onClick={() => setFootsteps((f) => !f)} label="Footsteps"><Footprints className="size-8" /></RailBtn>
           <RailBtn active={driveMode === "manual"} onClick={() => changeDriveMode("manual")} label="Joystick drive"><Gamepad2 className="size-8" /></RailBtn>
           <RailBtn><Hand className="size-7" /></RailBtn>
           <RailBtn className="text-[30px] font-black leading-none text-destructive">P</RailBtn>
@@ -380,10 +403,9 @@ function Index() {
             ? <div data-implement-ui className="w-full"><AutoControls settings={autoSettings} onChange={setAutoSettings} /></div>
             : <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>}
           <div className="mt-auto flex w-full flex-col gap-1">
-            <RailBtn active={camPanel === "rotor"} onClick={() => setCamPanel((p) => (p === "rotor" ? null : "rotor"))} label="Riper camera"><RotorIcon className="h-5 w-5 text-success" /></RailBtn>
-            <RailBtn active={camPanel === "pop"} onClick={() => setCamPanel((p) => (p === "pop" ? null : "pop"))} label="Observation camera"><Video className="h-5 w-5 text-success" /></RailBtn>
             <RailBtn active={playback === "play"} onClick={() => setPlayback((p) => (p === "play" ? null : "play"))} label="Play"><Play className="h-5 w-5" /></RailBtn>
             <RailBtn active={playback === "pause"} onClick={() => setPlayback((p) => (p === "pause" ? null : "pause"))} label="Pause"><Pause className="h-5 w-5" /></RailBtn>
+            <RailBtn active={aborted} onClick={() => setAborted((a) => !a)} label="Abort" className={cn("flex-col gap-0 text-destructive", aborted && "bg-destructive/25")}><OctagonX className="h-5 w-5" /><span className="text-[9px] font-bold leading-none">ABORT</span></RailBtn>
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl} onPopView={keepPopView}

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,7 @@ const choiceBtn = (on: boolean) => cn(
 
 /** Replaces the Blade/Riper control while AUTO drive is selected: speed, gear, corridor width, obstacle policy. */
 export function AutoControls({ settings, onChange }: Props) {
+  const [preset, setPreset] = useState<1 | 2 | 3 | null>(null);
   const set = <K extends keyof AutoSettings>(key: K, value: AutoSettings[K]) => onChange({ ...settings, [key]: value });
   const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles);
   if (!obstacle) return null;
@@ -89,6 +90,11 @@ export function AutoControls({ settings, onChange }: Props) {
           })}
         </div>
       </Flyout>
+      <div className="mx-1 h-px bg-border" />
+      {([1, 2, 3] as const).map((n) => (
+        <Button key={n} variant="ghost" type="button" aria-label={`Auto control ${n}`} aria-pressed={preset === n} onClick={() => setPreset((p) => (p === n ? null : n))}
+          className={cn("h-11 short:h-10 w-full rounded-sm text-base font-bold touch-manipulation", preset === n ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{n}</Button>
+      ))}
     </div>
   );
 }
