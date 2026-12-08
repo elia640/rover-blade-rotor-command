@@ -64,7 +64,7 @@ export function AutoControls({ settings, onChange }: Props) {
   const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles);
   if (!obstacle) return null;
   return (
-    <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-1 rounded-sm border-2 border-active bg-btn-idle p-1">
+    <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
       <Flyout caption="Speed" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Speed (km/h)" wide>
         <SliderBody field="speed" value={settings.speed} unit="km/h" onValue={(v) => set("speed", v)} />
       </Flyout>
