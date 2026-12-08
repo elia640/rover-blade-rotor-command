@@ -18,7 +18,7 @@ function Flyout({ caption, value, spoken, title, children, wide }: { caption: st
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" type="button" aria-label={`${title}: ${spoken}`}
-          className="flex h-auto min-h-12 short:min-h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
+          className="flex h-12 short:h-11 w-full touch-manipulation flex-col items-center justify-center gap-0.5 rounded-sm px-0.5 py-1 text-muted-foreground hover:bg-accent data-[state=open]:bg-gradient-active data-[state=open]:text-foreground data-[state=open]:shadow-glow-active">
           <span className="text-[8px] font-semibold uppercase tracking-wide">{caption}</span>
           <span className="text-xs font-bold leading-none text-foreground tabular-nums">{value}</span>
         </Button>
@@ -79,7 +79,7 @@ export function AutoControls({ settings, onChange }: Props) {
         <SliderBody field="corridor" value={settings.corridor} unit="m" onValue={(v) => set("corridor", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Obstacles" value={<ObstacleIcon policy={settings.obstacles} className="!h-9 !w-12" />} spoken={obstacle.label} title="Obstacle attitude">
+      <Flyout caption="Obstacles" value={<ObstacleIcon policy={settings.obstacles} className="!h-7 short:!h-6 !w-11" />} spoken={obstacle.label} title="Obstacle attitude">
         <div className="flex gap-2">
           {(["determined", "moderate", "cautious"] as const).map((policy) => {
             const option = OBSTACLE_POLICIES.find((o) => o.value === policy);
@@ -93,7 +93,7 @@ export function AutoControls({ settings, onChange }: Props) {
       <div className="mx-1 h-px bg-border" />
       {([1, 2, 3] as const).map((n) => (
         <Button key={n} variant="ghost" type="button" aria-label={`Auto control ${n}`} aria-pressed={preset === n} onClick={() => setPreset((p) => (p === n ? null : n))}
-          className={cn("h-11 short:h-10 w-full rounded-sm text-base font-bold touch-manipulation", preset === n ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{n}</Button>
+          className={cn("h-12 short:h-11 w-full rounded-sm text-lg font-bold touch-manipulation", preset === n ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{n}</Button>
       ))}
     </div>
   );
