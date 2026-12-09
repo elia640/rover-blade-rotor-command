@@ -1,5 +1,5 @@
 - Keep breach midpoint rotation and distance normalization in browser-safe src/lib/planning.ts, and use PlanningValueControl for touch editors, so geometry stays testable and endpoint dragging remains rigid translation.
 - Derive breach arrow direction from the shorter rectangle half in planning.ts and rotate the SVG path about its center in breachMap, so both map hosts agree after every geometry edit.
-- Keep construction metric geometry, fixed dimensions, width limits, progress counts and save locking in browser-safe planning.ts; keep normalized draft endpoints on the belt edge and share constructionMap rendering between lazy map hosts so completed strips agree with the AUTO counter.
+- Keep construction metric geometry, fixed height/depth, tapped belt length, progress counts and save locking in browser-safe planning.ts; keep normalized draft endpoints on the belt edge and share constructionMap rendering between lazy map hosts so completed strips agree with the AUTO counter.
 
 - Construction arrows point toward the belt edge; expose draft rotation with an orthophoto handle only, committing its center-preserving transform on drag end so saved geometry remains locked.

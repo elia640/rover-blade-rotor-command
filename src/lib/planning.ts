@@ -16,7 +16,7 @@ export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): Cle
   const route = task.route.complete ? task.route : finishRoute(task.route);
   if (!route.complete || (task.kind === "breach" && (route.points.length !== 2 || !breachGeometry(route.points, task.breach ?? DEFAULT_BREACH)))) return tasks;
   if (task.kind === "construction" && !constructionGeometry(route.points, task.construction ?? DEFAULT_CONSTRUCTION)) return tasks;
-  const saved = { ...task, ...(task.kind === "construction" ? { construction: normalizeConstruction(task.construction ?? DEFAULT_CONSTRUCTION), completedStrips: 0 } : {}), route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
+  const saved = { ...task, ...(task.kind === "construction" ? { construction: { ...normalizeConstruction(task.construction ?? DEFAULT_CONSTRUCTION), width: constructionLength(route.points) }, completedStrips: 0 } : {}), route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
   return tasks.some((item) => item.id === task.id) ? tasks.map((item) => item.id === task.id ? saved : item) : [...tasks, saved];
 }
 export function clampBladeHeight(height: number): number {
@@ -135,12 +135,21 @@ export type ConstructionSettings = { height: number; length: number; width: numb
 export const DEFAULT_CONSTRUCTION: ConstructionSettings = { height: 3, length: 80, width: 50, direction: "Right" };
 export const CONSTRUCTION_STRIP_WIDTH = 4;
 export function setConstructionWidth(value: number): number {
-  return Number.isFinite(value) ? Math.max(30, Math.min(80, Math.round(value))) : 50;
+  return Number.isFinite(value) ? Math.max(1, Math.round(value * 10) / 10) : 50;
+}
+/** The thick belt edge reaches this far past each corner of the work area. */
+export const CONSTRUCTION_EDGE_EXTENSION = 3;
+/** Belt length is exactly the metric distance between the two tapped points; no maximum. */
+export function constructionLength(points: LatLng[]): number {
+  const [a, b] = points;
+  if (!a || !b) return 0;
+  const ns = 6371000 * Math.PI / 180, es = ns * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  return Math.round(Math.hypot((b.lng - a.lng) * es, (b.lat - a.lat) * ns) * 10) / 10;
 }
 export function normalizeConstruction(settings: ConstructionSettings): ConstructionSettings {
   return { height: 3, length: 80, width: setConstructionWidth(settings.width), direction: settings.direction === "Left" ? "Left" : "Right" };
 }
-/** Two taps set the belt edge bearing and midpoint; dimensions come only from the settings. */
+/** The two taps are the belt ends: their distance is the belt length; depth stays fixed at 80 m. */
 export function constructionGeometry(points: LatLng[], input: ConstructionSettings) {
   const [a, b] = points;
   if (!a || !b || points.length !== 2 || ![a.lat, a.lng, b.lat, b.lng].every(Number.isFinite)) return null;
@@ -155,10 +164,10 @@ export function constructionGeometry(points: LatLng[], input: ConstructionSettin
   const nx = uy * sign, ny = -ux * sign;
   const middle = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
   const point = (across: number, depth: number): LatLng => ({ lat: middle.lat + (uy * across + ny * depth) / ns, lng: middle.lng + (ux * across + nx * depth) / es });
-  const half = settings.width / 2;
-  const edge = [point(-half, 0), point(half, 0)];
+  const half = distance / 2;
+  const edge = [point(-half - CONSTRUCTION_EDGE_EXTENSION, 0), point(half + CONSTRUCTION_EDGE_EXTENSION, 0)];
   const corners = [point(-half, 0), point(half, 0), point(half, settings.length), point(-half, settings.length)];
-  const total = Math.ceil(settings.width / CONSTRUCTION_STRIP_WIDTH);
+  const total = Math.ceil((distance - 1e-6) / CONSTRUCTION_STRIP_WIDTH);
   const strips = Array.from({ length: total }, (_, index) => {
     const start = -half + index * CONSTRUCTION_STRIP_WIDTH;
     const end = Math.min(half, start + CONSTRUCTION_STRIP_WIDTH);
@@ -167,7 +176,7 @@ export function constructionGeometry(points: LatLng[], input: ConstructionSettin
   return { corners, edge, strips, center: point(0, settings.length / 2), rotationHandle: point(0, settings.length + 12), angle: Math.atan2(-nx, -ny) * 180 / Math.PI };
 }
 export function constructionProgress(task: ClearingTask) {
-  const total = Math.ceil(setConstructionWidth(task.construction?.width ?? 50) / CONSTRUCTION_STRIP_WIDTH);
+  const total = constructionGeometry(task.route.points, task.construction ?? DEFAULT_CONSTRUCTION)?.strips.length ?? Math.ceil(setConstructionWidth(task.construction?.width ?? 50) / CONSTRUCTION_STRIP_WIDTH);
   const completed = Math.max(0, Math.min(total, Number.isFinite(task.completedStrips) ? Math.floor(task.completedStrips ?? 0) : 0));
   return { completed, total, remaining: total - completed };
 }
@@ -190,6 +199,6 @@ export function rotateConstructionRoute(route: AreaDraft, settings: Construction
 /** Keep tapped endpoints on the emphasized edge as the editable width changes. */
 export function fitConstructionRoute(route: AreaDraft, settings: ConstructionSettings): AreaDraft {
   if (!route.complete) return route;
-  const geometry = constructionGeometry(route.points, settings);
-  return geometry ? { ...route, points: geometry.edge } : route;
+  void settings;
+  return route;
 }

@@ -14,7 +14,7 @@ export function TaskBehavior({ task, onChange }: Props) {
         <p className="text-muted-foreground">4 m strips · final strip may be narrower</p>
         <div className="flex items-center gap-2"><span className="h-4 w-8 border border-success bg-success/60" />Completed</div>
         <div className="flex items-center gap-2"><span className="h-4 w-8 border border-dashed border-[var(--route-clearing)] bg-[var(--route-clearing)]/10" />Remaining</div>
-        <p className="text-muted-foreground">Belt: 3 m · Work: 80 × {task.construction?.width ?? 50} m · Locked</p>
+        <p className="text-muted-foreground">Belt: 3 m high · {task.construction?.width ?? 0} m long · Work depth 80 m · Locked</p>
       </Flyout>
       <div aria-label={`Strips remaining: ${progress.remaining}`} className="flex h-12 short:h-11 flex-col items-center justify-center text-muted-foreground"><span className="text-[8px] uppercase">Remaining</span><span className="text-lg font-bold tabular-nums">{progress.remaining}</span></div>
     </div>;

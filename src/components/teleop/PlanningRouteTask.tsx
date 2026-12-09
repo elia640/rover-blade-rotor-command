@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
 import type { AreaDraft, ConstructionSettings, BreachSettings, ClearingDirection, TaskKind } from "@/lib/planning";
-import { BREACH_HEIGHTS, breachRotation, setBreachDistance, setConstructionWidth } from "@/lib/planning";
+import { BREACH_HEIGHTS, breachRotation, setBreachDistance, constructionLength } from "@/lib/planning";
 import { PlanningValueControl } from "./PlanningValueControl";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, type AutoSettings } from "./autoDrive";
 
@@ -33,7 +33,7 @@ export function PlanningRouteTask(props: Props) {
           <ol className="max-h-40 overflow-y-auto text-sm">{props.route.points.map((p, i) => <li key={i} className="flex justify-between border-b border-input py-2"><span>{i + 1}</span><span>{p.lat.toFixed(6)}, {p.lng.toFixed(6)}</span></li>)}</ol>
           <div className="my-6 flex items-center gap-2"><span className="flex-1 border-t border-dashed border-info" /><button type="button" aria-label={(props.kind === "breach" || props.kind === "construction") ? "Add belt endpoints" : "Add route way points"} aria-pressed={props.route.drawing} onClick={props.onDraw} className="flex size-11 items-center justify-center rounded-full border border-dashed border-info text-info"><Plus /></button><span className="flex-1 border-t border-dashed border-info" /></div>
           {props.route.complete && <p className="text-sm text-info">Route saved for this session.</p>}
-          {props.kind === "construction" && props.route.complete && <p className="mt-3 text-xs text-muted-foreground">Drag either black point to move the work area. Drag the ↻ handle on the orthophoto to rotate around its center.</p>}
+          {props.kind === "construction" && props.route.complete && <p className="mt-3 text-xs text-muted-foreground">Drag a black point to change the belt length. Drag the ↻ handle on the orthophoto to rotate around its center.</p>}
           {props.kind === "breach" && props.route.complete && <div className="mt-3 space-y-2"><p className="text-xs text-muted-foreground">Drag either black point to move the whole belt. Rotate below around its center.</p><PlanningValueControl label="Belt rotation" value={Math.round(breachRotation(props.route.points)) % 360} min={0} max={359} unit="°" wrap onChange={(degrees) => props.onRotate?.(degrees)} /></div>}
         </div>
       </> : props.kind === "navigation" ? <div className="space-y-3 p-4">
@@ -41,8 +41,12 @@ export function PlanningRouteTask(props: Props) {
         <fieldset><legend className="mb-2 text-sm">Gear</legend><div className="grid grid-cols-3">{GEARS.map((gear) => <button key={gear} type="button" aria-label={`Gear ${gear}`} aria-pressed={props.auto.gear === gear} onClick={() => props.onAuto({ ...props.auto, gear })} className={`h-11 border border-input ${props.auto.gear === gear ? "bg-info" : ""}`}>{gear}</button>)}</div></fieldset>
         <fieldset><legend className="mb-2 text-sm">Obstacle attitude</legend><div className="grid grid-cols-3">{OBSTACLE_POLICIES.map((policy) => <button key={policy.value} type="button" aria-label={policy.label} aria-pressed={props.auto.obstacles === policy.value} onClick={() => props.onAuto({ ...props.auto, obstacles: policy.value })} className={`flex min-h-12 items-center justify-center border border-input text-[10px] font-semibold ${props.auto.obstacles === policy.value ? "bg-info" : ""}`}>{policy.label}</button>)}</div></fieldset>
       </div> : props.kind === "construction" && props.construction ? <div className="space-y-4 p-4">
-        <div className="grid grid-cols-2 gap-3 text-sm text-muted-foreground"><span>Belt height</span><output aria-label="Belt height (read only)">3 m</output><span>Work length</span><output aria-label="Work length (read only)">80 m</output></div>
-        <PlanningValueControl label="Work width" value={props.construction.width} min={30} max={80} unit="m" onChange={(value) => props.construction && props.onConstruction?.({ ...props.construction, width: setConstructionWidth(value) })} />
+        {(() => { const length = constructionLength(props.route.points); return <>
+          <PlanningValueControl disabled label="Belt height" value={3} min={0} max={10} unit="m" onChange={() => {}} />
+          <PlanningValueControl disabled label="Belt length" value={length} min={0} max={Math.max(100, Math.ceil(length / 100) * 100)} unit="m" onChange={() => {}} />
+          <PlanningValueControl disabled label="Work depth" value={80} min={0} max={100} unit="m" onChange={() => {}} />
+          <p className="text-xs text-muted-foreground">Belt length follows the two points on the orthophoto — drag a point to change it.</p>
+        </>; })()}
         <fieldset><legend className="mb-2 text-sm">Construction direction (relative to points 1 → 2)</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-label={`Construction direction ${direction}`} aria-pressed={props.construction?.direction === direction} onClick={() => props.construction && props.onConstruction?.({ ...props.construction, direction })} className={`h-12 border border-input text-sm ${props.construction?.direction === direction ? "bg-info" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
         <p className="text-xs text-muted-foreground">Move and rotate before SAVE. Saving locks the work area and all settings.</p>
       </div> : props.kind === "breach" && props.breach ? <div className="space-y-4 p-4">

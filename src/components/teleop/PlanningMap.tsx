@@ -124,11 +124,19 @@ export default function PlanningMap(props: { construction: ConstructionSettings;
         });
         marker.on("drag", () => {
           const target = marker.getLatLng();
+          if (props.kind === "construction") {
+            const pts = props.route.points.map((p, j) => j === i ? { lat: target.lat, lng: target.lng } : p);
+            group.eachLayer((layer) => { if (!(layer instanceof L.Marker)) group.removeLayer(layer); });
+            drawConstructionArea(group, pts, props.construction);
+            return;
+          }
           moveLayers.forEach((move) => move(target.lat - point.lat, target.lng - point.lng));
         });
         marker.on("dragend", () => {
           const target = marker.getLatLng();
-          current.current.onRouteMove(translateBreachRoute(props.route, i, { lat: target.lat, lng: target.lng }));
+          current.current.onRouteMove(props.kind === "construction"
+            ? { ...props.route, points: props.route.points.map((p, j) => j === i ? { lat: target.lat, lng: target.lng } : p) }
+            : translateBreachRoute(props.route, i, { lat: target.lat, lng: target.lng }));
         });
       }
 
