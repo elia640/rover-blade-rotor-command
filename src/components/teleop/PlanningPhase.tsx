@@ -22,7 +22,7 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
     <header className="flex min-h-[80px] items-center gap-2 bg-header1 px-3">
       <button type="button" aria-label="Back to operation details" onClick={onBack} className="flex size-11 items-center justify-center"><ChevronLeft /></button>
       <div className="min-w-0 flex-1"><p className="truncate text-sm text-muted-foreground">Mission: Mission1</p><h1 className="text-xl">Phase1</h1></div>
-      <button type="button" onClick={onSave} disabled={!tasks.length} className="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-info px-3 text-sm disabled:opacity-40"><Save className="size-5" />SAVE</button>
+      <button type="button" onClick={onSave} disabled={!tasks.length} className="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-info px-3 text-sm disabled:opacity-40"><Save className="size-5" />READY</button>
       <button type="button" aria-label="Operation details" onClick={onBack} className="flex size-11 items-center justify-center"><Home className="size-5" /></button>
     </header>
     {["General", "Constraints", "Enemies", "Non-Combatant", "Tasks", "Timeline"].map((title) => <div key={title}>

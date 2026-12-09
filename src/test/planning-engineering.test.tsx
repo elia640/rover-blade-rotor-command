@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { PlanningPhase } from "@/components/teleop/PlanningPhase";
 
 describe("Engineering task choices", () => {
-  it("saves the operation through the Phase1 header", () => {
+  it("readies the operation through the Phase1 header", () => {
     const onSave = vi.fn();
     render(<PlanningPhase name="Operation" onBack={vi.fn()} onSave={onSave} tasks={[{ id: "one", name: "Route", route: { points: [{ lat: 32, lng: 34 }, { lat: 33, lng: 34 }], complete: true, drawing: false }, bladeHeight: -20, direction: "Right" }]} />);
-    fireEvent.click(screen.getByRole("button", { name: /^SAVE$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^READY$/ }));
     expect(onSave).toHaveBeenCalledOnce();
   });
   it("starts navigation from its tab plus", () => {

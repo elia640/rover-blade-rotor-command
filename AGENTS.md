@@ -34,4 +34,4 @@
 - Store committed tasks by session ID in the index session owner and upsert through planning.ts; route completion stays separate from SAVE, so editing does not duplicate tasks and Phase1 lists only committed tasks below Timeline.
 - Navigation planning reuses autoDrive limits and ObstacleIcon without commanding Vehicle; saved task kinds choose route colors and icons, and material arrows derive their side from ordered route geometry in planning.ts.
 
-- Share committed tasks between PlanningPanel, C2MiniMap and TaskBehavior through the index session owner; Phase1 SAVE returns to Vehicle starting at the first task, and updateTaskBehavior enforces kind-specific AUTO edits without commanding the vehicle.
+- Share committed tasks between PlanningPanel, C2MiniMap and TaskBehavior through the index session owner; Phase1 READY returns to Vehicle starting at the first task, and updateTaskBehavior enforces kind-specific AUTO edits without commanding the vehicle.
