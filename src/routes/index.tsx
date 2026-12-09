@@ -315,8 +315,7 @@ function Index() {
               ))}
             </div>
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
-            </div>
-            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="flex shrink-0 items-center gap-1 overflow-x-auto border-t border-input/40 bg-panel/50 px-2 py-1 backdrop-blur-sm" style={{ direction: "ltr" }}>
+            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1 overflow-x-auto border-t border-input/40 bg-panel/50 px-2 py-1 backdrop-blur-sm" style={{ direction: "ltr" }}>
               {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className="flex shrink-0 items-center gap-1">
                 <div className={cn("flex size-11 items-center justify-center rounded-sm border", task.id === activeTaskId ? "border-active/80 bg-active/35 text-foreground shadow-glow-active" : "border-input/40 bg-panel/25 text-muted-foreground")}>
                   {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
@@ -324,6 +323,7 @@ function Index() {
                 {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
               </div>)}
             </div>}
+            </div>
           </div>
         </aside>
 

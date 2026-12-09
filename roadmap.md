@@ -57,3 +57,4 @@
 
 - [x] Hide AUTO controls 1–3 during tasks, show read-only clearing direction, and move stages beneath the map; verified at 2160×1440.
 - [x] Verify visible blade-height styling in Vehicle AUTO, including the same minus/plus controls as speed and corridor, and the 50%-opacity stage surface; touch check at 2160×1440 and five tests passed.
+- [x] Overlay the 50%-opacity task stages at the bottom of the orthophoto without reducing the map viewport; verified at 2160×1440.
