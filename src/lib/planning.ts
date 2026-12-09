@@ -83,6 +83,16 @@ export function taskMapPoints(task: ClearingTask): LatLng[] {
   return task.kind === "breach" ? [...task.route.points, ...(breachGeometry(task.route.points, task.breach ?? DEFAULT_BREACH)?.corners ?? [])] : task.route.points;
 }
 
+/** Point toward the shorter half; equal halves retain the selected crossing direction. */
+export function breachArrowAngle(points: LatLng[], settings: BreachSettings): number {
+  const [a, b] = points;
+  if (!a || !b) return 0;
+  const east = (b.lng - a.lng) * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  const north = b.lat - a.lat;
+  const side = (settings.direction === "Right" ? 1 : -1) * (settings.before >= settings.after ? 1 : -1);
+  return Math.atan2(-north * side, east * side) * 180 / Math.PI;
+}
+
 /** Rigid translation preserves the belt and rectangle relation when either endpoint is dragged. */
 export function translateBreachRoute(route: AreaDraft, index: number, target: LatLng): AreaDraft {
   const origin = route.points[index];

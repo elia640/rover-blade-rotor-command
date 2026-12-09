@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addBreachPoint, breachGeometry, DEFAULT_BREACH, EMPTY_AREA, saveClearingTask, taskRouteColor, updateTaskBehavior, translateBreachRoute, rotateBreachRoute, breachRotation, setBreachDistance, type ClearingTask } from "@/lib/planning";
+import { addBreachPoint, breachArrowAngle, breachGeometry, DEFAULT_BREACH, EMPTY_AREA, saveClearingTask, taskRouteColor, updateTaskBehavior, translateBreachRoute, rotateBreachRoute, breachRotation, setBreachDistance, type ClearingTask } from "@/lib/planning";
 const a = { lat: 32, lng: 34 }, b = { lat: 32, lng: 34.001 };
 describe("Belt breach planning", () => {
   it("completes after exactly two distinct endpoints", () => {
@@ -61,6 +61,25 @@ describe("Belt breach planning", () => {
 
 
 describe("Breach rotation and distance editing", () => {
+  it("always points to the short half with the long half behind across rotations, directions and distance edits", () => {
+    for (const rotation of [0, 45, 90, 180, 270, 359]) {
+      for (const direction of ["Left", "Right"] as const) {
+        for (const [before, after] of [[80, 30], [20, 100], [0, 30], [80, 0]] as const) {
+          const route = rotateBreachRoute({ points: [a, b], complete: true, drawing: false }, rotation);
+          const settings = { ...DEFAULT_BREACH, direction, before, after };
+          const g = breachGeometry(route.points, settings)!;
+          const angle = breachArrowAngle(route.points, settings) * Math.PI / 180;
+          const cos = Math.cos(g.center.lat * Math.PI / 180);
+          const projection = (point: { lat: number; lng: number }) => (point.lng - g.center.lng) * cos * Math.sin(angle) + (point.lat - g.center.lat) * Math.cos(angle);
+          const short = before >= after ? g.exit : g.approach;
+          const long = before >= after ? g.approach : g.exit;
+          expect(projection(short)).toBeGreaterThanOrEqual(-1e-12);
+          expect(projection(long)).toBeLessThan(0);
+          expect(-projection(long)).toBeGreaterThan(projection(short));
+        }
+      }
+    }
+  });
   it("rotates in place preserving midpoint, metric length and perpendicular work area", () => {
     const route = { points: [a, b], complete: true, drawing: false };
     const rotated = rotateBreachRoute(route, 90);

@@ -1,1 +1,2 @@
 - Keep breach midpoint rotation and distance normalization in browser-safe src/lib/planning.ts, and use PlanningValueControl for touch editors, so geometry stays testable and endpoint dragging remains rigid translation.
+- Derive breach arrow direction from the shorter rectangle half in planning.ts and rotate the SVG path about its center in breachMap, so both map hosts agree after every geometry edit.
