@@ -68,3 +68,7 @@
 - [x] Match uploaded image-16: narrow centered pink rectangle, black diamond endpoints, white crossing segment and red arrow.
 
 - [x] Implement rigid shared breach endpoint dragging and confirmed height labels.
+
+- [x] Make breach endpoints circular in both maps.
+- [x] Add midpoint rotation and blue-slider distance controls with minus/plus.
+- [x] Verify geometry and touch editing at 2160×1440; 16 tests and SAVE/READY flow passed.

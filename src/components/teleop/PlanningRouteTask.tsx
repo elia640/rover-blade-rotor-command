@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
 import type { AreaDraft, BreachSettings, ClearingDirection, TaskKind } from "@/lib/planning";
-import { BREACH_HEIGHTS } from "@/lib/planning";
+import { BREACH_HEIGHTS, breachRotation, setBreachDistance } from "@/lib/planning";
+import { PlanningValueControl } from "./PlanningValueControl";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, type AutoSettings } from "./autoDrive";
 
 type Props = {
   breach?: BreachSettings; onBreach?: (settings: BreachSettings) => void;
+  onRotate?: (degrees: number) => void;
   kind: TaskKind; auto: AutoSettings; onAuto: (settings: AutoSettings) => void;
   route: AreaDraft; name: string; height: number; direction: ClearingDirection;
   onName: (name: string) => void; onHeight: (height: number) => void;
@@ -30,6 +32,7 @@ export function PlanningRouteTask(props: Props) {
           <ol className="max-h-40 overflow-y-auto text-sm">{props.route.points.map((p, i) => <li key={i} className="flex justify-between border-b border-input py-2"><span>{i + 1}</span><span>{p.lat.toFixed(6)}, {p.lng.toFixed(6)}</span></li>)}</ol>
           <div className="my-6 flex items-center gap-2"><span className="flex-1 border-t border-dashed border-info" /><button type="button" aria-label={props.kind === "breach" ? "Add belt endpoints" : "Add route way points"} aria-pressed={props.route.drawing} onClick={props.onDraw} className="flex size-11 items-center justify-center rounded-full border border-dashed border-info text-info"><Plus /></button><span className="flex-1 border-t border-dashed border-info" /></div>
           {props.route.complete && <p className="text-sm text-info">Route saved for this session.</p>}
+          {props.kind === "breach" && props.route.complete && <div className="mt-3 space-y-2"><p className="text-xs text-muted-foreground">Drag either black point to move the whole belt. Rotate below around its center.</p><PlanningValueControl label="Belt rotation" value={Math.round(breachRotation(props.route.points)) % 360} min={0} max={359} unit="°" wrap onChange={(degrees) => props.onRotate?.(degrees)} /></div>}
         </div>
       </> : props.kind === "navigation" ? <div className="space-y-3 p-4">
         {(["speed", "corridor"] as const).map((key) => <label key={key} className="flex flex-col gap-2 text-sm"><span className="flex justify-between"><span>{key === "speed" ? "Speed" : "Corridor"}</span><span>{props.auto[key]} {key === "speed" ? "km/h" : "m"}</span></span><input type="range" aria-label={key === "speed" ? "Speed" : "Corridor"} {...AUTO_LIMITS[key]} value={props.auto[key]} onChange={(e) => props.onAuto({ ...props.auto, [key]: setAutoValue(key, Number(e.target.value)) })} className="h-11 w-full accent-info" /></label>)}
@@ -38,7 +41,7 @@ export function PlanningRouteTask(props: Props) {
       </div> : props.kind === "breach" && props.breach ? <div className="space-y-4 p-4">
         <fieldset><legend className="mb-2 text-sm">Breach height</legend><div className="grid grid-cols-3">{BREACH_HEIGHTS.map((height) => <button key={height} type="button" aria-pressed={props.breach?.height === height} onClick={() => props.breach && props.onBreach?.({ ...props.breach, height })} className={`min-h-12 border border-input text-sm ${props.breach?.height === height ? "bg-info" : "bg-panel"}`}>{height}</button>)}</div></fieldset>
         <fieldset><legend className="mb-2 text-sm">Breach direction (relative to points 1 → 2)</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-label={`Breach direction ${direction}`} aria-pressed={props.breach?.direction === direction} onClick={() => props.breach && props.onBreach?.({ ...props.breach, direction })} className={`h-12 border border-input text-sm ${props.breach?.direction === direction ? "bg-info" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
-        {(["before", "after"] as const).map((key) => <label key={key} className="flex flex-col gap-2 text-sm">Distance {key} belt (m)<input aria-label={`Distance ${key} belt`} type="number" min={0} step={1} value={props.breach?.[key]} onChange={(e) => props.breach && props.onBreach?.({ ...props.breach, [key]: Math.max(0, Number(e.target.value)) })} className="h-12 w-full rounded-sm border border-input bg-transparent px-3" /></label>)}
+        {(["before", "after"] as const).map((key) => <PlanningValueControl key={key} label={`Distance ${key} belt`} value={props.breach?.[key] ?? 0} min={0} max={Math.max(200, Math.ceil((props.breach?.[key] ?? 0) / 100) * 100)} unit="m" onChange={(value) => props.breach && props.onBreach?.({ ...props.breach, [key]: setBreachDistance(value) })} />)}
       </div> : <div className="space-y-5 p-4">
         <label className="flex flex-col gap-3 text-sm"><span className="flex justify-between"><span>Blade height</span><span>{props.height} cm</span></span><input aria-label="Blade height" type="range" min={-40} max={-10} step={1} value={props.height} onChange={(e) => props.onHeight(Number(e.target.value))} className="h-11 w-full accent-info" /></label>
         <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`h-12 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>

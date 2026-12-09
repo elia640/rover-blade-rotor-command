@@ -338,7 +338,7 @@ export default function MapView(props: MapViewProps) {
       const color = taskRouteColor(task.kind);
       L.polyline(points, { color, weight: task.id === props.activeTaskId ? 5 : 3, className: "vehicle-task-route", interactive: false }).bindTooltip(task.name).addTo(group);
       if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
-      points.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6], html: '<span style="display:block;width:12px;height:12px;background:var(--breach-point);transform:rotate(45deg)"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+      points.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6], html: '<span style="display:block;width:12px;height:12px;background:var(--breach-point);border-radius:50%"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
       if (!task.kind || task.kind === "clearing") task.route.points.slice(1).forEach((b, index) => {
         const a = task.route.points[index];
         if (!a || (a.lat === b.lat && a.lng === b.lng)) return;

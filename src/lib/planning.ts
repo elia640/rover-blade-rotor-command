@@ -90,3 +90,30 @@ export function translateBreachRoute(route: AreaDraft, index: number, target: La
   const dlat = target.lat - origin.lat, dlng = target.lng - origin.lng;
   return { ...route, points: route.points.map((p) => ({ lat: p.lat + dlat, lng: p.lng + dlng })) };
 }
+
+/** Clockwise orientation in a local metric plane, measured from east. */
+export function breachRotation(points: LatLng[]): number {
+  const [a, b] = points;
+  if (!a || !b) return 0;
+  const east = (b.lng - a.lng) * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  const angle = Math.atan2(-(b.lat - a.lat), east) * 180 / Math.PI;
+  return (angle + 360) % 360;
+}
+
+/** Rotate both endpoints around their midpoint without changing metric length. */
+export function rotateBreachRoute(route: AreaDraft, degrees: number): AreaDraft {
+  const [a, b] = route.points;
+  if (!route.complete || route.points.length !== 2 || !a || !b || ![degrees, a.lat, a.lng, b.lat, b.lng].every(Number.isFinite)) return route;
+  const center = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+  const cosine = Math.cos(center.lat * Math.PI / 180);
+  if (Math.abs(cosine) < 1e-6) return route;
+  const halfLength = Math.hypot((b.lng - a.lng) * cosine, b.lat - a.lat) / 2;
+  const radians = degrees * Math.PI / 180;
+  const dlng = halfLength * Math.cos(radians) / cosine;
+  const dlat = -halfLength * Math.sin(radians);
+  return { ...route, points: [{ lat: center.lat - dlat, lng: center.lng - dlng }, { lat: center.lat + dlat, lng: center.lng + dlng }] };
+}
+
+export function setBreachDistance(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}

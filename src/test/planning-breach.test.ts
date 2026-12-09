@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addBreachPoint, breachGeometry, DEFAULT_BREACH, EMPTY_AREA, saveClearingTask, taskRouteColor, updateTaskBehavior, translateBreachRoute, type ClearingTask } from "@/lib/planning";
+import { addBreachPoint, breachGeometry, DEFAULT_BREACH, EMPTY_AREA, saveClearingTask, taskRouteColor, updateTaskBehavior, translateBreachRoute, rotateBreachRoute, breachRotation, setBreachDistance, type ClearingTask } from "@/lib/planning";
 const a = { lat: 32, lng: 34 }, b = { lat: 32, lng: 34.001 };
 describe("Belt breach planning", () => {
   it("completes after exactly two distinct endpoints", () => {
@@ -56,5 +56,42 @@ describe("Belt breach planning", () => {
     expect(taskRouteColor("navigation")).toBe("var(--route-navigation)");
     expect(taskRouteColor("clearing")).toBe("var(--route-clearing)");
     expect(taskRouteColor("breach")).toBe("var(--route-breach)");
+  });
+});
+
+
+describe("Breach rotation and distance editing", () => {
+  it("rotates in place preserving midpoint, metric length and perpendicular work area", () => {
+    const route = { points: [a, b], complete: true, drawing: false };
+    const rotated = rotateBreachRoute(route, 90);
+    const [p, q] = rotated.points;
+    expect((p!.lat + q!.lat) / 2).toBeCloseTo(32, 10);
+    expect((p!.lng + q!.lng) / 2).toBeCloseTo(34.0005, 10);
+    const cos = Math.cos(32 * Math.PI / 180);
+    expect(Math.hypot((q!.lng - p!.lng) * cos, q!.lat - p!.lat)).toBeCloseTo((b.lng - a.lng) * cos, 10);
+    expect(breachRotation(rotated.points)).toBeCloseTo(90, 8);
+    const g = breachGeometry(rotated.points, DEFAULT_BREACH)!;
+    expect(g.center.lat).toBeCloseTo(32, 10);
+    expect(g.approach.lat).toBeCloseTo(g.center.lat, 10);
+    expect((g.approach.lng - g.center.lng) * cos * 6371000 * Math.PI / 180).toBeCloseTo(-80, 5);
+    const moved = translateBreachRoute(rotated, 0, { lat: p!.lat + 0.001, lng: p!.lng + 0.001 });
+    expect(moved.points[1]!.lat - rotated.points[1]!.lat).toBeCloseTo(0.001, 10);
+    expect(moved.points[1]!.lng - rotated.points[1]!.lng).toBeCloseTo(0.001, 10);
+  });
+  it("does not rotate incomplete routes or invalid input", () => {
+    const route = { ...EMPTY_AREA, points: [a] };
+    expect(rotateBreachRoute(route, 45)).toBe(route);
+    const complete = { points: [a, b], complete: true, drawing: false };
+    expect(rotateBreachRoute(complete, NaN)).toBe(complete);
+    const restored = rotateBreachRoute(rotateBreachRoute(complete, 217), 0);
+    expect(restored.points[0]!.lng).toBeCloseTo(a.lng, 10);
+    expect(restored.points[1]!.lng).toBeCloseTo(b.lng, 10);
+  });
+  it("keeps before and after distances nonnegative in one-metre steps without an upper cap", () => {
+    expect(setBreachDistance(80 + 1)).toBe(81);
+    expect(setBreachDistance(30 - 1)).toBe(29);
+    expect(setBreachDistance(-1)).toBe(0);
+    expect(setBreachDistance(250)).toBe(250);
+    expect(setBreachDistance(NaN)).toBe(0);
   });
 });

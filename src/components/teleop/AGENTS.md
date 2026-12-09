@@ -1,0 +1,1 @@
+- Keep breach midpoint rotation and distance normalization in browser-safe src/lib/planning.ts, and use PlanningValueControl for touch editors, so geometry stays testable and endpoint dragging remains rigid translation.

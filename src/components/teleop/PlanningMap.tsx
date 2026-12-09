@@ -77,7 +77,7 @@ export default function PlanningMap(props: { breach: BreachSettings; area: AreaD
     if (props.kind === "breach") drawBreachArea(group, props.route.points, props.breach);
     props.route.points.forEach((point, i) => {
       const last = i === props.route.points.length - 1;
-      const marker = L.marker([point.lat, point.lng], { draggable: props.kind === "breach" && props.route.complete, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:${props.kind === "breach" ? "var(--breach-point)" : "var(--destructive)"};color:var(--foreground);width:22px;height:22px;border-radius:${props.kind === "breach" ? "0" : "50%"};transform:${props.kind === "breach" ? "rotate(45deg)" : "none"};text-align:center">${props.kind === "breach" ? "" : i + 1}</span></span>` }) }).addTo(group);
+      const marker = L.marker([point.lat, point.lng], { draggable: props.kind === "breach" && props.route.complete, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:${props.kind === "breach" ? "var(--breach-point)" : "var(--destructive)"};color:var(--foreground);width:22px;height:22px;border-radius:50%;text-align:center">${i + 1}</span></span>` }) }).addTo(group);
       marker.getElement()?.setAttribute("aria-label", `Route point ${i + 1}${last ? " (last)" : ""}`);
       if (props.kind === "breach" && props.route.complete) {
         let moveLayers: ((dlat: number, dlng: number) => void)[] = [];
@@ -128,7 +128,7 @@ export default function PlanningMap(props: { breach: BreachSettings; area: AreaD
       line.bindTooltip(task.name, { permanent: task.kind !== "breach", direction: "top" });
       if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
       if (!task.kind || task.kind === "clearing") drawMaterialArrows(group, task.route.points, task.direction);
-      pts.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: '<span style="display:block;width:16px;height:16px;background:var(--breach-point);transform:rotate(45deg)"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+      pts.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: '<span style="display:block;width:16px;height:16px;background:var(--breach-point);border-radius:50%"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
     });
     return () => { group.remove(); };
   }, [props.savedTasks]);
