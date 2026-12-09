@@ -40,3 +40,8 @@ export function finishArea(area: AreaDraft): AreaDraft {
   }, 0);
   return Math.abs(twiceArea) < 1e-14 ? area : { ...area, drawing: false, complete: true };
 }
+/** AUTO edits only the behavior fields permitted by the active task kind. */
+export function updateTaskBehavior(task: ClearingTask, change: { auto?: AutoSettings; bladeHeight?: number }): ClearingTask {
+  if (task.kind === "navigation") return change.auto ? { ...task, auto: { ...change.auto, speed: setAutoValue("speed", change.auto.speed), corridor: setAutoValue("corridor", change.auto.corridor) } } : task;
+  return change.bladeHeight !== undefined ? { ...task, bladeHeight: clampBladeHeight(change.bladeHeight) } : task;
+}

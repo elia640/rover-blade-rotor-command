@@ -12,6 +12,8 @@ import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
+import { TaskBehavior } from "@/components/teleop/TaskBehavior";
+import { updateTaskBehavior, type ClearingTask } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -165,6 +167,13 @@ function Index() {
   const lockImplements = () => { const next = lockedImplements(); setMode(next.mode); setCommand(next.command); };
   const [driveMode, setDriveMode] = useState<DriveMode>("manual");
   const [autoSettings, setAutoSettings] = useState<AutoSettings>(DEFAULT_AUTO);
+  const [tasks, setTasks] = useState<ClearingTask[]>([]);
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [routesVisible, setRoutesVisible] = useState(false);
+  const activeTask = tasks.find((task) => task.id === activeTaskId);
+  const changeTaskBehavior = (change: { auto?: AutoSettings; bladeHeight?: number }) => {
+    setTasks((items) => items.map((task) => task.id === activeTaskId ? updateTaskBehavior(task, change) : task));
+  };
   // AUTO swaps the Blade/Riper control for the auto-drive settings, so the implements are released and locked
   const changeDriveMode = (next: DriveMode) => { if (next === "auto") { lockImplements(); setLocked(true); } setDriveMode(next); };
   const changeCommand = (requested: "float" | "tilt") => {
@@ -238,7 +247,7 @@ function Index() {
 
       {/* Below the shared top bar: Command & Control replaces the vehicle screen; the vehicle screen stays mounted (hidden) so its state survives */}
       {screen === "c2" && <C2Console popView={popView} />}
-      <div className={cn("flex min-h-0 flex-1", screen !== "planning" && "hidden")}><PlanningPanel onBack={() => setScreen("vehicle")} /></div>
+      <div className={cn("flex min-h-0 flex-1", screen !== "planning" && "hidden")}><PlanningPanel tasks={tasks} onTasksChange={setTasks} onSaveOperation={() => { setActiveTaskId(tasks[0]?.id ?? null); setRoutesVisible(true); setScreen("vehicle"); }} onBack={() => setScreen("vehicle")} /></div>
       <div className={cn("flex min-h-0 flex-1 flex-col", screen !== "vehicle" && "hidden")}>
       {/* Second bar */}
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">
@@ -297,7 +306,7 @@ function Index() {
             </div>
           </div>
           <div className="relative min-h-0 flex-1 overflow-hidden">
-            <C2MiniMap popView={popView} />
+            <C2MiniMap popView={popView} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} />
             <div className="absolute left-1.5 top-2 z-10 flex flex-col gap-2 short:gap-1">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
@@ -358,6 +367,7 @@ function Index() {
           <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
+          {driveMode === "auto" && routesVisible && activeTask && <div data-implement-ui className="absolute bottom-16 right-3 z-10 w-[300px] max-w-[calc(100%-24px)]"><TaskBehavior task={activeTask} tasks={tasks} onSelect={setActiveTaskId} onChange={changeTaskBehavior} /></div>}
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
             {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
@@ -385,7 +395,7 @@ function Index() {
           <RailBtn className="text-[30px] font-black leading-none text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           {driveMode === "auto"
-            ? <div data-implement-ui className="w-full"><AutoControls settings={autoSettings} onChange={setAutoSettings} /></div>
+            ? <div data-implement-ui className="w-full">{routesVisible && activeTask ? activeTask.kind === "navigation" ? <AutoControls settings={activeTask.auto ?? DEFAULT_AUTO} onChange={(auto) => changeTaskBehavior({ auto })} /> : <TaskBehavior task={activeTask} tasks={tasks} onSelect={setActiveTaskId} onChange={changeTaskBehavior} compact /> : <AutoControls settings={autoSettings} onChange={setAutoSettings} />}</div>
             : <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>}
           <div className="mt-auto flex w-full flex-col gap-1">
             {/* More vehicle systems: drops the Riper and observation camera cards */}

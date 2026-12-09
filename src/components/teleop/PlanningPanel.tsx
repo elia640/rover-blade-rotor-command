@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, CirclePlus } from "l
 const PlanningMap = lazy(() => import("./PlanningMap"));
 
 /** Reference-based operation draft; no operation is submitted or persisted here. */
-export function PlanningPanel({ onBack }: { onBack: () => void }) {
+export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSaveOperation }: { onBack: () => void; tasks?: ClearingTask[]; onTasksChange?: (tasks: ClearingTask[]) => void; onSaveOperation?: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [general, setGeneral] = useState(true);
   const [enemies, setEnemies] = useState(false);
@@ -23,7 +23,9 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
   const [routeName, setRouteName] = useState("Route clearing1");
   const [bladeHeight, setBladeHeight] = useState(-10);
   const [direction, setDirection] = useState<ClearingDirection>("Right");
-  const [tasks, setTasks] = useState<ClearingTask[]>([]);
+  const [localTasks, setLocalTasks] = useState<ClearingTask[]>([]);
+  const tasks = sharedTasks ?? localTasks;
+  const setTasks = (next: ClearingTask[]) => { setLocalTasks(next); onTasksChange?.(next); };
   const [editingId, setEditingId] = useState<string | null>(null);
   const [kind, setKind] = useState<TaskKind>("clearing");
   const [auto, setAuto] = useState(DEFAULT_AUTO);
@@ -40,7 +42,8 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
   const saveTask = () => {
     const saved = route.complete ? route : finishRoute(route);
     if (!saved.complete) { setMessage("Add at least 2 distinct way points before saving the task."); return; }
-    setTasks((s) => saveClearingTask(s, { id: editingId ?? crypto.randomUUID(), name: routeName.trim() || (kind === "navigation" ? "Navigation" : "Route clearing"), route: saved, bladeHeight, direction, kind, auto }));
+    const id = editingId ?? crypto.randomUUID();
+    setTasks(saveClearingTask(tasks, { id, name: routeName.trim() || (kind === "navigation" ? "Navigation" : "Route clearing"), route: saved, bladeHeight, direction, kind, auto }));
     setRoute(EMPTY_AREA); setEditingId(null); setRouteTask(false); setPhase(true); setMessage("Task saved for this session.");
   };
   const saveRoute = () => {
@@ -56,7 +59,7 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
   return <section aria-label="Planning screen" className="flex min-h-0 flex-1 bg-map-grid">
     <div className="relative flex min-h-0 shrink-0" style={{ width: collapsed ? 0 : "min(400px, 75vw / var(--ui-zoom, 1))" }}>
       <aside aria-label="Planning menu" className={`w-full overflow-y-auto bg-panel ${collapsed ? "hidden" : ""}`}>
-        {routeTask ? <PlanningRouteTask kind={kind} auto={auto} onAuto={setAuto} route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => ({ ...s, drawing: true, complete: false })); setMessage("Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase name={name} onBack={() => setPhase(false)} onRouteClearing={() => startTask("clearing")} onNavigation={() => startTask("navigation")} tasks={tasks} onEditTask={editTask} /> : <>
+        {routeTask ? <PlanningRouteTask kind={kind} auto={auto} onAuto={setAuto} route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => ({ ...s, drawing: true, complete: false })); setMessage("Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase onSave={onSaveOperation ?? onBack} name={name} onBack={() => setPhase(false)} onRouteClearing={() => startTask("clearing")} onNavigation={() => startTask("navigation")} tasks={tasks} onEditTask={editTask} /> : <>
         <header className="flex h-[68px] items-center gap-3 bg-header1 px-3">
           <button type="button" aria-label="Back to Vehicle" onClick={onBack} className="flex size-11 shrink-0 touch-manipulation items-center justify-center"><ChevronLeft className="size-7" /></button>
           <h1 className="text-xl font-medium">New Operation</h1>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight, Navigation } from "lucide-react";
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight, Navigation, Save } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
@@ -13,15 +13,16 @@ const ENGINEERING_OPTIONS = [
   { label: "BELT CONSTRUCTION", icon: beltConstruction.url },
 ];
 
-export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask, onNavigation }: { name: string; onBack: () => void; onRouteClearing?: () => void; onNavigation?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {
+export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask, onNavigation, onSave }: { name: string; onBack: () => void; onSave?: () => void; onRouteClearing?: () => void; onNavigation?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {
   const [open, setOpen] = useState<string[]>(["Tasks"]);
   const [expandedTasks, setExpandedTasks] = useState<string[]>([]);
   const [tab, setTab] = useState("NAVIGATION");
   const [engineeringOpen, setEngineeringOpen] = useState(false);
   return <>
-    <header className="flex min-h-[80px] items-center gap-3 bg-header1 px-3">
+    <header className="flex min-h-[80px] items-center gap-2 bg-header1 px-3">
       <button type="button" aria-label="Back to operation details" onClick={onBack} className="flex size-11 items-center justify-center"><ChevronLeft /></button>
       <div className="min-w-0 flex-1"><p className="truncate text-sm text-muted-foreground">Mission: Mission1</p><h1 className="text-xl">Phase1</h1></div>
+      <button type="button" onClick={onSave} disabled={!tasks.length} className="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-info px-3 text-sm disabled:opacity-40"><Save className="size-5" />SAVE</button>
       <button type="button" aria-label="Operation details" onClick={onBack} className="flex size-11 items-center justify-center"><Home className="size-5" /></button>
     </header>
     {["General", "Constraints", "Enemies", "Non-Combatant", "Tasks", "Timeline"].map((title) => <div key={title}>

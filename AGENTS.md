@@ -31,5 +31,7 @@
 - Use ExpandedPanel for double-tap presentation views with live shared menu state and zoom-aware sizing; presentation views must not reset or unlock implements.
 - Keep Xbox controller inputs, assignable platform actions, normalized two/three-button combination keys and independent TO/AUTO saved profiles in the browser-safe xboxMapping module, shown by the floating XboxController window, so assignments remain order-independent and mode isolation is testable; switching the editor profile does not command the vehicle.
 - Keep Route clearing depth bounds and open-route completion in browser-safe planning.ts; PlanningPanel owns the session draft while PlanningRouteTask presents it, so map and menu share state without changing the AO.
-- Store saved clearing tasks by session ID in PlanningPanel and upsert through planning.ts; route completion stays separate from SAVE, so editing does not duplicate tasks and Phase1 lists only committed tasks below Timeline.
+- Store committed tasks by session ID in the index session owner and upsert through planning.ts; route completion stays separate from SAVE, so editing does not duplicate tasks and Phase1 lists only committed tasks below Timeline.
 - Navigation planning reuses autoDrive limits and ObstacleIcon without commanding Vehicle; saved task kinds choose route colors and icons, and material arrows derive their side from ordered route geometry in planning.ts.
+
+- Share committed tasks between PlanningPanel, C2MiniMap and TaskBehavior through the index session owner; Phase1 SAVE returns to Vehicle starting at the first task, and updateTaskBehavior enforces kind-specific AUTO edits without commanding the vehicle.

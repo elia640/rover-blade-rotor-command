@@ -47,3 +47,5 @@
 - [x] Verify multiple-task counts, task updates and touch presentation.
 - [x] Add Navigation task creation, AUTO behaviors and saved cards with distinct route color.
 - [x] Mark clearing material direction along the route and verify both task types.
+- [x] Add Phase1 SAVE to Vehicle and display committed routes on the vehicle orthophoto.
+- [x] Share active task behaviors with AUTO, allowing navigation edits and clearing blade-height-only edits; verify touch flow.

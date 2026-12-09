@@ -10,6 +10,7 @@ import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, stepAutoValue, typ
 interface Props {
   settings: AutoSettings;
   onChange: (next: AutoSettings) => void;
+  panel?: boolean;
 }
 
 /** Rail tile: small caption over the current value; tapping opens its flyout to the left. */
@@ -58,13 +59,13 @@ const choiceBtn = (on: boolean) => cn(
 );
 
 /** Replaces the Blade/Riper control while AUTO drive is selected: speed, gear, corridor width, obstacle policy. */
-export function AutoControls({ settings, onChange }: Props) {
+export function AutoControls({ settings, onChange, panel = false }: Props) {
   const [preset, setPreset] = useState<1 | 2 | 3 | null>(null);
   const set = <K extends keyof AutoSettings>(key: K, value: AutoSettings[K]) => onChange({ ...settings, [key]: value });
   const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles);
   if (!obstacle) return null;
   return (
-    <div aria-label="Auto drive settings" role="group" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
+    <div aria-label="Auto drive settings" role="group" className={cn("w-full gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1", panel ? "grid grid-cols-2 [&>div.h-px]:hidden" : "flex flex-col")}>
       <Flyout caption="Speed" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Speed (km/h)" wide>
         <SliderBody field="speed" value={settings.speed} unit="km/h" onValue={(v) => set("speed", v)} />
       </Flyout>
@@ -91,7 +92,7 @@ export function AutoControls({ settings, onChange }: Props) {
         </div>
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      {([1, 2, 3] as const).map((n) => (
+      {!panel && ([1, 2, 3] as const).map((n) => (
         <Button key={n} variant="ghost" type="button" aria-label={`Auto control ${n}`} aria-pressed={preset === n} onClick={() => setPreset((p) => (p === n ? null : n))}
           className={cn("h-12 short:h-11 w-full rounded-sm text-lg font-bold touch-manipulation", preset === n ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{n}</Button>
       ))}

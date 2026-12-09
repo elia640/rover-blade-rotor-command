@@ -13,9 +13,12 @@ import {
   type MarkerStyle,
   type Tool,
 } from "@/lib/c2";
+import { materialArrowAngle, type ClearingTask } from "@/lib/planning";
 import { C2_ROOM_SVG, TOOL_SVG } from "./c2-icons";
 
 export type MapViewProps = {
+  tasks?: ClearingTask[];
+  activeTaskId?: string | null;
   myC2Name: string;
   myTools: Tool[];
   rooms: ForeignC2Room[];
@@ -256,8 +259,10 @@ export default function MapView(props: MapViewProps) {
       map.invalidateSize();
       const p = propsRef.current;
       if (!p.fitToMarkers || !map.getSize().x) return;
+      const routes = (p.tasks ?? []).flatMap((task) => task.route.points);
+      if (routes.length) { map.fitBounds(L.latLngBounds(routes.map((pt) => [pt.lat, pt.lng] as [number, number])), { padding: [60, 40], maxZoom: 18, animate: false }); return; }
       const shown = p.rooms.filter((r) => p.visibleRoomIds.includes(r.id));
-      const points = [p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
+      const points = [ ...(p.tasks ?? []).flatMap((task) => task.route.points), p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
       map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng] as [number, number])), { paddingTopLeft: [80, 40], paddingBottomRight: [50, 30], animate: false });
     });
     resize.observe(containerRef.current);
@@ -320,6 +325,29 @@ export default function MapView(props: MapViewProps) {
     }
     fovRef.current = L.polygon(pts, { color: "var(--own)", weight: 1.5, fillColor: "var(--own)", fillOpacity: 0.25, interactive: false }).addTo(map);
   }, [az, fovDeg]);
+
+  // Committed planning routes share the vehicle orthophoto, without replacing C2 stations or FOV.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const group = L.layerGroup().addTo(map);
+    const tasks = props.tasks ?? [];
+    tasks.forEach((task) => {
+      const points = task.route.points.map((p) => [p.lat, p.lng] as [number, number]);
+      const color = task.kind === "navigation" ? "var(--info)" : "var(--foreground)";
+      L.polyline(points, { color, weight: task.id === props.activeTaskId ? 5 : 3, className: "vehicle-task-route", interactive: false }).bindTooltip(task.name).addTo(group);
+      points.forEach((point) => L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+      if (task.kind !== "navigation") task.route.points.slice(1).forEach((b, index) => {
+        const a = task.route.points[index];
+        if (!a || (a.lat === b.lat && a.lng === b.lng)) return;
+        const angle = materialArrowAngle(a, b, task.direction);
+        L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<span title="Material clearing: ${task.direction}" style="display:block;transform:rotate(${angle}deg);color:var(--foreground);font-size:24px;text-shadow:0 1px 4px black">↑</span>` }) }).addTo(group);
+      });
+    });
+    const points = tasks.flatMap((task) => task.route.points);
+    if (points.length && map.getSize().x) map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), { padding: [60, 40], maxZoom: 18, animate: false });
+    return () => { group.remove(); };
+  }, [props.tasks, props.activeTaskId]);
 
   // Leaflet owns the inner container's classes, so pick-mode styling lives on a wrapper.
   return (
