@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ObstacleIcon } from "./ObstacleIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, stepAutoValue, type AutoSettings } from "./autoDrive";
@@ -81,13 +80,13 @@ export function AutoControls({ settings, onChange, panel = false, showPresets = 
         <SliderBody field="corridor" value={settings.corridor} unit="m" onValue={(v) => set("corridor", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />
-      <Flyout caption="Obstacles" value={<ObstacleIcon policy={settings.obstacles} className="!h-7 short:!h-6 !w-11" />} spoken={obstacle.label} title="Obstacle attitude">
+      <Flyout caption="Obstacles" value={<span className="text-[8px] leading-none">{obstacle.label}</span>} spoken={obstacle.label} title="Obstacle attitude">
         <div className="flex gap-2">
           {(["determined", "moderate", "cautious"] as const).map((policy) => {
             const option = OBSTACLE_POLICIES.find((o) => o.value === policy);
             return <Button key={policy} variant="ghost" type="button" title={option?.label} aria-label={option?.label} aria-pressed={settings.obstacles === policy}
-              onClick={() => set("obstacles", policy)} className={cn(choiceBtn(settings.obstacles === policy), "h-[84px] w-[100px] shrink-0 p-1 text-foreground [&_svg]:!h-[72px] [&_svg]:!w-[96px]")}>
-              <ObstacleIcon policy={policy} />
+              onClick={() => set("obstacles", policy)} className={cn(choiceBtn(settings.obstacles === policy), "h-12 w-[100px] shrink-0 px-2 text-xs font-semibold text-foreground")}>
+              {option?.label}
             </Button>;
           })}
         </div>

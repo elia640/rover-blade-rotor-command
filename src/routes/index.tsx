@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus, Navigation, ArrowRight,
+  Expand, Factory, Bug, Video, Play, Pause, Footprints, Square, Grid2x2Plus, Navigation, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -427,7 +427,7 @@ function Index() {
             </Popover>
             <RailBtn active={playback === "play"} onClick={() => setPlayback((p) => (p === "play" ? null : "play"))} label="Play"><Play className="h-5 w-5" /></RailBtn>
             <RailBtn active={playback === "pause"} onClick={() => setPlayback((p) => (p === "pause" ? null : "pause"))} label="Pause"><Pause className="h-5 w-5" /></RailBtn>
-            <RailBtn active={aborted} onClick={() => setAborted((a) => !a)} label="Abort" className={cn("flex-col gap-0 text-destructive", aborted && "bg-destructive/25")}><OctagonX className="h-5 w-5" /><span className="text-[9px] font-bold leading-none">ABORT</span></RailBtn>
+            <RailBtn active={aborted} onClick={() => setAborted((a) => !a)} label="Abort" className={cn("text-destructive", aborted && "bg-destructive/25")}><Square aria-hidden="true" className="h-6 w-6 fill-current" /></RailBtn>
           </div>
           {camPanel && (
             <CameraPanel key={camPanel} rotorOnly={camPanel === "rotor"} initialSource="pop" hasControl={camControl} onPopView={keepPopView}
