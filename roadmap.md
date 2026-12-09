@@ -54,3 +54,5 @@
 
 - [x] Remove extra AUTO behavior box and choose the active task in Simulation.
 - [x] Show task-stage icons below the vehicle orthophoto with active highlighting and verify shared rail changes.
+
+- [x] Hide AUTO controls 1–3 during tasks, show read-only clearing direction, and move stages beneath the map; verified at 2160×1440.

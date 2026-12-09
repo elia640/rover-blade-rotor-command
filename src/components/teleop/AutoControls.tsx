@@ -11,6 +11,7 @@ interface Props {
   settings: AutoSettings;
   onChange: (next: AutoSettings) => void;
   panel?: boolean;
+  showPresets?: boolean;
 }
 
 /** Rail tile: small caption over the current value; tapping opens its flyout to the left. */
@@ -59,7 +60,7 @@ const choiceBtn = (on: boolean) => cn(
 );
 
 /** Replaces the Blade/Riper control while AUTO drive is selected: speed, gear, corridor width, obstacle policy. */
-export function AutoControls({ settings, onChange, panel = false }: Props) {
+export function AutoControls({ settings, onChange, panel = false, showPresets = true }: Props) {
   const [preset, setPreset] = useState<1 | 2 | 3 | null>(null);
   const set = <K extends keyof AutoSettings>(key: K, value: AutoSettings[K]) => onChange({ ...settings, [key]: value });
   const obstacle = OBSTACLE_POLICIES.find((o) => o.value === settings.obstacles);
@@ -91,8 +92,8 @@ export function AutoControls({ settings, onChange, panel = false }: Props) {
           })}
         </div>
       </Flyout>
-      <div className="mx-1 h-px bg-border" />
-      {!panel && ([1, 2, 3] as const).map((n) => (
+      {!panel && showPresets && <div className="mx-1 h-px bg-border" />}
+      {!panel && showPresets && ([1, 2, 3] as const).map((n) => (
         <Button key={n} variant="ghost" type="button" aria-label={`Auto control ${n}`} aria-pressed={preset === n} onClick={() => setPreset((p) => (p === n ? null : n))}
           className={cn("h-12 short:h-11 w-full rounded-sm text-lg font-bold touch-manipulation", preset === n ? "bg-gradient-active text-foreground shadow-glow-active" : "text-muted-foreground hover:bg-accent")}>{n}</Button>
       ))}

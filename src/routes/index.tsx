@@ -306,19 +306,21 @@ function Index() {
               ))}
             </div>
           </div>
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div className="relative min-h-0 flex-1 overflow-hidden">
             <C2MiniMap popView={popView} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} />
             <div className="absolute left-1.5 top-2 z-10 flex flex-col gap-2 short:gap-1">
               {[Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed].map((I, i) => (
                 <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
               ))}
             </div>
-            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-1 bottom-6 z-10 flex gap-1 overflow-x-auto rounded-sm bg-panel/90 p-1">
+            <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
+            </div>
+            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="flex shrink-0 gap-1 overflow-x-auto border-t border-input bg-panel p-1">
               {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className={cn("flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-sm border px-2", task.id === activeTaskId ? "border-active bg-gradient-active text-foreground shadow-glow-active" : "border-input text-muted-foreground")}>
                 {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}<span className="text-xs font-bold">{index + 1}</span>
               </div>)}
             </div>}
-            <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
           </div>
         </aside>
 
@@ -400,7 +402,7 @@ function Index() {
           <RailBtn className="text-[30px] font-black leading-none text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           {driveMode === "auto"
-            ? <div data-implement-ui className="w-full">{routesVisible && activeTask ? activeTask.kind === "navigation" ? <AutoControls settings={activeTask.auto ?? DEFAULT_AUTO} onChange={(auto) => changeTaskBehavior({ auto })} /> : <TaskBehavior task={activeTask} onChange={changeTaskBehavior} /> : <AutoControls settings={autoSettings} onChange={setAutoSettings} />}</div>
+            ? <div data-implement-ui className="w-full">{routesVisible && activeTask ? activeTask.kind === "navigation" ? <AutoControls showPresets={false} settings={activeTask.auto ?? DEFAULT_AUTO} onChange={(auto) => changeTaskBehavior({ auto })} /> : <TaskBehavior task={activeTask} onChange={changeTaskBehavior} /> : <AutoControls settings={autoSettings} onChange={setAutoSettings} />}</div>
             : <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>}
           <div className="mt-auto flex w-full flex-col gap-1">
             {/* More vehicle systems: drops the Riper and observation camera cards */}
