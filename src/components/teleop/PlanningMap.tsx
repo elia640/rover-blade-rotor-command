@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
 import type { AreaDraft } from "@/lib/planning";
 
-export default function PlanningMap(props: { area: AreaDraft; name: string; onPoint: (point: LatLng) => void; onFinish: () => void }) {
+export default function PlanningMap(props: { area: AreaDraft; name: string; route: AreaDraft; routeName: string; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const current = useRef(props);
@@ -14,7 +14,11 @@ export default function PlanningMap(props: { area: AreaDraft; name: string; onPo
     const map = L.map(el.current, { center: [32.0042, 34.9105], zoom: 17, maxZoom: 19, doubleClickZoom: false, zoomControl: false });
     L.control.zoom({ position: "bottomright" }).addTo(map);
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }).addTo(map);
-    map.on("click", (e: L.LeafletMouseEvent) => { if (current.current.area.drawing) current.current.onPoint({ lat: e.latlng.lat, lng: e.latlng.lng }); });
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      const point = { lat: e.latlng.lat, lng: e.latlng.lng };
+      if (current.current.route.drawing) current.current.onRoutePoint(point);
+      else if (current.current.area.drawing) current.current.onPoint(point);
+    });
     mapRef.current = map;
     const resize = new ResizeObserver(() => map.invalidateSize());
     resize.observe(el.current);
@@ -43,5 +47,30 @@ export default function PlanningMap(props: { area: AreaDraft; name: string; onPo
     });
     return () => { group.remove(); };
   }, [props.area, props.name]);
-  return <div ref={el} data-testid="planning-map" aria-label="Planning orthophoto" className={`absolute inset-0 overflow-hidden [&_.leaflet-tile]:!max-w-none ${props.area.drawing ? "cursor-crosshair" : ""}`} />;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const group = L.layerGroup().addTo(map);
+    const pts = props.route.points.map((p) => [p.lat, p.lng] as [number, number]);
+    if (pts.length > 1) {
+      L.polyline(pts, { color: "var(--foreground)", weight: 12, opacity: 0.35, interactive: false }).addTo(group);
+      const line = L.polyline(pts, { color: "var(--foreground)", weight: 3, interactive: false }).addTo(group);
+      if (props.route.complete) line.bindTooltip(props.routeName, { permanent: true, direction: "top" });
+    }
+    props.route.points.forEach((point, i) => {
+      const last = i === props.route.points.length - 1;
+      const marker = L.marker([point.lat, point.lng], { bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:var(--destructive);color:var(--foreground);width:22px;height:22px;border-radius:50%;text-align:center">${i + 1}</span></span>` }) }).addTo(group);
+      marker.getElement()?.setAttribute("aria-label", `Route point ${i + 1}${last ? " (last)" : ""}`);
+      let lastTap = 0;
+      marker.on("click", (e: L.LeafletMouseEvent) => {
+        L.DomEvent.stop(e.originalEvent);
+        const now = Date.now();
+        if (last && current.current.route.drawing && now - lastTap < 400) current.current.onRouteFinish();
+        lastTap = now;
+      });
+      marker.on("dblclick", (e: L.LeafletMouseEvent) => { L.DomEvent.stop(e.originalEvent); if (last && current.current.route.drawing) current.current.onRouteFinish(); });
+    });
+    return () => { group.remove(); };
+  }, [props.route, props.routeName]);
+  return <div ref={el} data-testid="planning-map" aria-label="Planning orthophoto" className={`absolute inset-0 overflow-hidden [&_.leaflet-tile]:!max-w-none ${props.area.drawing || props.route.drawing ? "cursor-crosshair" : ""}`} />;
 }

@@ -2,6 +2,16 @@ import type { LatLng } from "./c2";
 
 export type AreaDraft = { points: LatLng[]; drawing: boolean; complete: boolean };
 export const EMPTY_AREA: AreaDraft = { points: [], drawing: false, complete: false };
+export type ClearingDirection = "Right" | "Left";
+export function clampBladeHeight(height: number): number {
+  return Number.isFinite(height) ? Math.max(-40, Math.min(-10, height)) : -10;
+}
+export function finishRoute(route: AreaDraft): AreaDraft {
+  if (!route.drawing || route.points.length < 2) return route;
+  const first = route.points[0];
+  if (!first || !route.points.some((point) => point.lat !== first.lat || point.lng !== first.lng)) return route;
+  return { ...route, drawing: false, complete: true };
+}
 export function addAreaPoint(area: AreaDraft, point: LatLng): AreaDraft {
   if (!area.drawing || !Number.isFinite(point.lat) || !Number.isFinite(point.lng)) return area;
   return { ...area, points: [...area.points, point] };

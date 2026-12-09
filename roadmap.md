@@ -41,3 +41,5 @@
 - [x] Reproduce the supplied Planning reference as a left menu with editable draft fields, collapsible sections and a side handle.
 - [x] Verify AO drawing on orthophoto, last-vertex double-tap completion and Phase1 reference menu.
 - [x] Keep AO in the current session, including screen switches, not after reload (user confirmed).
+- [x] Add Route clearing task menu, open-route drawing and session save.
+- [x] Add blade depth -40..-10 cm and right/left clearing direction; test rules and touch flow.

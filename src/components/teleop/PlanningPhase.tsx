@@ -12,7 +12,7 @@ const ENGINEERING_OPTIONS = [
   { label: "BELT CONSTRUCTION", icon: beltConstruction.url },
 ];
 
-export function PlanningPhase({ name, onBack }: { name: string; onBack: () => void }) {
+export function PlanningPhase({ name, onBack, onRouteClearing }: { name: string; onBack: () => void; onRouteClearing?: () => void }) {
   const [open, setOpen] = useState<string[]>(["Tasks"]);
   const [tab, setTab] = useState("NAVIGATION");
   const [engineeringOpen, setEngineeringOpen] = useState(false);
@@ -30,7 +30,7 @@ export function PlanningPhase({ name, onBack }: { name: string; onBack: () => vo
           {tab === "ENGINEERING" ? <Popover open={engineeringOpen} onOpenChange={setEngineeringOpen}>
             <PopoverTrigger asChild><button type="button" aria-label="Add engineering task" className="flex size-11 touch-manipulation items-center justify-center rounded-full bg-info focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-6" /></button></PopoverTrigger>
             <PopoverContent side="right" align="start" sideOffset={12} collisionPadding={12} aria-label="Engineering task options" className={`${UI_ZOOM_CLASS} w-60 border-input bg-panel p-2 text-foreground`}>
-              <div className="flex flex-col">{ENGINEERING_OPTIONS.map((option) => <div key={option.label} className="flex min-h-12 items-center gap-3 rounded-sm px-3 text-sm"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></div>)}</div>
+              <div className="flex flex-col">{ENGINEERING_OPTIONS.map((option) => option.label === "Route clearing" ? <button key={option.label} type="button" onClick={() => { setEngineeringOpen(false); onRouteClearing?.(); }} className="flex min-h-12 touch-manipulation items-center gap-3 rounded-sm px-3 text-left text-sm hover:bg-header2"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></button> : <div key={option.label} className="flex min-h-12 items-center gap-3 rounded-sm px-3 text-sm"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></div>)}</div>
             </PopoverContent>
           </Popover> : <span title="Task creation is not connected" className="flex size-11 items-center justify-center rounded-full bg-info"><Plus className="size-6" /></span>}
         </div>

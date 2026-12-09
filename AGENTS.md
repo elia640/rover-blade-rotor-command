@@ -30,3 +30,4 @@
 - Reuse ObstacleIcon for obstacle-policy choices and the current rail selection so their reference-based vehicle/log drawings and signs stay consistent.
 - Use ExpandedPanel for double-tap presentation views with live shared menu state and zoom-aware sizing; presentation views must not reset or unlock implements.
 - Keep Xbox controller inputs, assignable platform actions, normalized two/three-button combination keys and independent TO/AUTO saved profiles in the browser-safe xboxMapping module, shown by the floating XboxController window, so assignments remain order-independent and mode isolation is testable; switching the editor profile does not command the vehicle.
+- Keep Route clearing depth bounds and open-route completion in browser-safe planning.ts; PlanningPanel owns the session draft while PlanningRouteTask presents it, so map and menu share state without changing the AO.

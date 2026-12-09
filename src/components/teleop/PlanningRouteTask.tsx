@@ -1,0 +1,36 @@
+import { useState } from "react";
+import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
+import type { AreaDraft, ClearingDirection } from "@/lib/planning";
+
+type Props = {
+  route: AreaDraft; name: string; height: number; direction: ClearingDirection;
+  onName: (name: string) => void; onHeight: (height: number) => void;
+  onDirection: (direction: ClearingDirection) => void;
+  onDraw: () => void; onClear: () => void; onSave: () => void; onBack: () => void;
+};
+export function PlanningRouteTask(props: Props) {
+  const [open, setOpen] = useState(["Way Points", "Behaviors"]);
+  return <>
+    <header className="flex min-h-20 items-center gap-2 bg-header1 px-3">
+      <button type="button" aria-label="Back to Phase1" onClick={props.onBack} className="flex size-11 shrink-0 items-center justify-center"><ChevronLeft /></button>
+      <div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">Phase: Phase1</p><h1 className="text-xl">New Task</h1></div>
+      <button type="button" aria-label="Task home" onClick={props.onBack} className="flex size-11 shrink-0 items-center justify-center"><Home className="size-5" /></button>
+      <button type="button" onClick={props.onSave} className="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-info px-3 text-sm"><Save className="size-5" />SAVE</button>
+    </header>
+    <p className="px-3 py-2 text-sm text-info">Route clearing</p>
+    {["General", "Way Points", "Behaviors"].map((title) => <div key={title}>
+      <button type="button" aria-expanded={open.includes(title)} onClick={() => setOpen((s) => s.includes(title) ? s.filter((t) => t !== title) : [...s, title])} className="mt-1 flex h-12 w-full items-center justify-between bg-header2 px-3 text-lg">{title}{open.includes(title) ? <ChevronUp /> : <ChevronDown />}</button>
+      {open.includes(title) && (title === "General" ? <label className="flex flex-col gap-2 p-3 text-sm">Name<input aria-label="Route task name" value={props.name} onChange={(e) => props.onName(e.target.value)} className="h-11 rounded-sm border border-input bg-transparent px-3" /></label> : title === "Way Points" ? <>
+        <div className="flex items-center justify-between gap-3 border-b border-input p-3"><p className="text-xs text-info">Press + to place way points.<br />Double-tap the last point to save.</p><button type="button" onClick={props.onClear} className="h-11 rounded-sm border border-input px-3 text-sm">CLEAN</button></div>
+        <div className="p-4"><h2 className="border-b border-input pb-3">Coordinate List ({props.route.points.length})</h2>
+          <ol className="max-h-40 overflow-y-auto text-sm">{props.route.points.map((p, i) => <li key={i} className="flex justify-between border-b border-input py-2"><span>{i + 1}</span><span>{p.lat.toFixed(6)}, {p.lng.toFixed(6)}</span></li>)}</ol>
+          <div className="my-6 flex items-center gap-2"><span className="flex-1 border-t border-dashed border-info" /><button type="button" aria-label="Add route way points" aria-pressed={props.route.drawing} onClick={props.onDraw} className="flex size-11 items-center justify-center rounded-full border border-dashed border-info text-info"><Plus /></button><span className="flex-1 border-t border-dashed border-info" /></div>
+          {props.route.complete && <p className="text-sm text-info">Route saved for this session.</p>}
+        </div>
+      </> : <div className="space-y-5 p-4">
+        <label className="flex flex-col gap-3 text-sm"><span className="flex justify-between"><span>Blade height</span><span>{props.height} cm</span></span><input aria-label="Blade height" type="range" min={-40} max={-10} step={1} value={props.height} onChange={(e) => props.onHeight(Number(e.target.value))} className="h-11 w-full accent-info" /></label>
+        <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`h-12 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
+      </div>)}
+    </div>)}
+  </>;
+}
