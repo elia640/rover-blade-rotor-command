@@ -2,9 +2,18 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
-import type { AreaDraft, ClearingTask } from "@/lib/planning";
+import { materialArrowAngle, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
 
-export default function PlanningMap(props: { area: AreaDraft; name: string; route: AreaDraft; routeName: string; savedTasks: ClearingTask[]; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
+function drawMaterialArrows(group: L.LayerGroup, points: AreaDraft["points"], direction: ClearingDirection) {
+  points.slice(1).forEach((b, index) => {
+    const a = points[index];
+    if (!a || (a.lat === b.lat && a.lng === b.lng)) return;
+    const angle = materialArrowAngle(a, b, direction);
+    L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: `<div title="Material clearing: ${direction}" style="width:48px;height:48px;display:grid;place-items:center"><span style="display:block;transform:rotate(${angle}deg);color:var(--foreground);font-size:34px;text-shadow:0 1px 4px black">↑</span></div>` }) }).addTo(group);
+  });
+}
+
+export default function PlanningMap(props: { area: AreaDraft; name: string; route: AreaDraft; routeName: string; kind: TaskKind; direction: ClearingDirection; savedTasks: ClearingTask[]; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const current = useRef(props);
@@ -52,9 +61,10 @@ export default function PlanningMap(props: { area: AreaDraft; name: string; rout
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     const pts = props.route.points.map((p) => [p.lat, p.lng] as [number, number]);
+    const color = props.kind === "navigation" ? "var(--info)" : "var(--foreground)";
     if (pts.length > 1) {
-      L.polyline(pts, { color: "var(--foreground)", weight: 12, opacity: 0.35, interactive: false }).addTo(group);
-      const line = L.polyline(pts, { color: "var(--foreground)", weight: 3, interactive: false }).addTo(group);
+      L.polyline(pts, { color, weight: 12, opacity: 0.35, interactive: false }).addTo(group);
+      const line = L.polyline(pts, { color, weight: 3, interactive: false }).addTo(group);
       if (props.route.complete) line.bindTooltip(props.routeName, { permanent: true, direction: "top" });
     }
     props.route.points.forEach((point, i) => {
@@ -70,16 +80,19 @@ export default function PlanningMap(props: { area: AreaDraft; name: string; rout
       });
       marker.on("dblclick", (e: L.LeafletMouseEvent) => { L.DomEvent.stop(e.originalEvent); if (last && current.current.route.drawing) current.current.onRouteFinish(); });
     });
+    if (props.kind === "clearing") drawMaterialArrows(group, props.route.points, props.direction);
     return () => { group.remove(); };
-  }, [props.route, props.routeName]);
+  }, [props.route, props.routeName, props.kind, props.direction]);
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     props.savedTasks.forEach((task) => {
       const pts = task.route.points.map((p) => [p.lat, p.lng] as [number, number]);
-      L.polyline(pts, { color: "var(--foreground)", weight: 12, opacity: 0.35, interactive: false }).addTo(group);
-      L.polyline(pts, { color: "var(--foreground)", weight: 3, interactive: false }).bindTooltip(task.name, { permanent: true, direction: "top" }).addTo(group);
+      const color = task.kind === "navigation" ? "var(--info)" : "var(--foreground)";
+      L.polyline(pts, { color, weight: 12, opacity: 0.35, interactive: false }).addTo(group);
+      L.polyline(pts, { color, weight: 3, interactive: false }).bindTooltip(task.name, { permanent: true, direction: "top" }).addTo(group);
+      if (task.kind !== "navigation") drawMaterialArrows(group, task.route.points, task.direction);
       pts.forEach((point) => L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
     });
     return () => { group.remove(); };

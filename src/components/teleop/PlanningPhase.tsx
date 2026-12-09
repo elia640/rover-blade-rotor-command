@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight } from "lucide-react";
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight, Navigation } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
@@ -13,7 +13,7 @@ const ENGINEERING_OPTIONS = [
   { label: "BELT CONSTRUCTION", icon: beltConstruction.url },
 ];
 
-export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask }: { name: string; onBack: () => void; onRouteClearing?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {
+export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask, onNavigation }: { name: string; onBack: () => void; onRouteClearing?: () => void; onNavigation?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {
   const [open, setOpen] = useState<string[]>(["Tasks"]);
   const [expandedTasks, setExpandedTasks] = useState<string[]>([]);
   const [tab, setTab] = useState("NAVIGATION");
@@ -28,13 +28,13 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
       <button type="button" aria-expanded={open.includes(title)} onClick={() => setOpen((s) => s.includes(title) ? s.filter((t) => t !== title) : [...s, title])} className="mt-1 flex h-12 w-full touch-manipulation items-center justify-between bg-header2 px-3 text-lg">{title}{open.includes(title) ? <ChevronUp className="size-7 text-muted-foreground" /> : <ChevronDown className="size-7 text-muted-foreground" />}</button>
       {open.includes(title) && (title === "Tasks" ? <>
         <div role="tablist" aria-label="Task type" className="grid grid-cols-2 bg-header2">{["NAVIGATION", "ENGINEERING"].map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setEngineeringOpen(false); }} className={`h-11 border-b-2 text-sm ${tab === t ? "border-info text-info" : "border-input"}`}>{t}</button>)}</div>
-        <div className="flex min-h-12 items-center justify-end gap-3 border-b border-input px-3"><span className="text-right text-sm text-muted-foreground">{tab.toLowerCase()}:<br /><span className="text-foreground">{tab === "ENGINEERING" ? tasks.length : 0}</span></span>
+        <div className="flex min-h-12 items-center justify-end gap-3 border-b border-input px-3"><span className="text-right text-sm text-muted-foreground">{tab.toLowerCase()}:<br /><span className="text-foreground">{tasks.filter((task) => tab === "ENGINEERING" ? task.kind !== "navigation" : task.kind === "navigation").length}</span></span>
           {tab === "ENGINEERING" ? <Popover open={engineeringOpen} onOpenChange={setEngineeringOpen}>
             <PopoverTrigger asChild><button type="button" aria-label="Add engineering task" className="flex size-11 touch-manipulation items-center justify-center rounded-full bg-info focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-6" /></button></PopoverTrigger>
             <PopoverContent side="right" align="start" sideOffset={12} collisionPadding={12} aria-label="Engineering task options" className={`${UI_ZOOM_CLASS} w-60 border-input bg-panel p-2 text-foreground`}>
               <div className="flex flex-col">{ENGINEERING_OPTIONS.map((option) => option.label === "Route clearing" ? <button key={option.label} type="button" onClick={() => { setEngineeringOpen(false); onRouteClearing?.(); }} className="flex min-h-12 touch-manipulation items-center gap-3 rounded-sm px-3 text-left text-sm hover:bg-header2"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></button> : <div key={option.label} className="flex min-h-12 items-center gap-3 rounded-sm px-3 text-sm"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></div>)}</div>
             </PopoverContent>
-          </Popover> : <span title="Task creation is not connected" className="flex size-11 items-center justify-center rounded-full bg-info"><Plus className="size-6" /></span>}
+          </Popover> : <button type="button" aria-label="Add navigation task" onClick={onNavigation} className="flex size-11 items-center justify-center rounded-full bg-info"><Plus className="size-6" /></button>}
         </div>
         {!tasks.length && <p className="border-b border-input py-2 text-center text-sm">Click to add + items</p>}
       </> : <p className="p-3 text-sm text-muted-foreground">{title === "General" ? name : "No items to display."}</p>)}
@@ -42,7 +42,7 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
     <div aria-label="Saved tasks" className="mt-1">
       {tasks.map((task, index) => <section key={task.id} className="mb-1 overflow-hidden rounded-br-[32px] border-b border-r border-input bg-header2 px-3">
         <button type="button" aria-label={`Task ${index + 1}: ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex min-h-14 w-full touch-manipulation items-center gap-3 border-b border-input text-left">
-          <img src={routeClearing.url} alt="Route clearing" width={32} height={32} className="size-8 shrink-0 object-contain" />
+          {task.kind === "navigation" ? <Navigation aria-label="Navigation" className="size-8 shrink-0 text-info" /> : <img src={routeClearing.url} alt="Route clearing" width={32} height={32} className="size-8 shrink-0 object-contain" />}
           <h2 className="min-w-0 flex-1 break-words text-xl">{task.name}</h2>
         </button>
         <div className="flex min-h-16 items-center py-2">
@@ -54,7 +54,7 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
             <button type="button" aria-label={`Show details for ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex size-11 items-center justify-center">{expandedTasks.includes(task.id) ? <ChevronDown /> : <ChevronRight />}</button>
           </div>
         </div>
-        {expandedTasks.includes(task.id) && <div className="border-t border-input py-3"><div className="grid grid-cols-2 gap-2 pb-3 text-sm"><span>Way points: {task.route.points.length}</span><span>Blade: {task.bladeHeight} cm</span><span className="col-span-2">Material clearing: {task.direction}</span></div><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info">Edit task</button></div>}
+        {expandedTasks.includes(task.id) && <div className="border-t border-input py-3"><div className="grid grid-cols-2 gap-2 pb-3 text-sm"><span>Way points: {task.route.points.length}</span>{task.kind === "navigation" ? <><span>Speed: {task.auto?.speed} km/h</span><span>Gear: {task.auto?.gear}</span><span>Corridor: {task.auto?.corridor} m</span><span className="col-span-2">Obstacles: {task.auto?.obstacles}</span></> : <><span>Blade: {task.bladeHeight} cm</span><span className="col-span-2">Material clearing: {task.direction}</span></>}</div><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info">Edit task</button></div>}
       </section>)}
     </div>
   </>;

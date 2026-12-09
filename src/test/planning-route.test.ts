@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { addAreaPoint, EMPTY_AREA, finishRoute, clampBladeHeight, saveClearingTask, type ClearingTask } from "@/lib/planning";
+import { addAreaPoint, EMPTY_AREA, finishRoute, clampBladeHeight, saveClearingTask, materialArrowAngle, type ClearingTask } from "@/lib/planning";
 
 describe("Route clearing rules", () => {
+  it("saves navigation behaviors within the same Vehicle limits", () => {
+    const saved = saveClearingTask([], { id: "nav", name: "Navigation", kind: "navigation", route: { points: [{ lat: 32, lng: 34 }, { lat: 33, lng: 34 }], drawing: true, complete: false }, bladeHeight: -10, direction: "Right", auto: { speed: 20, gear: 3, corridor: 0, obstacles: "cautious" } });
+    expect(saved[0]?.auto).toEqual({ speed: 10, gear: 3, corridor: 1, obstacles: "cautious" });
+    expect(saved[0]?.kind).toBe("navigation");
+  });
+  it("points material arrows to the selected side of travel", () => {
+    expect(materialArrowAngle({ lat: 32, lng: 34 }, { lat: 33, lng: 34 }, "Right")).toBe(90);
+    expect(materialArrowAngle({ lat: 32, lng: 34 }, { lat: 33, lng: 34 }, "Left")).toBe(-90);
+    expect(materialArrowAngle({ lat: 33, lng: 34 }, { lat: 32, lng: 34 }, "Right")).toBe(270);
+  });
   it("saves an open route with two distinct points without closing it", () => {
     const route = addAreaPoint(addAreaPoint({ ...EMPTY_AREA, drawing: true }, { lat: 32, lng: 34 }), { lat: 32, lng: 35 });
     expect(finishRoute(route)).toEqual({ ...route, drawing: false, complete: true });

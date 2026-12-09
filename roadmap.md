@@ -45,3 +45,5 @@
 - [x] Add blade depth -40..-10 cm and right/left clearing direction; test rules and touch flow.
 - [x] SAVE returns to Phase1 and lists actual saved tasks below Timeline with clearing icons and details.
 - [x] Verify multiple-task counts, task updates and touch presentation.
+- [x] Add Navigation task creation, AUTO behaviors and saved cards with distinct route color.
+- [x] Mark clearing material direction along the route and verify both task types.

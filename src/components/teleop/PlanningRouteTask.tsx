@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
-import type { AreaDraft, ClearingDirection } from "@/lib/planning";
+import type { AreaDraft, ClearingDirection, TaskKind } from "@/lib/planning";
+import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, type AutoSettings } from "./autoDrive";
+import { ObstacleIcon } from "./ObstacleIcon";
 
 type Props = {
+  kind: TaskKind; auto: AutoSettings; onAuto: (settings: AutoSettings) => void;
   route: AreaDraft; name: string; height: number; direction: ClearingDirection;
   onName: (name: string) => void; onHeight: (height: number) => void;
   onDirection: (direction: ClearingDirection) => void;
@@ -17,7 +20,7 @@ export function PlanningRouteTask(props: Props) {
       <button type="button" aria-label="Task home" onClick={props.onBack} className="flex size-11 shrink-0 items-center justify-center"><Home className="size-5" /></button>
       <button type="button" onClick={props.onSave} className="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-info px-3 text-sm"><Save className="size-5" />SAVE</button>
     </header>
-    <p className="px-3 py-2 text-sm text-info">Route clearing</p>
+    <p className="px-3 py-2 text-sm text-info">{props.kind === "navigation" ? "Navigation" : "Route clearing"}</p>
     {["General", "Way Points", "Behaviors"].map((title) => <div key={title}>
       <button type="button" aria-expanded={open.includes(title)} onClick={() => setOpen((s) => s.includes(title) ? s.filter((t) => t !== title) : [...s, title])} className="mt-1 flex h-12 w-full items-center justify-between bg-header2 px-3 text-lg">{title}{open.includes(title) ? <ChevronUp /> : <ChevronDown />}</button>
       {open.includes(title) && (title === "General" ? <label className="flex flex-col gap-2 p-3 text-sm">Name<input aria-label="Route task name" value={props.name} onChange={(e) => props.onName(e.target.value)} className="h-11 rounded-sm border border-input bg-transparent px-3" /></label> : title === "Way Points" ? <>
@@ -27,7 +30,11 @@ export function PlanningRouteTask(props: Props) {
           <div className="my-6 flex items-center gap-2"><span className="flex-1 border-t border-dashed border-info" /><button type="button" aria-label="Add route way points" aria-pressed={props.route.drawing} onClick={props.onDraw} className="flex size-11 items-center justify-center rounded-full border border-dashed border-info text-info"><Plus /></button><span className="flex-1 border-t border-dashed border-info" /></div>
           {props.route.complete && <p className="text-sm text-info">Route saved for this session.</p>}
         </div>
-      </> : <div className="space-y-5 p-4">
+      </> : props.kind === "navigation" ? <div className="space-y-3 p-4">
+        {(["speed", "corridor"] as const).map((key) => <label key={key} className="flex flex-col gap-2 text-sm"><span className="flex justify-between"><span>{key === "speed" ? "Speed" : "Corridor"}</span><span>{props.auto[key]} {key === "speed" ? "km/h" : "m"}</span></span><input type="range" aria-label={key === "speed" ? "Speed" : "Corridor"} {...AUTO_LIMITS[key]} value={props.auto[key]} onChange={(e) => props.onAuto({ ...props.auto, [key]: setAutoValue(key, Number(e.target.value)) })} className="h-11 w-full accent-info" /></label>)}
+        <fieldset><legend className="mb-2 text-sm">Gear</legend><div className="grid grid-cols-3">{GEARS.map((gear) => <button key={gear} type="button" aria-label={`Gear ${gear}`} aria-pressed={props.auto.gear === gear} onClick={() => props.onAuto({ ...props.auto, gear })} className={`h-11 border border-input ${props.auto.gear === gear ? "bg-info" : ""}`}>{gear}</button>)}</div></fieldset>
+        <fieldset><legend className="mb-2 text-sm">Obstacle attitude</legend><div className="grid grid-cols-3">{OBSTACLE_POLICIES.map((policy) => <button key={policy.value} type="button" aria-label={policy.label} aria-pressed={props.auto.obstacles === policy.value} onClick={() => props.onAuto({ ...props.auto, obstacles: policy.value })} className={`flex min-h-16 flex-col items-center justify-center border border-input text-[10px] ${props.auto.obstacles === policy.value ? "bg-info" : ""}`}><ObstacleIcon policy={policy.value} className="h-10 w-14" />{policy.label}</button>)}</div></fieldset>
+      </div> : <div className="space-y-5 p-4">
         <label className="flex flex-col gap-3 text-sm"><span className="flex justify-between"><span>Blade height</span><span>{props.height} cm</span></span><input aria-label="Blade height" type="range" min={-40} max={-10} step={1} value={props.height} onChange={(e) => props.onHeight(Number(e.target.value))} className="h-11 w-full accent-info" /></label>
         <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`h-12 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
       </div>)}

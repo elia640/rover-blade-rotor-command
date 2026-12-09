@@ -1,13 +1,20 @@
 import type { LatLng } from "./c2";
+import { setAutoValue, type AutoSettings } from "@/components/teleop/autoDrive";
 
 export type AreaDraft = { points: LatLng[]; drawing: boolean; complete: boolean };
 export const EMPTY_AREA: AreaDraft = { points: [], drawing: false, complete: false };
 export type ClearingDirection = "Right" | "Left";
-export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection };
+export type TaskKind = "clearing" | "navigation";
+export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection; kind?: TaskKind; auto?: AutoSettings };
+export function materialArrowAngle(a: LatLng, b: LatLng, direction: ClearingDirection): number {
+  const east = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
+  const north = b.lat - a.lat;
+  return Math.atan2(east, north) * 180 / Math.PI + (direction === "Right" ? 90 : -90);
+}
 export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): ClearingTask[] {
   const route = task.route.complete ? task.route : finishRoute(task.route);
   if (!route.complete) return tasks;
-  const saved = { ...task, route, bladeHeight: clampBladeHeight(task.bladeHeight) };
+  const saved = { ...task, route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
   return tasks.some((item) => item.id === task.id) ? tasks.map((item) => item.id === task.id ? saved : item) : [...tasks, saved];
 }
 export function clampBladeHeight(height: number): number {
