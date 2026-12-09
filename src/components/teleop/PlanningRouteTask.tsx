@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
-import type { AreaDraft, ConstructionSettings, BreachSettings, ClearingDirection, TaskKind } from "@/lib/planning";
-import { BREACH_HEIGHTS, breachRotation, setBreachDistance, constructionLength } from "@/lib/planning";
+import type { AreaDraft, ConstructionSettings, BreachSettings, MaterialDirection, TaskKind } from "@/lib/planning";
+import { BREACH_HEIGHTS, BLADE_HEIGHTS, MATERIAL_DIRECTIONS, MATERIAL_DIRECTION_LABELS, CONSTRUCTION_DEPTH_LIMITS, setConstructionDepth, setBreachDistance, constructionLength } from "@/lib/planning";
 import { PlanningValueControl } from "./PlanningValueControl";
+import { MaterialDirectionIcon } from "./clearingIcons";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, type AutoSettings } from "./autoDrive";
 
 type Props = {
   construction?: ConstructionSettings; onConstruction?: (settings: ConstructionSettings) => void;
   breach?: BreachSettings; onBreach?: (settings: BreachSettings) => void;
-  onRotate?: (degrees: number) => void;
+  onResize?: (meters: number) => void;
   kind: TaskKind; auto: AutoSettings; onAuto: (settings: AutoSettings) => void;
-  route: AreaDraft; name: string; height: number; direction: ClearingDirection;
+  route: AreaDraft; name: string; height: number; direction: MaterialDirection;
   onName: (name: string) => void; onHeight: (height: number) => void;
-  onDirection: (direction: ClearingDirection) => void;
+  onDirection: (direction: MaterialDirection) => void;
   onDraw: () => void; onClear: () => void; onSave: () => void; onBack: () => void;
 };
 export function PlanningRouteTask(props: Props) {
@@ -33,8 +34,8 @@ export function PlanningRouteTask(props: Props) {
           <ol className="max-h-40 overflow-y-auto text-sm">{props.route.points.map((p, i) => <li key={i} className="flex justify-between border-b border-input py-2"><span>{i + 1}</span><span>{p.lat.toFixed(6)}, {p.lng.toFixed(6)}</span></li>)}</ol>
           <div className="my-6 flex items-center gap-2"><span className="flex-1 border-t border-dashed border-info" /><button type="button" aria-label={(props.kind === "breach" || props.kind === "construction") ? "Add belt endpoints" : "Add route way points"} aria-pressed={props.route.drawing} onClick={props.onDraw} className="flex size-11 items-center justify-center rounded-full border border-dashed border-info text-info"><Plus /></button><span className="flex-1 border-t border-dashed border-info" /></div>
           {props.route.complete && <p className="text-sm text-info">Route saved for this session.</p>}
-          {props.kind === "construction" && props.route.complete && <p className="mt-3 text-xs text-muted-foreground">Drag a black point to change the belt length. Drag the ↻ handle on the orthophoto to rotate around its center.</p>}
-          {props.kind === "breach" && props.route.complete && <div className="mt-3 space-y-2"><p className="text-xs text-muted-foreground">Drag either black point to move the whole belt. Rotate below around its center.</p><PlanningValueControl label="Belt rotation" value={Math.round(breachRotation(props.route.points)) % 360} min={0} max={359} unit="°" wrap onChange={(degrees) => props.onRotate?.(degrees)} /></div>}
+          {props.kind === "construction" && props.route.complete && <p className="mt-3 text-xs text-muted-foreground">Drag a black point to change the belt length, the move handle to move the whole area, and the rotate handle to rotate it.</p>}
+          {props.kind === "breach" && props.route.complete && <p className="mt-3 text-xs text-muted-foreground">Drag either black point to move the whole belt. Drag the rotate handle on the orthophoto to rotate it.</p>}
         </div>
       </> : props.kind === "navigation" ? <div className="space-y-3 p-4">
         {(["speed", "corridor"] as const).map((key) => <label key={key} className="flex flex-col gap-2 text-sm"><span className="flex justify-between"><span>{key === "speed" ? "Speed" : "Corridor"}</span><span>{props.auto[key]} {key === "speed" ? "km/h" : "m"}</span></span><input type="range" aria-label={key === "speed" ? "Speed" : "Corridor"} {...AUTO_LIMITS[key]} value={props.auto[key]} onChange={(e) => props.onAuto({ ...props.auto, [key]: setAutoValue(key, Number(e.target.value)) })} className="h-11 w-full accent-info" /></label>)}
@@ -43,19 +44,19 @@ export function PlanningRouteTask(props: Props) {
       </div> : props.kind === "construction" && props.construction ? <div className="space-y-4 p-4">
         {(() => { const length = constructionLength(props.route.points); return <>
           <PlanningValueControl disabled label="Belt height" value={3} min={0} max={10} unit="m" onChange={() => {}} />
-          <PlanningValueControl disabled label="Belt length" value={length} min={0} max={Math.max(100, Math.ceil(length / 100) * 100)} unit="m" onChange={() => {}} />
-          <PlanningValueControl disabled label="Work depth" value={80} min={0} max={100} unit="m" onChange={() => {}} />
-          <p className="text-xs text-muted-foreground">Belt length follows the two points on the orthophoto — drag a point to change it.</p>
+          <PlanningValueControl label="Belt length" value={Math.round(length)} min={4} max={Math.max(100, Math.ceil((length + 1) / 100) * 100)} unit="m" onChange={(value) => props.onResize?.(Math.max(4, value))} />
+          <PlanningValueControl label="Work depth" value={props.construction?.length ?? 80} min={CONSTRUCTION_DEPTH_LIMITS.min} max={CONSTRUCTION_DEPTH_LIMITS.max} unit="m" onChange={(value) => props.construction && props.onConstruction?.({ ...props.construction, length: setConstructionDepth(value) })} />
+          <p className="text-xs text-muted-foreground">Belt length also follows the two points on the orthophoto.</p>
         </>; })()}
         <fieldset><legend className="mb-2 text-sm">Construction direction (relative to points 1 → 2)</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-label={`Construction direction ${direction}`} aria-pressed={props.construction?.direction === direction} onClick={() => props.construction && props.onConstruction?.({ ...props.construction, direction })} className={`h-12 border border-input text-sm ${props.construction?.direction === direction ? "bg-info" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
         <p className="text-xs text-muted-foreground">Move and rotate before SAVE. Saving locks the work area and all settings.</p>
       </div> : props.kind === "breach" && props.breach ? <div className="space-y-4 p-4">
-        <fieldset><legend className="mb-2 text-sm">Breach height</legend><div className="grid grid-cols-3">{BREACH_HEIGHTS.map((height) => <button key={height} type="button" aria-pressed={props.breach?.height === height} onClick={() => props.breach && props.onBreach?.({ ...props.breach, height })} className={`min-h-12 border border-input text-sm ${props.breach?.height === height ? "bg-info" : "bg-panel"}`}>{height}</button>)}</div></fieldset>
+        <fieldset><legend className="mb-2 text-sm">Breach height</legend><div className="grid grid-cols-2">{BREACH_HEIGHTS.map((height) => <button key={height} type="button" aria-pressed={props.breach?.height === height} onClick={() => props.breach && props.onBreach?.({ ...props.breach, height })} className={`min-h-12 border border-input text-sm ${props.breach?.height === height ? "bg-info" : "bg-panel"}`}>{height}</button>)}</div></fieldset>
         <fieldset><legend className="mb-2 text-sm">Breach direction (relative to points 1 → 2)</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-label={`Breach direction ${direction}`} aria-pressed={props.breach?.direction === direction} onClick={() => props.breach && props.onBreach?.({ ...props.breach, direction })} className={`h-12 border border-input text-sm ${props.breach?.direction === direction ? "bg-info" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
         {(["before", "after"] as const).map((key) => <PlanningValueControl key={key} label={`Distance ${key} belt`} value={props.breach?.[key] ?? 0} min={0} max={Math.max(200, Math.ceil((props.breach?.[key] ?? 0) / 100) * 100)} unit="m" onChange={(value) => props.breach && props.onBreach?.({ ...props.breach, [key]: setBreachDistance(value) })} />)}
       </div> : <div className="space-y-5 p-4">
-        <label className="flex flex-col gap-3 text-sm"><span className="flex justify-between"><span>Blade height</span><span>{props.height} cm</span></span><input aria-label="Blade height" type="range" min={-40} max={-10} step={1} value={props.height} onChange={(e) => props.onHeight(Number(e.target.value))} className="h-11 w-full accent-info" /></label>
-        <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`h-12 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
+        <fieldset><legend className="mb-3 text-sm">Blade height (cm)</legend><div className="grid grid-cols-4">{BLADE_HEIGHTS.map((height) => <button key={height} type="button" aria-label={`Blade height ${height} cm`} aria-pressed={props.height === height} onClick={() => props.onHeight(height)} className={`h-12 border border-input text-sm tabular-nums ${props.height === height ? "bg-info text-foreground" : "bg-panel"}`}>{height}</button>)}</div></fieldset>
+        <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{MATERIAL_DIRECTIONS.map((direction) => <button key={direction} type="button" aria-label={`Material clearing ${MATERIAL_DIRECTION_LABELS[direction]}`} aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`flex h-12 items-center justify-center gap-2 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}><MaterialDirectionIcon direction={direction} className="size-5" />{MATERIAL_DIRECTION_LABELS[direction]}</button>)}</div></fieldset>
       </div>)}
     </div>)}
   </>;

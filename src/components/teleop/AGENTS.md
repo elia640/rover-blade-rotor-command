@@ -3,3 +3,4 @@
 - Keep construction metric geometry, fixed height/depth, tapped belt length, progress counts and save locking in browser-safe planning.ts; keep normalized draft endpoints on the belt edge and share constructionMap rendering between lazy map hosts so completed strips agree with the AUTO counter.
 
 - Construction arrows point toward the belt edge; expose draft rotation with an orthophoto handle only, committing its center-preserving transform on drag end so saved geometry remains locked.
+- Draw orthophoto rotate/move handles through teleop/mapHandles.ts and material-direction icons through clearingIcons.tsx so both map hosts and the AUTO rail share one look.

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
 import type { Intercom } from "@/components/intercom/useIntercom";
 
-import { constructionProgress, type ClearingTask } from "@/lib/planning";
+import { constructionProgress, taskPercent, type ClearingTask } from "@/lib/planning";
 
 interface Props {
   xboxAnchor: RefObject<HTMLButtonElement | null>;
@@ -19,6 +19,7 @@ interface Props {
   activeTaskId: string | null;
   onTaskChange: (id: string) => void;
   onConstructionProgress: (completed: number) => void;
+  onBreachPercent: (percent: number) => void;
   state: ImplementState;
   attitude: VehicleAttitude;
   onImplement: (key: keyof ImplementState, value: number) => void;
@@ -39,7 +40,7 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, onBreachPercent, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const activeTask = tasks.find((task) => task.id === activeTaskId);
   const progress = activeTask ? constructionProgress(activeTask) : null;
   const fields = [
@@ -65,8 +66,13 @@ export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, act
           {tasks.map((task, index) => <option key={task.id} value={task.id}>{index + 1}. {task.name}</option>)}
         </select>
       </label>
+      {activeTask?.kind === "breach" && <div className="mb-3 space-y-2 border-y border-input py-2">
+        <label className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1"><span>Breach execution</span><output className="tabular-nums">{taskPercent(activeTask)}%</output>
+          <input type="range" aria-label="Breach execution percent" min={0} max={100} step={1} value={taskPercent(activeTask)} onChange={(e) => onBreachPercent(Number(e.target.value))} className="col-span-2 h-11 w-full touch-pan-y accent-active" /></label>
+        <p className="text-muted-foreground">Simulation only — no vehicle command.</p>
+      </div>}
       {activeTask?.kind === "construction" && progress && <div className="mb-3 space-y-2 border-y border-input py-2">
-        <p>Construction simulation: {progress.completed}/{progress.total}</p>
+        <p>Construction simulation: {progress.completed}/{progress.total} · {taskPercent(activeTask)}%</p>
         <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-11" aria-label="Undo completed strip" disabled={!progress.completed} onClick={() => onConstructionProgress(progress.completed - 1)}>Undo strip</Button><Button variant="outline" className="h-11" aria-label="Complete next strip" disabled={!progress.remaining} onClick={() => onConstructionProgress(progress.completed + 1)}>Complete strip</Button></div>
         <p className="text-muted-foreground">Simulation only — no vehicle command.</p>
       </div>}

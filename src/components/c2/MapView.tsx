@@ -13,9 +13,10 @@ import {
   type MarkerStyle,
   type Tool,
 } from "@/lib/c2";
-import { taskMapPoints, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, taskRouteColor, materialArrowAngle, type ClearingTask } from "@/lib/planning";
+import { taskMapPoints, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, taskRouteColor, type ClearingTask } from "@/lib/planning";
 import { drawConstructionArea } from "../teleop/constructionMap";
 import { drawBreachArea } from "../teleop/breachMap";
+import { materialMarkerHtml } from "../teleop/clearingIcons";
 import { C2_ROOM_SVG, TOOL_SVG } from "./c2-icons";
 
 export type MapViewProps = {
@@ -344,8 +345,7 @@ export default function MapView(props: MapViewProps) {
       if (!task.kind || task.kind === "clearing") task.route.points.slice(1).forEach((b, index) => {
         const a = task.route.points[index];
         if (!a || (a.lat === b.lat && a.lng === b.lng)) return;
-        const angle = materialArrowAngle(a, b, task.direction);
-        L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<span title="Material clearing: ${task.direction}" style="display:block;transform:rotate(${angle}deg);color:var(--foreground);font-size:24px;text-shadow:0 1px 4px black">↑</span>` }) }).addTo(group);
+        L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [28, 28], iconAnchor: [14, 14], html: materialMarkerHtml(a, b, task.direction, 28) }) }).addTo(group);
       });
     });
     const points = tasks.flatMap(taskMapPoints);

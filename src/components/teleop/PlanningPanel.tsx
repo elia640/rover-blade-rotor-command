@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { DEFAULT_CONSTRUCTION, fitConstructionRoute, rotateConstructionRoute, addAreaPoint, addBreachPoint, DEFAULT_BREACH, EMPTY_AREA, finishArea, finishRoute, clampBladeHeight, rotateBreachRoute, saveClearingTask, type ClearingTask, type ClearingDirection } from "@/lib/planning";
+import { DEFAULT_CONSTRUCTION, fitConstructionRoute, resizeConstructionRoute, addAreaPoint, addBreachPoint, DEFAULT_BREACH, EMPTY_AREA, finishArea, finishRoute, clampBladeHeight, saveClearingTask, type ClearingTask, type MaterialDirection } from "@/lib/planning";
 import { PlanningPhase } from "./PlanningPhase";
 import { PlanningRouteTask } from "./PlanningRouteTask";
 import { DEFAULT_AUTO } from "./autoDrive";
@@ -22,7 +22,7 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
   const [route, setRoute] = useState(EMPTY_AREA);
   const [routeName, setRouteName] = useState("Route clearing1");
   const [bladeHeight, setBladeHeight] = useState(-10);
-  const [direction, setDirection] = useState<ClearingDirection>("Right");
+  const [direction, setDirection] = useState<MaterialDirection>("Right");
   const [localTasks, setLocalTasks] = useState<ClearingTask[]>([]);
   const tasks = sharedTasks ?? localTasks;
   const setTasks = (next: ClearingTask[]) => { setLocalTasks(next); onTasksChange?.(next); };
@@ -62,7 +62,7 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
   return <section aria-label="Planning screen" className="flex min-h-0 flex-1 bg-map-grid">
     <div className="relative flex min-h-0 shrink-0" style={{ width: collapsed ? 0 : "min(400px, 75vw / var(--ui-zoom, 1))" }}>
       <aside aria-label="Planning menu" className={`w-full overflow-y-auto bg-panel ${collapsed ? "hidden" : ""}`}>
-        {routeTask ? <PlanningRouteTask construction={construction} onConstruction={(settings) => { setConstruction(settings); setRoute((s) => fitConstructionRoute(s, settings)); }} onRotate={(degrees) => setRoute((s) => kind === "construction" ? rotateConstructionRoute(s, construction, degrees) : rotateBreachRoute(s, degrees))} breach={breach} onBreach={setBreach} kind={kind} auto={auto} onAuto={setAuto} route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => (kind === "breach" || kind === "construction") ? { ...EMPTY_AREA, drawing: true } : ({ ...s, drawing: true, complete: false })); setMessage((kind === "breach" || kind === "construction") ? "Tap two distinct belt endpoints. The work area appears after the second point." : "Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase onSave={onSaveOperation ?? onBack} name={name} onBack={() => setPhase(false)} onRouteClearing={() => startTask("clearing")} onNavigation={() => startTask("navigation")} onBreach={() => startTask("breach")} onConstruction={() => startTask("construction")} tasks={tasks} onEditTask={editTask} /> : <>
+        {routeTask ? <PlanningRouteTask construction={construction} onConstruction={(settings) => { setConstruction(settings); setRoute((s) => fitConstructionRoute(s, settings)); }} onResize={(meters) => setRoute((s) => resizeConstructionRoute(s, meters))} breach={breach} onBreach={setBreach} kind={kind} auto={auto} onAuto={setAuto} route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => (kind === "breach" || kind === "construction") ? { ...EMPTY_AREA, drawing: true } : ({ ...s, drawing: true, complete: false })); setMessage((kind === "breach" || kind === "construction") ? "Tap two distinct belt endpoints. The work area appears after the second point." : "Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase onSave={onSaveOperation ?? onBack} name={name} onBack={() => setPhase(false)} onRouteClearing={() => startTask("clearing")} onNavigation={() => startTask("navigation")} onBreach={() => startTask("breach")} onConstruction={() => startTask("construction")} tasks={tasks} onEditTask={editTask} /> : <>
         <header className="flex h-[68px] items-center gap-3 bg-header1 px-3">
           <button type="button" aria-label="Back to Vehicle" onClick={onBack} className="flex size-11 shrink-0 touch-manipulation items-center justify-center"><ChevronLeft className="size-7" /></button>
           <h1 className="text-xl font-medium">New Operation</h1>

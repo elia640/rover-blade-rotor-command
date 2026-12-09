@@ -2,26 +2,27 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
-import { constructionGeometry, breachRotation, rotateConstructionRoute, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, translateBreachRoute, taskRouteColor, materialArrowAngle, type ConstructionSettings, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
+import { constructionGeometry, rotateBreachRoute, rotateConstructionRoute, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, translateBreachRoute, taskRouteColor, type ConstructionSettings, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type MaterialDirection } from "@/lib/planning";
 
 import { drawConstructionArea } from "./constructionMap";
 import { drawBreachArea } from "./breachMap";
+import { attachMoveHandle, attachRotationHandle } from "./mapHandles";
+import { materialMarkerHtml } from "./clearingIcons";
 
 type NestedCoordinates = L.LatLng | NestedCoordinates[];
 function shiftCoordinates(coordinates: NestedCoordinates, dlat: number, dlng: number): NestedCoordinates {
   return Array.isArray(coordinates) ? coordinates.map((p) => shiftCoordinates(p, dlat, dlng)) : L.latLng(coordinates.lat + dlat, coordinates.lng + dlng);
 }
 
-function drawMaterialArrows(group: L.LayerGroup, points: AreaDraft["points"], direction: ClearingDirection) {
+function drawMaterialArrows(group: L.LayerGroup, points: AreaDraft["points"], direction: MaterialDirection) {
   points.slice(1).forEach((b, index) => {
     const a = points[index];
     if (!a || (a.lat === b.lat && a.lng === b.lng)) return;
-    const angle = materialArrowAngle(a, b, direction);
-    L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: `<div title="Material clearing: ${direction}" style="width:48px;height:48px;display:grid;place-items:center"><span style="display:block;transform:rotate(${angle}deg);color:var(--foreground);font-size:34px;text-shadow:0 1px 4px black">↑</span></div>` }) }).addTo(group);
+    L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: materialMarkerHtml(a, b, direction, 48) }) }).addTo(group);
   });
 }
 
-export default function PlanningMap(props: { construction: ConstructionSettings; breach: BreachSettings; area: AreaDraft; name: string; route: AreaDraft; routeName: string; kind: TaskKind; direction: ClearingDirection; savedTasks: ClearingTask[]; onRouteMove: (route: AreaDraft) => void; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
+export default function PlanningMap(props: { construction: ConstructionSettings; breach: BreachSettings; area: AreaDraft; name: string; route: AreaDraft; routeName: string; kind: TaskKind; direction: MaterialDirection; savedTasks: ClearingTask[]; onRouteMove: (route: AreaDraft) => void; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const current = useRef(props);
@@ -79,30 +80,19 @@ export default function PlanningMap(props: { construction: ConstructionSettings;
       drawConstructionArea(group, props.route.points, props.construction);
       const geometry = constructionGeometry(props.route.points, props.construction);
       if (geometry && props.route.complete) {
-        const handle = L.marker(geometry.rotationHandle, { draggable: true, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: '<span style="display:grid;place-items:center;width:48px;height:48px;background:var(--panel);color:var(--info);border:2px solid var(--info);border-radius:50%;font-size:32px;touch-action:none">↻</span>' }) }).addTo(group);
-        handle.getElement()?.setAttribute("aria-label", "Rotate construction work area");
-        const initialBearing = breachRotation([geometry.center, geometry.rotationHandle]);
-        const initialRotation = breachRotation(props.route.points);
-        const preview = L.layerGroup().addTo(group);
-        let rotated = props.route;
-        handle.on("drag", () => {
-          const position = handle.getLatLng();
-          const bearing = breachRotation([geometry.center, position]);
-          rotated = rotateConstructionRoute(props.route, props.construction, initialRotation + bearing - initialBearing);
-          preview.clearLayers();
-          // Hide original layers while the live rotated area follows the handle.
-          group.eachLayer((layer) => { if (layer !== handle && layer !== preview) { if (layer instanceof L.Polyline) layer.getElement()?.setAttribute("visibility", "hidden"); else if (layer instanceof L.Marker) { const element = layer.getElement(); if (element) element.style.visibility = "hidden"; } } });
-          drawConstructionArea(preview, rotated.points, props.construction);
-        });
-        handle.on("dragend", () => current.current.onRouteMove(rotated));
-        handle.getElement()?.addEventListener("keydown", (event) => {
-          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-          event.preventDefault(); event.stopPropagation();
-          current.current.onRouteMove(rotateConstructionRoute(props.route, props.construction, initialRotation + (event.key === "ArrowRight" ? 5 : -5)));
-        });
+        const redraw = (layer: L.LayerGroup, r: AreaDraft) => drawConstructionArea(layer, r.points, props.construction);
+        attachMoveHandle(group, { at: geometry.moveHandle, label: "Move construction work area", route: props.route, redraw, commit: (r) => current.current.onRouteMove(r) });
+        attachRotationHandle(group, { center: geometry.center, at: geometry.rotationHandle, label: "Rotate construction work area", route: props.route, rotate: (deg) => rotateConstructionRoute(props.route, props.construction, deg), redraw, commit: (r) => current.current.onRouteMove(r) });
       }
     }
-    if (props.kind === "breach") drawBreachArea(group, props.route.points, props.breach);
+    if (props.kind === "breach") {
+      drawBreachArea(group, props.route.points, props.breach);
+      const [pa, pb] = props.route.points;
+      if (props.route.complete && pa && pb) {
+        const center = { lat: (pa.lat + pb.lat) / 2, lng: (pa.lng + pb.lng) / 2 };
+        attachRotationHandle(group, { center, at: { lat: pb.lat + (pb.lat - pa.lat) * 0.3, lng: pb.lng + (pb.lng - pa.lng) * 0.3 }, label: "Rotate breach work area", route: props.route, rotate: (deg) => rotateBreachRoute(props.route, deg), redraw: (layer, r) => drawBreachArea(layer, r.points, props.breach), commit: (r) => current.current.onRouteMove(r) });
+      }
+    }
     props.route.points.forEach((point, i) => {
       const last = i === props.route.points.length - 1;
       const marker = L.marker([point.lat, point.lng], { draggable: (props.kind === "breach" || props.kind === "construction") && props.route.complete, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:${(props.kind === "breach" || props.kind === "construction") ? "var(--breach-point)" : "var(--destructive)"};color:var(--foreground);width:22px;height:22px;border-radius:50%;text-align:center">${i + 1}</span></span>` }) }).addTo(group);
