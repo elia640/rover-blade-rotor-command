@@ -12,10 +12,11 @@ import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
+import beltConstruction from "@/assets/belt-construction.png.asset.json";
 import beltBreach from "@/assets/belt-breach.png.asset.json";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
 import { TaskBehavior } from "@/components/teleop/TaskBehavior";
-import { updateTaskBehavior, type ClearingTask } from "@/lib/planning";
+import { setConstructionProgress, updateTaskBehavior, type ClearingTask } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -315,10 +316,11 @@ function Index() {
               ))}
             </div>
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
+            {routesVisible && activeTask?.kind === "construction" && <div aria-label="Construction strip legend" className="pointer-events-none absolute bottom-16 left-2 z-10 flex gap-3 rounded-sm bg-panel/85 px-2 py-1 text-[10px]"><span className="flex items-center gap-1"><span className="h-3 w-5 border border-success bg-success/60" />Completed</span><span className="flex items-center gap-1"><span className="h-3 w-5 border border-dashed border-[var(--route-clearing)]" />Remaining</span></div>}
             {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1 overflow-x-auto border-t border-input/40 bg-panel/50 px-2 py-1 backdrop-blur-sm" style={{ direction: "ltr" }}>
               {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className="flex shrink-0 items-center gap-1">
                 <div className={cn("flex size-11 items-center justify-center rounded-sm border", task.id === activeTaskId ? "border-active/80 bg-active/35 text-foreground shadow-glow-active" : "border-input/40 bg-panel/25 text-muted-foreground")}>
-                  {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={task.kind === "breach" ? beltBreach.url : routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
+                  {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={task.kind === "construction" ? beltConstruction.url : task.kind === "breach" ? beltBreach.url : routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
                 </div>
                 {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
               </div>)}
@@ -379,7 +381,7 @@ function Index() {
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
-            {simulationOpen ? <SimulationPanel xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
+            {simulationOpen ? <SimulationPanel onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {

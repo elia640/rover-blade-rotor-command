@@ -72,3 +72,7 @@
 - [x] Make breach endpoints circular in both maps.
 - [x] Add midpoint rotation and blue-slider distance controls with minus/plus.
 - [x] Verify geometry and touch editing at 2160×1440; 16 tests and SAVE/READY flow passed.
+
+- [x] Add two-point belt construction with fixed height/length, editable width and pre-save move/rotation/direction.
+- [x] Show locked construction in Timeline and Vehicle with 4 m strips, legend and progress in AUTO; simulation-only completion.
+- [x] Test construction rules and SAVE/READY flow at 2160×1440; all 152 tests pass, including construction locking and progress.

@@ -4,17 +4,19 @@ import { setAutoValue, type AutoSettings } from "@/components/teleop/autoDrive";
 export type AreaDraft = { points: LatLng[]; drawing: boolean; complete: boolean };
 export const EMPTY_AREA: AreaDraft = { points: [], drawing: false, complete: false };
 export type ClearingDirection = "Right" | "Left";
-export type TaskKind = "clearing" | "navigation" | "breach";
-export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings };
+export type TaskKind = "clearing" | "navigation" | "breach" | "construction";
+export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings; construction?: ConstructionSettings; completedStrips?: number };
 export function materialArrowAngle(a: LatLng, b: LatLng, direction: ClearingDirection): number {
   const east = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
   const north = b.lat - a.lat;
   return Math.atan2(east, north) * 180 / Math.PI + (direction === "Right" ? 90 : -90);
 }
 export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): ClearingTask[] {
+  if (tasks.some((item) => item.id === task.id && item.kind === "construction")) return tasks;
   const route = task.route.complete ? task.route : finishRoute(task.route);
   if (!route.complete || (task.kind === "breach" && (route.points.length !== 2 || !breachGeometry(route.points, task.breach ?? DEFAULT_BREACH)))) return tasks;
-  const saved = { ...task, route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
+  if (task.kind === "construction" && !constructionGeometry(route.points, task.construction ?? DEFAULT_CONSTRUCTION)) return tasks;
+  const saved = { ...task, ...(task.kind === "construction" ? { construction: normalizeConstruction(task.construction ?? DEFAULT_CONSTRUCTION), completedStrips: 0 } : {}), route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
   return tasks.some((item) => item.id === task.id) ? tasks.map((item) => item.id === task.id ? saved : item) : [...tasks, saved];
 }
 export function clampBladeHeight(height: number): number {
@@ -42,7 +44,7 @@ export function finishArea(area: AreaDraft): AreaDraft {
 }
 /** AUTO edits only the behavior fields permitted by the active task kind. */
 export function updateTaskBehavior(task: ClearingTask, change: { auto?: AutoSettings; bladeHeight?: number }): ClearingTask {
-  if (task.kind === "breach") return task;
+  if (task.kind === "breach" || task.kind === "construction") return task;
   if (task.kind === "navigation") return change.auto ? { ...task, auto: { ...change.auto, speed: setAutoValue("speed", change.auto.speed), corridor: setAutoValue("corridor", change.auto.corridor) } } : task;
   return change.bladeHeight !== undefined ? { ...task, bladeHeight: clampBladeHeight(change.bladeHeight) } : task;
 }
@@ -51,7 +53,7 @@ export type BreachSettings = { height: string; direction: ClearingDirection; bef
 export const BREACH_HEIGHTS = ["רכב", "רכב 1", "רכב 2"] as const;
 export const DEFAULT_BREACH: BreachSettings = { height: "רכב", direction: "Right", before: 80, after: 30 };
 export function taskRouteColor(kind?: TaskKind): string {
-  return kind === "navigation" ? "var(--route-navigation)" : kind === "breach" ? "var(--route-breach)" : "var(--route-clearing)";
+  return kind === "construction" ? "var(--route-clearing)" : kind === "navigation" ? "var(--route-navigation)" : kind === "breach" ? "var(--route-breach)" : "var(--route-clearing)";
 }
 /** Two distinct belt endpoints automatically finish the breach draft. */
 export function addBreachPoint(route: AreaDraft, point: LatLng): AreaDraft {
@@ -80,6 +82,7 @@ export function breachGeometry(points: LatLng[], settings: BreachSettings): { co
 }
 
 export function taskMapPoints(task: ClearingTask): LatLng[] {
+  if (task.kind === "construction") return [...task.route.points, ...(constructionGeometry(task.route.points, task.construction ?? DEFAULT_CONSTRUCTION)?.corners ?? [])];
   return task.kind === "breach" ? [...task.route.points, ...(breachGeometry(task.route.points, task.breach ?? DEFAULT_BREACH)?.corners ?? [])] : task.route.points;
 }
 
@@ -126,4 +129,67 @@ export function rotateBreachRoute(route: AreaDraft, degrees: number): AreaDraft 
 
 export function setBreachDistance(value: number): number {
   return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}
+
+export type ConstructionSettings = { height: number; length: number; width: number; direction: ClearingDirection };
+export const DEFAULT_CONSTRUCTION: ConstructionSettings = { height: 3, length: 80, width: 50, direction: "Right" };
+export const CONSTRUCTION_STRIP_WIDTH = 4;
+export function setConstructionWidth(value: number): number {
+  return Number.isFinite(value) ? Math.max(30, Math.min(80, Math.round(value))) : 50;
+}
+export function normalizeConstruction(settings: ConstructionSettings): ConstructionSettings {
+  return { height: 3, length: 80, width: setConstructionWidth(settings.width), direction: settings.direction === "Left" ? "Left" : "Right" };
+}
+/** Two taps set the belt edge bearing and midpoint; dimensions come only from the settings. */
+export function constructionGeometry(points: LatLng[], input: ConstructionSettings) {
+  const [a, b] = points;
+  if (!a || !b || points.length !== 2 || ![a.lat, a.lng, b.lat, b.lng].every(Number.isFinite)) return null;
+  const settings = normalizeConstruction(input);
+  const ns = 6371000 * Math.PI / 180;
+  const es = ns * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  const dx = (b.lng - a.lng) * es, dy = (b.lat - a.lat) * ns;
+  const distance = Math.hypot(dx, dy);
+  if (distance < 0.01 || Math.abs(es) < 1) return null;
+  const ux = dx / distance, uy = dy / distance;
+  const sign = settings.direction === "Right" ? 1 : -1;
+  const nx = uy * sign, ny = -ux * sign;
+  const middle = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+  const point = (across: number, depth: number): LatLng => ({ lat: middle.lat + (uy * across + ny * depth) / ns, lng: middle.lng + (ux * across + nx * depth) / es });
+  const half = settings.width / 2;
+  const edge = [point(-half, 0), point(half, 0)];
+  const corners = [point(-half, 0), point(half, 0), point(half, settings.length), point(-half, settings.length)];
+  const total = Math.ceil(settings.width / CONSTRUCTION_STRIP_WIDTH);
+  const strips = Array.from({ length: total }, (_, index) => {
+    const start = -half + index * CONSTRUCTION_STRIP_WIDTH;
+    const end = Math.min(half, start + CONSTRUCTION_STRIP_WIDTH);
+    return [point(start, 0), point(end, 0), point(end, settings.length), point(start, settings.length)];
+  });
+  return { corners, edge, strips, center: point(0, settings.length / 2), angle: Math.atan2(nx, ny) * 180 / Math.PI };
+}
+export function constructionProgress(task: ClearingTask) {
+  const total = Math.ceil(setConstructionWidth(task.construction?.width ?? 50) / CONSTRUCTION_STRIP_WIDTH);
+  const completed = Math.max(0, Math.min(total, Number.isFinite(task.completedStrips) ? Math.floor(task.completedStrips ?? 0) : 0));
+  return { completed, total, remaining: total - completed };
+}
+/** Progress is separate from locked planning settings; callers supply simulation or verified telemetry. */
+export function setConstructionProgress(task: ClearingTask, completed: number): ClearingTask {
+  if (task.kind !== "construction" || !Number.isFinite(completed)) return task;
+  return { ...task, completedStrips: Math.max(0, Math.min(constructionProgress(task).total, Math.floor(completed))) };
+}
+/** Rotate around the work rectangle center, not its belt edge. */
+export function rotateConstructionRoute(route: AreaDraft, settings: ConstructionSettings, degrees: number): AreaDraft {
+  const original = constructionGeometry(route.points, settings);
+  if (!route.complete || !original || !Number.isFinite(degrees)) return route;
+  const rotated = rotateBreachRoute(route, degrees);
+  const next = constructionGeometry(rotated.points, settings);
+  if (!next) return route;
+  const dlat = original.center.lat - next.center.lat, dlng = original.center.lng - next.center.lng;
+  return { ...rotated, points: rotated.points.map((p) => ({ lat: p.lat + dlat, lng: p.lng + dlng })) };
+}
+
+/** Keep tapped endpoints on the emphasized edge as the editable width changes. */
+export function fitConstructionRoute(route: AreaDraft, settings: ConstructionSettings): AreaDraft {
+  if (!route.complete) return route;
+  const geometry = constructionGeometry(route.points, settings);
+  return geometry ? { ...route, points: geometry.edge } : route;
 }

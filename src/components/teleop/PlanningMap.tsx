@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
-import { DEFAULT_BREACH, translateBreachRoute, taskRouteColor, materialArrowAngle, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
+import { DEFAULT_CONSTRUCTION, DEFAULT_BREACH, translateBreachRoute, taskRouteColor, materialArrowAngle, type ConstructionSettings, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
 
+import { drawConstructionArea } from "./constructionMap";
 import { drawBreachArea } from "./breachMap";
 
 type NestedCoordinates = L.LatLng | NestedCoordinates[];
@@ -20,7 +21,7 @@ function drawMaterialArrows(group: L.LayerGroup, points: AreaDraft["points"], di
   });
 }
 
-export default function PlanningMap(props: { breach: BreachSettings; area: AreaDraft; name: string; route: AreaDraft; routeName: string; kind: TaskKind; direction: ClearingDirection; savedTasks: ClearingTask[]; onRouteMove: (route: AreaDraft) => void; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
+export default function PlanningMap(props: { construction: ConstructionSettings; breach: BreachSettings; area: AreaDraft; name: string; route: AreaDraft; routeName: string; kind: TaskKind; direction: ClearingDirection; savedTasks: ClearingTask[]; onRouteMove: (route: AreaDraft) => void; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const current = useRef(props);
@@ -72,14 +73,15 @@ export default function PlanningMap(props: { breach: BreachSettings; area: AreaD
     if (pts.length > 1) {
       L.polyline(pts, { color, weight: 12, opacity: 0.35, interactive: false }).addTo(group);
       const line = L.polyline(pts, { color, weight: 3, interactive: false }).addTo(group);
-      if (props.route.complete && props.kind !== "breach") line.bindTooltip(props.routeName, { permanent: true, direction: "top" });
+      if (props.route.complete && props.kind !== "breach" && props.kind !== "construction") line.bindTooltip(props.routeName, { permanent: true, direction: "top" });
     }
+    if (props.kind === "construction") drawConstructionArea(group, props.route.points, props.construction);
     if (props.kind === "breach") drawBreachArea(group, props.route.points, props.breach);
     props.route.points.forEach((point, i) => {
       const last = i === props.route.points.length - 1;
-      const marker = L.marker([point.lat, point.lng], { draggable: props.kind === "breach" && props.route.complete, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:${props.kind === "breach" ? "var(--breach-point)" : "var(--destructive)"};color:var(--foreground);width:22px;height:22px;border-radius:50%;text-align:center">${i + 1}</span></span>` }) }).addTo(group);
+      const marker = L.marker([point.lat, point.lng], { draggable: (props.kind === "breach" || props.kind === "construction") && props.route.complete, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<span style="width:44px;height:44px;display:grid;place-items:center;touch-action:manipulation"><span style="background:${(props.kind === "breach" || props.kind === "construction") ? "var(--breach-point)" : "var(--destructive)"};color:var(--foreground);width:22px;height:22px;border-radius:50%;text-align:center">${i + 1}</span></span>` }) }).addTo(group);
       marker.getElement()?.setAttribute("aria-label", `Route point ${i + 1}${last ? " (last)" : ""}`);
-      if (props.kind === "breach" && props.route.complete) {
+      if ((props.kind === "breach" || props.kind === "construction") && props.route.complete) {
         let moveLayers: ((dlat: number, dlng: number) => void)[] = [];
         marker.on("dragstart", () => {
           moveLayers = [];
@@ -115,7 +117,7 @@ export default function PlanningMap(props: { breach: BreachSettings; area: AreaD
     });
     if (props.kind === "clearing") drawMaterialArrows(group, props.route.points, props.direction);
     return () => { group.remove(); };
-  }, [props.route, props.routeName, props.kind, props.direction, props.breach]);
+  }, [props.route, props.routeName, props.kind, props.direction, props.breach, props.construction]);
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -126,9 +128,10 @@ export default function PlanningMap(props: { breach: BreachSettings; area: AreaD
       L.polyline(pts, { color, weight: 12, opacity: 0.35, interactive: false }).addTo(group);
       const line = L.polyline(pts, { color, weight: 3, interactive: false }).addTo(group);
       line.bindTooltip(task.name, { permanent: task.kind !== "breach", direction: "top" });
+      if (task.kind === "construction") drawConstructionArea(group, task.route.points, task.construction ?? DEFAULT_CONSTRUCTION);
       if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
       if (!task.kind || task.kind === "clearing") drawMaterialArrows(group, task.route.points, task.direction);
-      pts.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: '<span style="display:block;width:16px;height:16px;background:var(--breach-point);border-radius:50%"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+      pts.forEach((point) => (task.kind === "breach" || task.kind === "construction") ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [16, 16], iconAnchor: [8, 8], html: '<span style="display:block;width:16px;height:16px;background:var(--breach-point);border-radius:50%"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
     });
     return () => { group.remove(); };
   }, [props.savedTasks]);

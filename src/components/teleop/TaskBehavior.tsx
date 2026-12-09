@@ -1,10 +1,24 @@
-import type { ClearingTask } from "@/lib/planning";
+import { constructionProgress, type ClearingTask } from "@/lib/planning";
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react";
 import { type AutoSettings } from "./autoDrive";
 import { Flyout } from "./AutoControls";
 
 type Props = { task: ClearingTask; onChange: (change: { auto?: AutoSettings; bladeHeight?: number }) => void };
 export function TaskBehavior({ task, onChange }: Props) {
+  if (task.kind === "construction") {
+    const progress = constructionProgress(task);
+    return <div role="group" aria-label="Construction task settings" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
+      <Flyout caption="Strips" value={`${progress.completed}/${progress.total}`} spoken={`${progress.completed}/${progress.total}`} title="Construction progress" wide>
+        <p className="text-2xl font-bold tabular-nums" aria-live="polite">{progress.completed}/{progress.total}</p>
+        <p>Completed: {progress.completed} · Remaining: {progress.remaining}</p>
+        <p className="text-muted-foreground">4 m strips · final strip may be narrower</p>
+        <div className="flex items-center gap-2"><span className="h-4 w-8 border border-success bg-success/60" />Completed</div>
+        <div className="flex items-center gap-2"><span className="h-4 w-8 border border-dashed border-[var(--route-clearing)] bg-[var(--route-clearing)]/10" />Remaining</div>
+        <p className="text-muted-foreground">Belt: 3 m · Work: 80 × {task.construction?.width ?? 50} m · Locked</p>
+      </Flyout>
+      <div aria-label={`Strips remaining: ${progress.remaining}`} className="flex h-12 short:h-11 flex-col items-center justify-center text-muted-foreground"><span className="text-[8px] uppercase">Remaining</span><span className="text-lg font-bold tabular-nums">{progress.remaining}</span></div>
+    </div>;
+  }
   if (task.kind === "breach") return <div role="group" aria-label="Breach task settings" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
     <button type="button" disabled aria-label={`Breach height: ${task.breach?.height ?? "רכב"} (read only)`} className="flex h-12 short:h-11 w-full flex-col items-center justify-center gap-1 rounded-sm bg-btn-idle text-muted-foreground/60"><span className="text-[8px] font-semibold uppercase">Breach height</span><span className="text-xs">{task.breach?.height ?? "רכב"}</span></button>
   </div>;

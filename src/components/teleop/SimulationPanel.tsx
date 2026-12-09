@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
 import type { Intercom } from "@/components/intercom/useIntercom";
 
-import type { ClearingTask } from "@/lib/planning";
+import { constructionProgress, type ClearingTask } from "@/lib/planning";
 
 interface Props {
   xboxAnchor: RefObject<HTMLButtonElement | null>;
@@ -18,6 +18,7 @@ interface Props {
   tasks: ClearingTask[];
   activeTaskId: string | null;
   onTaskChange: (id: string) => void;
+  onConstructionProgress: (completed: number) => void;
   state: ImplementState;
   attitude: VehicleAttitude;
   onImplement: (key: keyof ImplementState, value: number) => void;
@@ -38,7 +39,9 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+  const activeTask = tasks.find((task) => task.id === activeTaskId);
+  const progress = activeTask ? constructionProgress(activeTask) : null;
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -62,6 +65,11 @@ export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, act
           {tasks.map((task, index) => <option key={task.id} value={task.id}>{index + 1}. {task.name}</option>)}
         </select>
       </label>
+      {activeTask?.kind === "construction" && progress && <div className="mb-3 space-y-2 border-y border-input py-2">
+        <p>Construction simulation: {progress.completed}/{progress.total}</p>
+        <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-11" aria-label="Undo completed strip" disabled={!progress.completed} onClick={() => onConstructionProgress(progress.completed - 1)}>Undo strip</Button><Button variant="outline" className="h-11" aria-label="Complete next strip" disabled={!progress.remaining} onClick={() => onConstructionProgress(progress.completed + 1)}>Complete strip</Button></div>
+        <p className="text-muted-foreground">Simulation only — no vehicle command.</p>
+      </div>}
       <div className="flex flex-col gap-1">
         {fields.map(({ key, label, unit, min, max, step }) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="text-muted-foreground">{label}</span><output className="tabular-nums">{state[key] ?? 0}{unit}</output>

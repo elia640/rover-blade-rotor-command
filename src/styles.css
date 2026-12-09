@@ -495,4 +495,5 @@
   --route-breach: #39df78;
   --breach-point: #000000;
   --breach-arrow: #ff2525;
+  --construction-complete: var(--success);
 }
