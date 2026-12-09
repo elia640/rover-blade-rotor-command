@@ -5,6 +5,9 @@ import { Flyout } from "./AutoControls";
 
 type Props = { task: ClearingTask; onChange: (change: { auto?: AutoSettings; bladeHeight?: number }) => void };
 export function TaskBehavior({ task, onChange }: Props) {
+  if (task.kind === "breach") return <div role="group" aria-label="Breach task settings" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
+    <button type="button" disabled aria-label={`Breach height: ${task.breach?.height ?? "רכב"} (read only)`} className="flex h-12 short:h-11 w-full flex-col items-center justify-center gap-1 rounded-sm bg-btn-idle text-muted-foreground/60"><span className="text-[8px] font-semibold uppercase">Breach height</span><span className="text-xs">{task.breach?.height ?? "רכב"}</span></button>
+  </div>;
   const height = <>
     <div className="text-center text-2xl font-bold tabular-nums">{task.bladeHeight}<span className="ml-1 text-sm font-normal text-muted-foreground">cm</span></div>
     <div className="flex items-center gap-2">

@@ -59,3 +59,12 @@
 - [x] Verify visible blade-height styling in Vehicle AUTO, including the same minus/plus controls as speed and corridor, and the 50%-opacity stage surface; touch check at 2160×1440 and five tests passed.
 - [x] Overlay the 50%-opacity task stages at the bottom of the orthophoto without reducing the map viewport; verified at 2160×1440.
 - [x] Show obstacle attitudes as text only and replace the lower-right ABORT artwork with a filled stop square; verified touch presentation and task flow at 2160×1440.
+
+- [x] Set navigation routes white and clearing routes pink in both maps.
+- [x] Add two-point belt breach planning, behavior settings, task SAVE, Timeline and Vehicle stage/read-only height.
+- [x] Match the breach reference and rigid endpoint dragging from the confirmed choices.
+- [x] Verify breach geometry, save flow and touch display at 2160×1440.
+
+- [x] Match uploaded image-16: narrow centered pink rectangle, black diamond endpoints, white crossing segment and red arrow.
+
+- [x] Implement rigid shared breach endpoint dragging and confirmed height labels.

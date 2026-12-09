@@ -4,8 +4,8 @@ import { setAutoValue, type AutoSettings } from "@/components/teleop/autoDrive";
 export type AreaDraft = { points: LatLng[]; drawing: boolean; complete: boolean };
 export const EMPTY_AREA: AreaDraft = { points: [], drawing: false, complete: false };
 export type ClearingDirection = "Right" | "Left";
-export type TaskKind = "clearing" | "navigation";
-export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection; kind?: TaskKind; auto?: AutoSettings };
+export type TaskKind = "clearing" | "navigation" | "breach";
+export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings };
 export function materialArrowAngle(a: LatLng, b: LatLng, direction: ClearingDirection): number {
   const east = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
   const north = b.lat - a.lat;
@@ -13,7 +13,7 @@ export function materialArrowAngle(a: LatLng, b: LatLng, direction: ClearingDire
 }
 export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): ClearingTask[] {
   const route = task.route.complete ? task.route : finishRoute(task.route);
-  if (!route.complete) return tasks;
+  if (!route.complete || (task.kind === "breach" && (route.points.length !== 2 || !breachGeometry(route.points, task.breach ?? DEFAULT_BREACH)))) return tasks;
   const saved = { ...task, route, bladeHeight: clampBladeHeight(task.bladeHeight), ...(task.auto ? { auto: { ...task.auto, speed: setAutoValue("speed", task.auto.speed), corridor: setAutoValue("corridor", task.auto.corridor) } } : {}) };
   return tasks.some((item) => item.id === task.id) ? tasks.map((item) => item.id === task.id ? saved : item) : [...tasks, saved];
 }
@@ -42,6 +42,51 @@ export function finishArea(area: AreaDraft): AreaDraft {
 }
 /** AUTO edits only the behavior fields permitted by the active task kind. */
 export function updateTaskBehavior(task: ClearingTask, change: { auto?: AutoSettings; bladeHeight?: number }): ClearingTask {
+  if (task.kind === "breach") return task;
   if (task.kind === "navigation") return change.auto ? { ...task, auto: { ...change.auto, speed: setAutoValue("speed", change.auto.speed), corridor: setAutoValue("corridor", change.auto.corridor) } } : task;
   return change.bladeHeight !== undefined ? { ...task, bladeHeight: clampBladeHeight(change.bladeHeight) } : task;
+}
+
+export type BreachSettings = { height: string; direction: ClearingDirection; before: number; after: number };
+export const BREACH_HEIGHTS = ["רכב", "רכב 1", "רכב 2"] as const;
+export const DEFAULT_BREACH: BreachSettings = { height: "רכב", direction: "Right", before: 80, after: 30 };
+export function taskRouteColor(kind?: TaskKind): string {
+  return kind === "navigation" ? "var(--route-navigation)" : kind === "breach" ? "var(--route-breach)" : "var(--route-clearing)";
+}
+/** Two distinct belt endpoints automatically finish the breach draft. */
+export function addBreachPoint(route: AreaDraft, point: LatLng): AreaDraft {
+  if (!route.drawing || route.points.length >= 2) return route;
+  if (route.points.some((p) => p.lat === point.lat && p.lng === point.lng)) return route;
+  const next = addAreaPoint(route, point);
+  return next.points.length === 2 ? finishRoute(next) : next;
+}
+/** Local metric plane: belt endpoints span the width; crossing runs normal to the belt. */
+export function breachGeometry(points: LatLng[], settings: BreachSettings): { corners: LatLng[]; approach: LatLng; exit: LatLng; crossing: LatLng[]; center: LatLng } | null {
+  const [a, b] = points;
+  if (!a || !b || points.length !== 2 || ![a.lat, a.lng, b.lat, b.lng, settings.before, settings.after].every(Number.isFinite) || settings.before < 0 || settings.after < 0) return null;
+  const northScale = 6371000 * Math.PI / 180;
+  const eastScale = northScale * Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+  const dx = (b.lng - a.lng) * eastScale, dy = (b.lat - a.lat) * northScale;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.01 || Math.abs(eastScale) < 1) return null;
+  const sign = settings.direction === "Right" ? 1 : -1;
+  const nx = dy / length * sign, ny = -dx / length * sign;
+  const offset = (p: LatLng, distance: number): LatLng => ({ lat: p.lat + ny * distance / northScale, lng: p.lng + nx * distance / eastScale });
+  const middle = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+  // Reference rectangle width is 28% of the belt segment, centered at its midpoint.
+  const left = { lat: middle.lat - (b.lat - a.lat) * 0.14, lng: middle.lng - (b.lng - a.lng) * 0.14 };
+  const right = { lat: middle.lat + (b.lat - a.lat) * 0.14, lng: middle.lng + (b.lng - a.lng) * 0.14 };
+  return { corners: [offset(left, settings.before), offset(right, settings.before), offset(right, -settings.after), offset(left, -settings.after)], approach: offset(middle, settings.before), exit: offset(middle, -settings.after), crossing: [left, right], center: middle };
+}
+
+export function taskMapPoints(task: ClearingTask): LatLng[] {
+  return task.kind === "breach" ? [...task.route.points, ...(breachGeometry(task.route.points, task.breach ?? DEFAULT_BREACH)?.corners ?? [])] : task.route.points;
+}
+
+/** Rigid translation preserves the belt and rectangle relation when either endpoint is dragged. */
+export function translateBreachRoute(route: AreaDraft, index: number, target: LatLng): AreaDraft {
+  const origin = route.points[index];
+  if (!origin || route.points.length !== 2 || !Number.isFinite(target.lat) || !Number.isFinite(target.lng)) return route;
+  const dlat = target.lat - origin.lat, dlng = target.lng - origin.lng;
+  return { ...route, points: route.points.map((p) => ({ lat: p.lat + dlat, lng: p.lng + dlng })) };
 }

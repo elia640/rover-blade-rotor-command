@@ -487,3 +487,12 @@
   --xbox-x: oklch(0.62 0.18 250);
   --xbox-y: oklch(0.85 0.17 95);
 }
+
+/* Shared planning / vehicle task geometry colors. */
+:root {
+  --route-navigation: #ffffff;
+  --route-clearing: #ff72b6;
+  --route-breach: #39df78;
+  --breach-point: #000000;
+  --breach-arrow: #ff2525;
+}

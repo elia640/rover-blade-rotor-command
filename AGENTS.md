@@ -27,12 +27,12 @@
 - Draw the on-video driving gauge (under CLICK TO HIDE) through DrivingGauge, fed by the shared vehicle attitude, so its pitch/roll readouts and limit colors match the HUD.
 - The vehicle console's lower-left map reuses the C2 MapView through C2MiniMap (lazy, ClientOnly, fit-to-markers, shrunk markers) so both screens show the same stations and tools.
 - Keep auto-drive settings (limits, gears, obstacle policies) in the browser-safe autoDrive module, rendered by AutoControls in place of ImplementControl while AUTO is selected, so the ranges stay testable.
-- Reuse ObstacleIcon for obstacle-policy choices and the current rail selection so their reference-based vehicle/log drawings and signs stay consistent.
+- Use the shared obstacle-policy labels as text in every selector and selected rail value, so Planning and Vehicle match.
 - Use ExpandedPanel for double-tap presentation views with live shared menu state and zoom-aware sizing; presentation views must not reset or unlock implements.
 - Keep Xbox controller inputs, assignable platform actions, normalized two/three-button combination keys and independent TO/AUTO saved profiles in the browser-safe xboxMapping module, shown by the floating XboxController window, so assignments remain order-independent and mode isolation is testable; switching the editor profile does not command the vehicle.
-- Keep Route clearing depth bounds and open-route completion in browser-safe planning.ts; PlanningPanel owns the session draft while PlanningRouteTask presents it, so map and menu share state without changing the AO.
+- Keep task bounds, colors, two-point breach completion and metric perpendicular geometry in browser-safe planning.ts; PlanningPanel owns drafts and breachMap shares Leaflet area rendering, so both maps agree without changing the AO.
 - Store committed tasks by session ID in the index session owner and upsert through planning.ts; route completion stays separate from SAVE, so editing does not duplicate tasks and Phase1 lists only committed tasks below Timeline.
-- Navigation planning reuses autoDrive limits and ObstacleIcon without commanding Vehicle; saved task kinds choose route colors and icons, and material arrows derive their side from ordered route geometry in planning.ts.
+- Navigation planning reuses autoDrive limits and text-only obstacle labels without commanding Vehicle; saved task kinds choose route colors and icons, and material arrows derive their side from ordered route geometry in planning.ts.
 
 - Share committed tasks between PlanningPanel, C2MiniMap and TaskBehavior through the index session owner; Phase1 READY returns to Vehicle starting at the first task, and updateTaskBehavior enforces kind-specific AUTO edits without commanding the vehicle.
 - Select the current task in SimulationPanel through the index session owner; render its AUTO behavior only in the existing rail and use the same ID for the orthophoto stage strip, avoiding duplicate operator panels.

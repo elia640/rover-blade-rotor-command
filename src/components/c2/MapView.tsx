@@ -13,7 +13,8 @@ import {
   type MarkerStyle,
   type Tool,
 } from "@/lib/c2";
-import { materialArrowAngle, type ClearingTask } from "@/lib/planning";
+import { taskMapPoints, DEFAULT_BREACH, taskRouteColor, materialArrowAngle, type ClearingTask } from "@/lib/planning";
+import { drawBreachArea } from "../teleop/breachMap";
 import { C2_ROOM_SVG, TOOL_SVG } from "./c2-icons";
 
 export type MapViewProps = {
@@ -259,10 +260,10 @@ export default function MapView(props: MapViewProps) {
       map.invalidateSize();
       const p = propsRef.current;
       if (!p.fitToMarkers || !map.getSize().x) return;
-      const routes = (p.tasks ?? []).flatMap((task) => task.route.points);
+      const routes = (p.tasks ?? []).flatMap(taskMapPoints);
       if (routes.length) { map.fitBounds(L.latLngBounds(routes.map((pt) => [pt.lat, pt.lng] as [number, number])), { padding: [60, 40], maxZoom: 18, animate: false }); return; }
       const shown = p.rooms.filter((r) => p.visibleRoomIds.includes(r.id));
-      const points = [ ...(p.tasks ?? []).flatMap((task) => task.route.points), p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
+      const points = [ ...(p.tasks ?? []).flatMap(taskMapPoints), p.settings.location, ...p.myTools.map((t) => t.position), ...shown.flatMap((r) => [r.position, ...r.tools.map((t) => t.position)])];
       map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng] as [number, number])), { paddingTopLeft: [80, 40], paddingBottomRight: [50, 30], animate: false });
     });
     resize.observe(containerRef.current);
@@ -334,17 +335,18 @@ export default function MapView(props: MapViewProps) {
     const tasks = props.tasks ?? [];
     tasks.forEach((task) => {
       const points = task.route.points.map((p) => [p.lat, p.lng] as [number, number]);
-      const color = task.kind === "navigation" ? "var(--info)" : "var(--foreground)";
+      const color = taskRouteColor(task.kind);
       L.polyline(points, { color, weight: task.id === props.activeTaskId ? 5 : 3, className: "vehicle-task-route", interactive: false }).bindTooltip(task.name).addTo(group);
-      points.forEach((point) => L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
-      if (task.kind !== "navigation") task.route.points.slice(1).forEach((b, index) => {
+      if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
+      points.forEach((point) => task.kind === "breach" ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6], html: '<span style="display:block;width:12px;height:12px;background:var(--breach-point);transform:rotate(45deg)"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+      if (!task.kind || task.kind === "clearing") task.route.points.slice(1).forEach((b, index) => {
         const a = task.route.points[index];
         if (!a || (a.lat === b.lat && a.lng === b.lng)) return;
         const angle = materialArrowAngle(a, b, task.direction);
         L.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], { interactive: false, icon: L.divIcon({ className: "", iconSize: [24, 24], iconAnchor: [12, 12], html: `<span title="Material clearing: ${task.direction}" style="display:block;transform:rotate(${angle}deg);color:var(--foreground);font-size:24px;text-shadow:0 1px 4px black">↑</span>` }) }).addTo(group);
       });
     });
-    const points = tasks.flatMap((task) => task.route.points);
+    const points = tasks.flatMap(taskMapPoints);
     if (points.length && map.getSize().x) map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), { padding: [60, 40], maxZoom: 18, animate: false });
     return () => { group.remove(); };
   }, [props.tasks, props.activeTaskId]);
