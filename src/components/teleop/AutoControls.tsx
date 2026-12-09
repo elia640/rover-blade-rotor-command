@@ -15,7 +15,7 @@ interface Props {
 }
 
 /** Rail tile: small caption over the current value; tapping opens its flyout to the left. */
-function Flyout({ caption, value, spoken, title, children, wide }: { caption: string; value: ReactNode; spoken: string; title: string; children: ReactNode; wide?: boolean }) {
+export function Flyout({ caption, value, spoken, title, children, wide }: { caption: string; value: ReactNode; spoken: string; title: string; children: ReactNode; wide?: boolean }) {
   return (
     <Popover>
       <PopoverTrigger asChild>
