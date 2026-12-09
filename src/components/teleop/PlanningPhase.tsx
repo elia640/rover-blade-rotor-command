@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus } from "lucide-react";
+import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
@@ -40,14 +40,21 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
       </> : <p className="p-3 text-sm text-muted-foreground">{title === "General" ? name : "No items to display."}</p>)}
     </div>)}
     <div aria-label="Saved tasks" className="mt-1">
-      {tasks.map((task, index) => <section key={task.id} className="mb-1 rounded-br-3xl border-b border-input bg-header2">
-        <button type="button" aria-label={`Task ${index + 1}: ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex min-h-16 w-full touch-manipulation items-center gap-3 px-3 text-left">
+      {tasks.map((task, index) => <section key={task.id} className="mb-1 overflow-hidden rounded-br-[32px] border-b border-r border-input bg-header2 px-3">
+        <button type="button" aria-label={`Task ${index + 1}: ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex min-h-14 w-full touch-manipulation items-center gap-3 border-b border-input text-left">
           <img src={routeClearing.url} alt="Route clearing" width={32} height={32} className="size-8 shrink-0 object-contain" />
-          <div className="min-w-0 flex-1"><p className="text-xs text-muted-foreground">TASK {index + 1} · Route clearing</p><h2 className="break-words text-lg">{task.name}</h2></div>
-          {expandedTasks.includes(task.id) ? <ChevronUp className="shrink-0" /> : <ChevronDown className="shrink-0" />}
+          <h2 className="min-w-0 flex-1 break-words text-xl">{task.name}</h2>
         </button>
-        <div className="grid grid-cols-2 gap-2 border-t border-input px-3 py-3 text-sm"><span>Way points: {task.route.points.length}</span><span>Blade: {task.bladeHeight} cm</span><span className="col-span-2">Material clearing: {task.direction}</span></div>
-        {expandedTasks.includes(task.id) && <div className="border-t border-input p-3"><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info">Edit task</button></div>}
+        <div className="flex min-h-16 items-center py-2">
+          <div aria-label="Task time frame not set" className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-1 pr-2 text-xs"><div><p className="text-sm">--:--:--</p><p className="text-muted-foreground">Not set</p></div><ArrowRight className="size-3 shrink-0" /><div><p className="text-sm">--:--:--</p><p className="text-muted-foreground">Not set</p></div></div>
+          <div className="flex shrink-0 items-center border-l border-foreground/60 pl-1">
+            <button type="button" aria-label={`Delete ${task.name}`} disabled title="Task deletion is not connected" className="flex size-11 items-center justify-center text-destructive"><Trash2 className="size-5" /></button>
+            <button type="button" aria-label={`Duplicate ${task.name}`} disabled title="Task duplication is not connected" className="flex size-11 items-center justify-center text-muted-foreground"><Copy className="size-5" /></button>
+            <button type="button" role="switch" aria-label={`Enable ${task.name}`} aria-checked="true" disabled title="Task activation is not connected" className="flex h-11 w-12 items-center justify-center"><span className="relative h-3 w-8 rounded-full bg-info/40"><span className="absolute -top-1 right-0 size-5 rounded-full bg-info" /></span></button>
+            <button type="button" aria-label={`Show details for ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex size-11 items-center justify-center">{expandedTasks.includes(task.id) ? <ChevronDown /> : <ChevronRight />}</button>
+          </div>
+        </div>
+        {expandedTasks.includes(task.id) && <div className="border-t border-input py-3"><div className="grid grid-cols-2 gap-2 pb-3 text-sm"><span>Way points: {task.route.points.length}</span><span>Blade: {task.bladeHeight} cm</span><span className="col-span-2">Material clearing: {task.direction}</span></div><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info">Edit task</button></div>}
       </section>)}
     </div>
   </>;
