@@ -39,3 +39,5 @@
 - [x] AUTO rail: footsteps button, controls 1/2/3, ABORT; Riper/POP cameras moved to a top-bar "vehicle systems" dropdown.
 - [x] Open Planning from the top-left blue folder while preserving the shared top bar and vehicle state.
 - [x] Reproduce the supplied Planning reference as a left menu with editable draft fields, collapsible sections and a side handle.
+- [x] Verify AO drawing on orthophoto, last-vertex double-tap completion and Phase1 reference menu.
+- [x] Keep AO in the current session, including screen switches, not after reload (user confirmed).
