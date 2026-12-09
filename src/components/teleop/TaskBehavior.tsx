@@ -11,8 +11,8 @@ export function TaskBehavior({ task, onChange }: Props) {
   return <div role="group" aria-label="Clearing task settings" className="flex w-full flex-col gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1">
     <Popover><PopoverTrigger asChild><button type="button" aria-label={`Task blade height: ${task.bladeHeight} cm`} className="flex h-12 short:h-11 w-full flex-col items-center justify-center rounded-sm text-xs hover:bg-accent"><span>Blade</span><b>{task.bladeHeight}</b></button></PopoverTrigger><PopoverContent side="left" data-implement-ui className={`${UI_ZOOM_CLASS} w-64 border-input bg-panel p-3 text-foreground`}>{height}</PopoverContent></Popover>
     <div className="mx-1 h-px bg-border" />
-    <div className="flex h-12 short:h-11 flex-col items-center justify-center gap-0.5 text-foreground" title={`Material clearing: ${task.direction} (read only)`}>
-      <span className="text-[8px] font-semibold uppercase tracking-wide text-muted-foreground">Material</span>
+    <div className="flex h-12 short:h-11 cursor-default flex-col items-center justify-center gap-0.5 text-muted-foreground/60" title={`Material clearing: ${task.direction} (read only)`}>
+      <span className="text-[8px] font-semibold uppercase tracking-wide">Material</span>
       <DirectionIcon role="img" aria-label={`Material clearing: ${task.direction} (read only)`} className="size-6" />
     </div>
   </div>;

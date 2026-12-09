@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus, Navigation,
+  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus, Navigation, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -316,9 +316,12 @@ function Index() {
             </div>
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
             </div>
-            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="flex shrink-0 gap-1 overflow-x-auto border-t border-input bg-panel p-1">
-              {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className={cn("flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-sm border px-2", task.id === activeTaskId ? "border-active bg-gradient-active text-foreground shadow-glow-active" : "border-input text-muted-foreground")}>
-                {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}<span className="text-xs font-bold">{index + 1}</span>
+            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="flex shrink-0 items-center gap-1 overflow-x-auto border-t border-input/40 bg-panel/65 px-2 py-1 backdrop-blur-sm" style={{ direction: "ltr" }}>
+              {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className="flex shrink-0 items-center gap-1">
+                <div className={cn("flex size-11 items-center justify-center rounded-sm border", task.id === activeTaskId ? "border-active/80 bg-active/35 text-foreground shadow-glow-active" : "border-input/40 bg-panel/25 text-muted-foreground")}>
+                  {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
+                </div>
+                {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
               </div>)}
             </div>}
           </div>
