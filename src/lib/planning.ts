@@ -164,7 +164,7 @@ export function constructionGeometry(points: LatLng[], input: ConstructionSettin
     const end = Math.min(half, start + CONSTRUCTION_STRIP_WIDTH);
     return [point(start, 0), point(end, 0), point(end, settings.length), point(start, settings.length)];
   });
-  return { corners, edge, strips, center: point(0, settings.length / 2), angle: Math.atan2(nx, ny) * 180 / Math.PI };
+  return { corners, edge, strips, center: point(0, settings.length / 2), rotationHandle: point(0, settings.length + 12), angle: Math.atan2(-nx, -ny) * 180 / Math.PI };
 }
 export function constructionProgress(task: ClearingTask) {
   const total = Math.ceil(setConstructionWidth(task.construction?.width ?? 50) / CONSTRUCTION_STRIP_WIDTH);

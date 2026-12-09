@@ -76,3 +76,5 @@
 - [x] Add two-point belt construction with fixed height/length, editable width and pre-save move/rotation/direction.
 - [x] Show locked construction in Timeline and Vehicle with 4 m strips, legend and progress in AUTO; simulation-only completion.
 - [x] Test construction rules and SAVE/READY flow at 2160×1440; all 152 tests pass, including construction locking and progress.
+
+- [x] Point construction arrows toward the thick belt edge in both directions and replace menu rotation with a draft-only orthophoto handle; verified drag, SAVE lock and Vehicle at 2160×1440.

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
-import { DEFAULT_CONSTRUCTION, DEFAULT_BREACH, translateBreachRoute, taskRouteColor, materialArrowAngle, type ConstructionSettings, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
+import { constructionGeometry, breachRotation, rotateConstructionRoute, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, translateBreachRoute, taskRouteColor, materialArrowAngle, type ConstructionSettings, type BreachSettings, type AreaDraft, type ClearingTask, type TaskKind, type ClearingDirection } from "@/lib/planning";
 
 import { drawConstructionArea } from "./constructionMap";
 import { drawBreachArea } from "./breachMap";
@@ -75,7 +75,33 @@ export default function PlanningMap(props: { construction: ConstructionSettings;
       const line = L.polyline(pts, { color, weight: 3, interactive: false }).addTo(group);
       if (props.route.complete && props.kind !== "breach" && props.kind !== "construction") line.bindTooltip(props.routeName, { permanent: true, direction: "top" });
     }
-    if (props.kind === "construction") drawConstructionArea(group, props.route.points, props.construction);
+    if (props.kind === "construction") {
+      drawConstructionArea(group, props.route.points, props.construction);
+      const geometry = constructionGeometry(props.route.points, props.construction);
+      if (geometry && props.route.complete) {
+        const handle = L.marker(geometry.rotationHandle, { draggable: true, bubblingMouseEvents: false, icon: L.divIcon({ className: "", iconSize: [48, 48], iconAnchor: [24, 24], html: '<span style="display:grid;place-items:center;width:48px;height:48px;background:var(--panel);color:var(--info);border:2px solid var(--info);border-radius:50%;font-size:32px;touch-action:none">↻</span>' }) }).addTo(group);
+        handle.getElement()?.setAttribute("aria-label", "Rotate construction work area");
+        const initialBearing = breachRotation([geometry.center, geometry.rotationHandle]);
+        const initialRotation = breachRotation(props.route.points);
+        const preview = L.layerGroup().addTo(group);
+        let rotated = props.route;
+        handle.on("drag", () => {
+          const position = handle.getLatLng();
+          const bearing = breachRotation([geometry.center, position]);
+          rotated = rotateConstructionRoute(props.route, props.construction, initialRotation + bearing - initialBearing);
+          preview.clearLayers();
+          // Hide original layers while the live rotated area follows the handle.
+          group.eachLayer((layer) => { if (layer !== handle && layer !== preview) { if (layer instanceof L.Polyline) layer.getElement()?.setAttribute("visibility", "hidden"); else if (layer instanceof L.Marker) { const element = layer.getElement(); if (element) element.style.visibility = "hidden"; } } });
+          drawConstructionArea(preview, rotated.points, props.construction);
+        });
+        handle.on("dragend", () => current.current.onRouteMove(rotated));
+        handle.getElement()?.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault(); event.stopPropagation();
+          current.current.onRouteMove(rotateConstructionRoute(props.route, props.construction, initialRotation + (event.key === "ArrowRight" ? 5 : -5)));
+        });
+      }
+    }
     if (props.kind === "breach") drawBreachArea(group, props.route.points, props.breach);
     props.route.points.forEach((point, i) => {
       const last = i === props.route.points.length - 1;

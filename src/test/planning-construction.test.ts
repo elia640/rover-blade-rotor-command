@@ -11,6 +11,16 @@ describe("Belt construction", () => {
   it("creates a 50 by 80 metric rectangle from the selected belt edge", () => { const g = constructionGeometry(route.points, DEFAULT_CONSTRUCTION)!; expect(distance(g.corners[0]!, g.corners[1]!)).toBeCloseTo(50, 2); expect(distance(g.corners[1]!, g.corners[2]!)).toBeCloseTo(80, 2); });
   it("keeps both black points on the emphasized edge after width edits", () => { const settings = { ...DEFAULT_CONSTRUCTION, width: 64 }; const fitted = fitConstructionRoute(route, settings); expect(distance(fitted.points[0]!, fitted.points[1]!)).toBeCloseTo(64, 2); const g = constructionGeometry(fitted.points, settings)!; expect(g.edge[0]!.lat).toBeCloseTo(fitted.points[0]!.lat, 8); expect(g.edge[1]!.lng).toBeCloseTo(fitted.points[1]!.lng, 8); });
   it("changes construction side and arrow together", () => { const right = constructionGeometry(route.points, DEFAULT_CONSTRUCTION)!; const left = constructionGeometry(route.points, { ...DEFAULT_CONSTRUCTION, direction: "Left" })!; expect(right.center.lat).toBeLessThan(a.lat); expect(left.center.lat).toBeGreaterThan(a.lat); expect(Math.abs(right.angle-left.angle)).toBe(180); });
+  it("always points toward the thick belt edge after direction changes and rotation", () => {
+    for (const direction of ["Left", "Right"] as const) for (const degrees of [0, 73, 180, 280]) {
+      const settings = { ...DEFAULT_CONSTRUCTION, direction };
+      const g = constructionGeometry(rotateConstructionRoute(route, settings, degrees).points, settings)!;
+      const edge = { lat: (g.edge[0]!.lat + g.edge[1]!.lat) / 2, lng: (g.edge[0]!.lng + g.edge[1]!.lng) / 2 };
+      const angle = g.angle * Math.PI / 180;
+      const toward = Math.sin(angle) * (edge.lng - g.center.lng) * Math.cos(g.center.lat * Math.PI / 180) + Math.cos(angle) * (edge.lat - g.center.lat);
+      expect(toward).toBeGreaterThan(0);
+    }
+  });
   it("rotates around work area center preserving dimensions", () => { const g = constructionGeometry(route.points, DEFAULT_CONSTRUCTION)!; const rotated = constructionGeometry(rotateConstructionRoute(route, DEFAULT_CONSTRUCTION, 73).points, DEFAULT_CONSTRUCTION)!; expect(rotated.center.lat).toBeCloseTo(g.center.lat, 8); expect(rotated.center.lng).toBeCloseTo(g.center.lng, 8); expect(distance(rotated.edge[0]!, rotated.edge[1]!)).toBeCloseTo(50, 2); });
   it("moves the entire shape rigidly from either endpoint", () => { const moved = translateBreachRoute(route, 0, { lat: a.lat+0.001, lng: a.lng+0.002 }); expect(moved.points[1]!.lat).toBeCloseTo(b.lat+0.001); expect(moved.points[1]!.lng).toBeCloseTo(b.lng+0.002); });
   it("locks committed settings and geometry against save and AUTO edits", () => { const saved = saveClearingTask([], task); expect(saved).toHaveLength(1); expect(saveClearingTask(saved, { ...task, route: { ...route, points: [b,a] }, construction: { ...DEFAULT_CONSTRUCTION, width: 70 } })).toBe(saved); expect(updateTaskBehavior(saved[0]!, { bladeHeight: -30 })).toBe(saved[0]); });
