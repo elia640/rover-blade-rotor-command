@@ -223,7 +223,7 @@ function Index() {
       <header className="flex h-[52px] items-center bg-header2">
         <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
         <ScreenMenu screen={screen} onChange={setScreen} />
-        <button className="ml-3 flex h-11 w-11 items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
+        <button type="button" aria-label="Open Planning" aria-pressed={screen === "planning"} onClick={() => setScreen("planning")} className="ml-3 flex h-11 w-11 touch-manipulation items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
         <button ref={xboxAnchor} type="button" aria-label="Xbox controller" aria-pressed={xboxOpen} onClick={() => setXboxOpen((o) => !o)} className={cn("ml-3 flex h-11 w-11 items-center justify-center rounded-sm", xboxOpen ? "bg-[var(--active)]" : "bg-header1")}><Gamepad2 className="h-6 w-6" /></button>
         <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
           {clock}
@@ -237,6 +237,13 @@ function Index() {
 
       {/* Below the shared top bar: Command & Control replaces the vehicle screen; the vehicle screen stays mounted (hidden) so its state survives */}
       {screen === "c2" && <C2Console popView={popView} />}
+      {screen === "planning" && <section aria-label="Planning screen" className="flex min-h-0 flex-1 bg-panel">
+        <aside aria-label="Planning menu" className="w-[min(360px,40%)] shrink-0 overflow-y-auto border-r border-input bg-header1/40 p-5">
+          <h1 className="text-xl font-semibold">PLANNING</h1>
+          <p className="mt-4 text-sm text-muted-foreground">Planning menu awaiting reference image.</p>
+        </aside>
+        <div className="min-w-0 flex-1" />
+      </section>}
       <div className={cn("flex min-h-0 flex-1 flex-col", screen !== "vehicle" && "hidden")}>
       {/* Second bar */}
       <div className="flex h-[52px] items-center border-b-2 border-header2 bg-panel">

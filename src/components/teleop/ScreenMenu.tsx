@@ -9,7 +9,7 @@ export type AppScreen = "vehicle" | "c2" | "planning" | "database" | "video";
 /** Screens reachable from the top-bar "Vehicle" menu. Only screens with `ready` can be opened today. */
 export const SCREENS: { id: AppScreen; label: string; ready: boolean }[] = [
   { id: "c2", label: "Command & Control", ready: true },
-  { id: "planning", label: "Planning", ready: false },
+  { id: "planning", label: "Planning", ready: true },
   { id: "database", label: "Database", ready: false },
   { id: "video", label: "Video", ready: false },
 ];

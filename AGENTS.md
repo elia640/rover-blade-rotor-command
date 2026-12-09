@@ -21,6 +21,7 @@
 - Keep quiet mode and the horn in the shared intercom hook (it already owns vehicle PA) and light rules in the browser-safe vehicleSignals module, so quiet mode blocks only the lights (horn and PA stay allowed) from one place and stays testable.
 - Keep running-hour counters (start values, hh:mm:ss formatting) in the browser-safe runHours module and tick them in SystemsCenter's always-mounted trigger, so they keep running while the window is closed and stay testable.
 - Switch screens from the top-bar ScreenMenu: the top bar (clock, intercom, alerts) is shared, only the area below it changes; the vehicle screen stays mounted but hidden so its state survives a visit to another screen.
+- The blue folder selects Planning through the same screen state as ScreenMenu so both entry points retain the shared header and vehicle session.
 - Keep the Command & Control screen (ported from "Command Center Layers") presentation under src/components/c2 and its pure coordinate/layer/sharing rules in src/lib/c2.ts; load Leaflet lazily behind ClientOnly (browser globals break SSR) and keep its viewport in an isolated stacking context; its sample data and sharing choices are session-only demos, not enforced permissions.
 - Draw the on-video driving gauge (under CLICK TO HIDE) through DrivingGauge, fed by the shared vehicle attitude, so its pitch/roll readouts and limit colors match the HUD.
 - The vehicle console's lower-left map reuses the C2 MapView through C2MiniMap (lazy, ClientOnly, fit-to-markers, shrunk markers) so both screens show the same stations and tools.
