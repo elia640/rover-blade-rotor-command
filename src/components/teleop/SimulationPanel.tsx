@@ -1,4 +1,5 @@
-import { RotateCcw, X } from "lucide-react";
+import { Gamepad2, RotateCcw, X } from "lucide-react";
+import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { LIMITS, type ImplementState, type VehicleAttitude } from "./implements";
 import { HealthIcon } from "./HealthIcons";
@@ -11,6 +12,9 @@ import type { Intercom } from "@/components/intercom/useIntercom";
 import type { ClearingTask } from "@/lib/planning";
 
 interface Props {
+  xboxAnchor: RefObject<HTMLButtonElement | null>;
+  xboxOpen: boolean;
+  onXboxToggle: () => void;
   tasks: ClearingTask[];
   activeTaskId: string | null;
   onTaskChange: (id: string) => void;
@@ -34,7 +38,7 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ tasks, activeTaskId, onTaskChange, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -51,6 +55,7 @@ export function SimulationPanel({ tasks, activeTaskId, onTaskChange, state, atti
           <Button variant="ghost" size="icon" className="size-10" aria-label="Close simulation" title="Close simulation" onClick={onClose}><X /></Button>
         </div>
       </div>
+      <Button ref={xboxAnchor} variant="outline" aria-label="Xbox controller" aria-pressed={xboxOpen} onClick={onXboxToggle} className={cn("mb-3 h-11 w-full justify-start border-input", xboxOpen && "bg-info")}><Gamepad2 className="size-6" /> Xbox controller</Button>
       <label className="mb-3 flex flex-col gap-1 text-muted-foreground">Current task
         <select aria-label="Simulation current task" disabled={!tasks.length} value={activeTaskId ?? ""} onChange={(e) => onTaskChange(e.target.value)} className="h-11 w-full rounded-sm border border-input bg-panel px-2 text-sm text-foreground disabled:opacity-50">
           {!tasks.length && <option value="">No ready tasks</option>}

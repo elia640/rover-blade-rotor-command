@@ -235,7 +235,6 @@ function Index() {
         <div className="flex h-full w-11 items-center justify-center bg-header1"><Settings className="h-5 w-5" /></div>
         <ScreenMenu screen={screen} onChange={setScreen} />
         <button type="button" aria-label="Open Planning" aria-pressed={screen === "planning"} onClick={() => setScreen("planning")} className="ml-3 flex h-11 w-11 touch-manipulation items-center justify-center rounded-sm bg-info"><Folder className="h-5 w-5" /></button>
-        <button ref={xboxAnchor} type="button" aria-label="Xbox controller" aria-pressed={xboxOpen} onClick={() => setXboxOpen((o) => !o)} className={cn("ml-3 flex h-11 w-11 items-center justify-center rounded-sm", xboxOpen ? "bg-[var(--active)]" : "bg-header1")}><Gamepad2 className="h-6 w-6" /></button>
         <div className="mx-auto flex h-full items-center bg-[radial-gradient(ellipse_at_center,var(--active)_0%,transparent_70%)] px-14 text-2xl font-bold tabular-nums">
           {clock}
         </div>
@@ -379,7 +378,7 @@ function Index() {
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
-            {simulationOpen ? <SimulationPanel tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
+            {simulationOpen ? <SimulationPanel xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
