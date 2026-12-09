@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus,
+  Expand, Factory, Bug, Video, Play, Pause, Footprints, OctagonX, Grid2x2Plus, Navigation,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -12,6 +12,7 @@ import camera from "@/assets/camera-feed.jpg";
 import { DrivingGauge } from "@/components/teleop/DrivingGauge";
 import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
+import routeClearing from "@/assets/route-clearing.png.asset.json";
 import { TaskBehavior } from "@/components/teleop/TaskBehavior";
 import { updateTaskBehavior, type ClearingTask } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
@@ -312,6 +313,11 @@ function Index() {
                 <span key={i} className={cn("flex size-11 short:size-10 items-center justify-center rounded-sm", i === 0 ? "bg-active" : "bg-panel/80")}><I className="h-6 w-6" /></span>
               ))}
             </div>
+            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-1 bottom-6 z-10 flex gap-1 overflow-x-auto rounded-sm bg-panel/90 p-1">
+              {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={task.name} className={cn("flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-sm border px-2", task.id === activeTaskId ? "border-active bg-gradient-active text-foreground shadow-glow-active" : "border-input text-muted-foreground")}>
+                {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}<span className="text-xs font-bold">{index + 1}</span>
+              </div>)}
+            </div>}
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
           </div>
         </aside>
@@ -367,9 +373,8 @@ function Index() {
           <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
-          {driveMode === "auto" && routesVisible && activeTask && <div data-implement-ui className="absolute bottom-16 right-3 z-10 w-[300px] max-w-[calc(100%-24px)]"><TaskBehavior task={activeTask} tasks={tasks} onSelect={setActiveTaskId} onChange={changeTaskBehavior} /></div>}
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
-            {simulationOpen ? <SimulationPanel state={imp} attitude={attitude}
+            {simulationOpen ? <SimulationPanel tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
@@ -395,7 +400,7 @@ function Index() {
           <RailBtn className="text-[30px] font-black leading-none text-destructive">P</RailBtn>
           <div className="my-1 h-px w-full bg-border" />
           {driveMode === "auto"
-            ? <div data-implement-ui className="w-full">{routesVisible && activeTask ? activeTask.kind === "navigation" ? <AutoControls settings={activeTask.auto ?? DEFAULT_AUTO} onChange={(auto) => changeTaskBehavior({ auto })} /> : <TaskBehavior task={activeTask} tasks={tasks} onSelect={setActiveTaskId} onChange={changeTaskBehavior} compact /> : <AutoControls settings={autoSettings} onChange={setAutoSettings} />}</div>
+            ? <div data-implement-ui className="w-full">{routesVisible && activeTask ? activeTask.kind === "navigation" ? <AutoControls settings={activeTask.auto ?? DEFAULT_AUTO} onChange={(auto) => changeTaskBehavior({ auto })} /> : <TaskBehavior task={activeTask} onChange={changeTaskBehavior} /> : <AutoControls settings={autoSettings} onChange={setAutoSettings} />}</div>
             : <div data-implement-ui className="w-full"><ImplementControl mode={mode} locked={locked} onModeChange={changeMode} onLockChange={(l) => { setLocked(l); if (l) lockImplements(); else setCamControl(false); }} command={command} onCommand={changeCommand} /></div>}
           <div className="mt-auto flex w-full flex-col gap-1">
             {/* More vehicle systems: drops the Riper and observation camera cards */}

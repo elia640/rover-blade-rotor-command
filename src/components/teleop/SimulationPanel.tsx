@@ -8,7 +8,12 @@ import { cn } from "@/lib/utils";
 import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
 import type { Intercom } from "@/components/intercom/useIntercom";
 
+import type { ClearingTask } from "@/lib/planning";
+
 interface Props {
+  tasks: ClearingTask[];
+  activeTaskId: string | null;
+  onTaskChange: (id: string) => void;
   state: ImplementState;
   attitude: VehicleAttitude;
   onImplement: (key: keyof ImplementState, value: number) => void;
@@ -29,7 +34,7 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ tasks, activeTaskId, onTaskChange, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const fields = [
     { key: "bladeHeight" as const, label: "Blade height", unit: "cm", ...LIMITS.bladeHeight },
     { key: "bladeAngle" as const, label: "Blade tilt", unit: "°", ...LIMITS.bladeAngle },
@@ -46,6 +51,12 @@ export function SimulationPanel({ state, attitude, onImplement, onAttitude, onRe
           <Button variant="ghost" size="icon" className="size-10" aria-label="Close simulation" title="Close simulation" onClick={onClose}><X /></Button>
         </div>
       </div>
+      <label className="mb-3 flex flex-col gap-1 text-muted-foreground">Current task
+        <select aria-label="Simulation current task" disabled={!tasks.length} value={activeTaskId ?? ""} onChange={(e) => onTaskChange(e.target.value)} className="h-11 w-full rounded-sm border border-input bg-panel px-2 text-sm text-foreground disabled:opacity-50">
+          {!tasks.length && <option value="">No ready tasks</option>}
+          {tasks.map((task, index) => <option key={task.id} value={task.id}>{index + 1}. {task.name}</option>)}
+        </select>
+      </label>
       <div className="flex flex-col gap-1">
         {fields.map(({ key, label, unit, min, max, step }) => <label key={key} className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">
           <span className="text-muted-foreground">{label}</span><output className="tabular-nums">{state[key] ?? 0}{unit}</output>

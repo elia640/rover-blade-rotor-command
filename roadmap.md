@@ -51,3 +51,6 @@
 - [x] Share active task behaviors with AUTO, allowing navigation edits and clearing blade-height-only edits; verify touch flow.
 
 - [x] Verify task SAVE returns to Phase for more tasks and Phase READY opens Vehicle.
+
+- [x] Remove extra AUTO behavior box and choose the active task in Simulation.
+- [x] Show task-stage icons below the vehicle orthophoto with active highlighting and verify shared rail changes.

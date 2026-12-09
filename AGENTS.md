@@ -35,3 +35,4 @@
 - Navigation planning reuses autoDrive limits and ObstacleIcon without commanding Vehicle; saved task kinds choose route colors and icons, and material arrows derive their side from ordered route geometry in planning.ts.
 
 - Share committed tasks between PlanningPanel, C2MiniMap and TaskBehavior through the index session owner; Phase1 READY returns to Vehicle starting at the first task, and updateTaskBehavior enforces kind-specific AUTO edits without commanding the vehicle.
+- Select the current task in SimulationPanel through the index session owner; render its AUTO behavior only in the existing rail and use the same ID for the orthophoto stage strip, avoiding duplicate operator panels.
