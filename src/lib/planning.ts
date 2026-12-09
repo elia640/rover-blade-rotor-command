@@ -3,6 +3,13 @@ import type { LatLng } from "./c2";
 export type AreaDraft = { points: LatLng[]; drawing: boolean; complete: boolean };
 export const EMPTY_AREA: AreaDraft = { points: [], drawing: false, complete: false };
 export type ClearingDirection = "Right" | "Left";
+export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: ClearingDirection };
+export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): ClearingTask[] {
+  const route = task.route.complete ? task.route : finishRoute(task.route);
+  if (!route.complete) return tasks;
+  const saved = { ...task, route, bladeHeight: clampBladeHeight(task.bladeHeight) };
+  return tasks.some((item) => item.id === task.id) ? tasks.map((item) => item.id === task.id ? saved : item) : [...tasks, saved];
+}
 export function clampBladeHeight(height: number): number {
   return Number.isFinite(height) ? Math.max(-40, Math.min(-10, height)) : -10;
 }

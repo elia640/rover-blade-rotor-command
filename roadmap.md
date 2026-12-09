@@ -43,3 +43,5 @@
 - [x] Keep AO in the current session, including screen switches, not after reload (user confirmed).
 - [x] Add Route clearing task menu, open-route drawing and session save.
 - [x] Add blade depth -40..-10 cm and right/left clearing direction; test rules and touch flow.
+- [x] SAVE returns to Phase1 and lists actual saved tasks below Timeline with clearing icons and details.
+- [x] Verify multiple-task counts, task updates and touch presentation.

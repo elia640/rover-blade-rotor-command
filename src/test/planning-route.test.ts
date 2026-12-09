@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addAreaPoint, EMPTY_AREA, finishRoute, clampBladeHeight } from "@/lib/planning";
+import { addAreaPoint, EMPTY_AREA, finishRoute, clampBladeHeight, saveClearingTask, type ClearingTask } from "@/lib/planning";
 
 describe("Route clearing rules", () => {
   it("saves an open route with two distinct points without closing it", () => {
@@ -16,5 +16,16 @@ describe("Route clearing rules", () => {
     expect(clampBladeHeight(-50)).toBe(-40);
     expect(clampBladeHeight(0)).toBe(-10);
     expect(clampBladeHeight(-25)).toBe(-25);
+  });
+  it("counts only saved tasks and updates an existing task without duplication", () => {
+    const task: ClearingTask = { id: "one", name: "Route one", route: { points: [{ lat: 32, lng: 34 }, { lat: 32, lng: 35 }], drawing: true, complete: false }, bladeHeight: -25, direction: "Left" };
+    expect(saveClearingTask([], { ...task, route: EMPTY_AREA })).toHaveLength(0);
+    const first = saveClearingTask([], task);
+    const second = saveClearingTask(first, { ...task, id: "two", name: "Route two", direction: "Right" });
+    expect(second).toHaveLength(2);
+    const updated = saveClearingTask(second, { ...task, bladeHeight: -30 });
+    expect(updated).toHaveLength(2);
+    expect(updated[0]?.bladeHeight).toBe(-30);
+    expect(updated[1]?.direction).toBe("Right");
   });
 });

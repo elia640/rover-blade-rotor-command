@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { addAreaPoint, EMPTY_AREA, finishArea, finishRoute, clampBladeHeight, type ClearingDirection } from "@/lib/planning";
+import { addAreaPoint, EMPTY_AREA, finishArea, finishRoute, clampBladeHeight, saveClearingTask, type ClearingTask, type ClearingDirection } from "@/lib/planning";
 import { PlanningPhase } from "./PlanningPhase";
 import { PlanningRouteTask } from "./PlanningRouteTask";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, CirclePlus } from "lucide-react";
@@ -21,6 +21,22 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
   const [routeName, setRouteName] = useState("Route clearing1");
   const [bladeHeight, setBladeHeight] = useState(-10);
   const [direction, setDirection] = useState<ClearingDirection>("Right");
+  const [tasks, setTasks] = useState<ClearingTask[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const startTask = () => {
+    setEditingId(null); setRoute(EMPTY_AREA); setRouteName(`Route clearing${tasks.length + 1}`);
+    setBladeHeight(-10); setDirection("Right"); setRouteTask(true); setMessage("");
+  };
+  const editTask = (task: ClearingTask) => {
+    setEditingId(task.id); setRoute(task.route); setRouteName(task.name);
+    setBladeHeight(task.bladeHeight); setDirection(task.direction); setRouteTask(true); setMessage("");
+  };
+  const saveTask = () => {
+    const saved = route.complete ? route : finishRoute(route);
+    if (!saved.complete) { setMessage("Add at least 2 distinct way points before saving the task."); return; }
+    setTasks((s) => saveClearingTask(s, { id: editingId ?? crypto.randomUUID(), name: routeName.trim() || "Route clearing", route: saved, bladeHeight, direction }));
+    setRoute(EMPTY_AREA); setEditingId(null); setRouteTask(false); setPhase(true); setMessage("Task saved for this session.");
+  };
   const saveRoute = () => {
     const saved = route.complete ? route : finishRoute(route);
     if (!saved.complete) { setMessage("Add at least 2 distinct way points before saving the route."); return; }
@@ -34,7 +50,7 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
   return <section aria-label="Planning screen" className="flex min-h-0 flex-1 bg-map-grid">
     <div className="relative flex min-h-0 shrink-0" style={{ width: collapsed ? 0 : "min(400px, 75vw / var(--ui-zoom, 1))" }}>
       <aside aria-label="Planning menu" className={`w-full overflow-y-auto bg-panel ${collapsed ? "hidden" : ""}`}>
-        {routeTask ? <PlanningRouteTask route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => ({ ...s, drawing: true, complete: false })); setMessage("Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveRoute} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase name={name} onBack={() => setPhase(false)} onRouteClearing={() => { setRouteTask(true); setMessage(""); }} /> : <>
+        {routeTask ? <PlanningRouteTask route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => ({ ...s, drawing: true, complete: false })); setMessage("Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase name={name} onBack={() => setPhase(false)} onRouteClearing={startTask} tasks={tasks} onEditTask={editTask} /> : <>
         <header className="flex h-[68px] items-center gap-3 bg-header1 px-3">
           <button type="button" aria-label="Back to Vehicle" onClick={onBack} className="flex size-11 shrink-0 touch-manipulation items-center justify-center"><ChevronLeft className="size-7" /></button>
           <h1 className="text-xl font-medium">New Operation</h1>
@@ -57,7 +73,7 @@ export function PlanningPanel({ onBack }: { onBack: () => void }) {
       <button type="button" aria-label={collapsed ? "Expand Planning menu" : "Collapse Planning menu"} onClick={() => setCollapsed(!collapsed)} className="absolute left-full top-[260px] z-10 flex h-[68px] w-11 touch-manipulation items-center justify-center rounded-r-3xl bg-panel text-muted-foreground">{collapsed ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}</button>
     </div>
     <div className="relative isolate min-w-0 flex-1">
-      <ClientOnly fallback={<div className="absolute inset-0 bg-map-grid" />}><Suspense fallback={<div className="absolute inset-0 bg-map-grid" />}><PlanningMap area={area} name={name} route={route} routeName={routeName} onRoutePoint={(point) => setRoute((s) => addAreaPoint(s, point))} onRouteFinish={saveRoute} onPoint={(point) => setArea((s) => addAreaPoint(s, point))} onFinish={finish} /></Suspense></ClientOnly>
+      <ClientOnly fallback={<div className="absolute inset-0 bg-map-grid" />}><Suspense fallback={<div className="absolute inset-0 bg-map-grid" />}><PlanningMap area={area} name={name} route={route} routeName={routeName} savedTasks={tasks.filter((task) => !routeTask || task.id !== editingId)} onRoutePoint={(point) => setRoute((s) => addAreaPoint(s, point))} onRouteFinish={saveRoute} onPoint={(point) => setArea((s) => addAreaPoint(s, point))} onFinish={finish} /></Suspense></ClientOnly>
       {message && <p role="status" className="pointer-events-none absolute left-14 top-4 z-[500] max-w-[calc(100%-100px)] rounded-sm bg-panel/90 px-4 py-3 text-sm">{message}</p>}
     </div>
   </section>;

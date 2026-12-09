@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "@/lib/c2";
-import type { AreaDraft } from "@/lib/planning";
+import type { AreaDraft, ClearingTask } from "@/lib/planning";
 
-export default function PlanningMap(props: { area: AreaDraft; name: string; route: AreaDraft; routeName: string; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
+export default function PlanningMap(props: { area: AreaDraft; name: string; route: AreaDraft; routeName: string; savedTasks: ClearingTask[]; onRoutePoint: (point: LatLng) => void; onRouteFinish: () => void; onPoint: (point: LatLng) => void; onFinish: () => void }) {
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const current = useRef(props);
@@ -72,5 +72,17 @@ export default function PlanningMap(props: { area: AreaDraft; name: string; rout
     });
     return () => { group.remove(); };
   }, [props.route, props.routeName]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const group = L.layerGroup().addTo(map);
+    props.savedTasks.forEach((task) => {
+      const pts = task.route.points.map((p) => [p.lat, p.lng] as [number, number]);
+      L.polyline(pts, { color: "var(--foreground)", weight: 12, opacity: 0.35, interactive: false }).addTo(group);
+      L.polyline(pts, { color: "var(--foreground)", weight: 3, interactive: false }).bindTooltip(task.name, { permanent: true, direction: "top" }).addTo(group);
+      pts.forEach((point) => L.circleMarker(point, { radius: 7, color: "var(--destructive)", fillColor: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));
+    });
+    return () => { group.remove(); };
+  }, [props.savedTasks]);
   return <div ref={el} data-testid="planning-map" aria-label="Planning orthophoto" className={`absolute inset-0 overflow-hidden [&_.leaflet-tile]:!max-w-none ${props.area.drawing || props.route.drawing ? "cursor-crosshair" : ""}`} />;
 }
