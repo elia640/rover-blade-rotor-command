@@ -2,6 +2,15 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { UI_ZOOM_CLASS } from "./uiScale";
+import routeClearing from "@/assets/route-clearing.png.asset.json";
+import beltBreach from "@/assets/belt-breach.png.asset.json";
+import beltConstruction from "@/assets/belt-construction.png.asset.json";
+
+const ENGINEERING_OPTIONS = [
+  { label: "Route clearing", icon: routeClearing.url },
+  { label: "BELT BREACH", icon: beltBreach.url },
+  { label: "BELT CONSTRUCTION", icon: beltConstruction.url },
+];
 
 export function PlanningPhase({ name, onBack }: { name: string; onBack: () => void }) {
   const [open, setOpen] = useState<string[]>(["Tasks"]);
@@ -21,7 +30,7 @@ export function PlanningPhase({ name, onBack }: { name: string; onBack: () => vo
           {tab === "ENGINEERING" ? <Popover open={engineeringOpen} onOpenChange={setEngineeringOpen}>
             <PopoverTrigger asChild><button type="button" aria-label="Add engineering task" className="flex size-11 touch-manipulation items-center justify-center rounded-full bg-info focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-6" /></button></PopoverTrigger>
             <PopoverContent side="right" align="start" sideOffset={12} collisionPadding={12} aria-label="Engineering task options" className={`${UI_ZOOM_CLASS} w-60 border-input bg-panel p-2 text-foreground`}>
-              <div className="flex flex-col">{["Route clearing", "BELT BREACH", "BELT CONSTRUCTION"].map((option) => <div key={option} className="flex min-h-12 items-center rounded-sm px-3 text-sm">{option}</div>)}</div>
+              <div className="flex flex-col">{ENGINEERING_OPTIONS.map((option) => <div key={option.label} className="flex min-h-12 items-center gap-3 rounded-sm px-3 text-sm"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></div>)}</div>
             </PopoverContent>
           </Popover> : <span title="Task creation is not connected" className="flex size-11 items-center justify-center rounded-full bg-info"><Plus className="size-6" /></span>}
         </div>
