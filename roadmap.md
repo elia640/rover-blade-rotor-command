@@ -38,4 +38,4 @@
 - [x] Add independent TO/AUTO Xbox command profiles, preserve saved assignments, and verify mode switching.
 - [x] AUTO rail: footsteps button, controls 1/2/3, ABORT; Riper/POP cameras moved to a top-bar "vehicle systems" dropdown.
 - [x] Open Planning from the top-left blue folder while preserving the shared top bar and vehicle state.
-- [ ] Reproduce the supplied Planning reference as a left menu (waiting for the user to attach the reference image).
+- [x] Reproduce the supplied Planning reference as a left menu with editable draft fields, collapsible sections and a side handle.
