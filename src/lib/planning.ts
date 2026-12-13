@@ -10,12 +10,18 @@ export const MATERIAL_DIRECTION_LABELS: Record<MaterialDirection, string> = { Le
 export const BLADE_HEIGHTS = [-10, -20, -30, -40] as const;
 export type TaskKind = "clearing" | "navigation" | "breach" | "construction";
 export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: MaterialDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings; construction?: ConstructionSettings; completedStrips?: number; progressPercent?: number };
+export const TASK_COMBINATION_WARNING = "Only Navigation and Route clearing can be combined. Belt breach and Belt construction must be planned as standalone tasks.";
+export function canCombineTask(tasks: ClearingTask[], kind: TaskKind, editingId?: string | null): boolean {
+  const others = tasks.filter((task) => task.id !== editingId);
+  return !others.length || ((kind === "navigation" || kind === "clearing") && others.every((task) => !task.kind || task.kind === "navigation" || task.kind === "clearing"));
+}
 export function materialArrowAngle(a: LatLng, b: LatLng, direction: ClearingDirection): number {
   const east = (b.lng - a.lng) * Math.cos(a.lat * Math.PI / 180);
   const north = b.lat - a.lat;
   return Math.atan2(east, north) * 180 / Math.PI + (direction === "Right" ? 90 : -90);
 }
 export function saveClearingTask(tasks: ClearingTask[], task: ClearingTask): ClearingTask[] {
+  if (!canCombineTask(tasks, task.kind ?? "clearing", task.id)) return tasks;
   if (tasks.some((item) => item.id === task.id && item.kind === "construction")) return tasks;
   const route = task.route.complete ? task.route : finishRoute(task.route);
   if (!route.complete || (task.kind === "breach" && (route.points.length !== 2 || !breachGeometry(route.points, task.breach ?? DEFAULT_BREACH)))) return tasks;
@@ -63,6 +69,13 @@ export function taskPercent(task: ClearingTask): number {
 export function setTaskPercent(task: ClearingTask, percent: number): ClearingTask {
   if (task.kind !== "breach" || !Number.isFinite(percent)) return task;
   return { ...task, progressPercent: Math.max(0, Math.min(100, Math.round(percent))) };
+}
+export function isTaskCompleted(task: ClearingTask): boolean {
+  if (task.kind === "construction") { const p = constructionProgress(task); return p.total > 0 && p.completed === p.total; }
+  return Number.isFinite(task.progressPercent) && (task.progressPercent ?? 0) >= 100;
+}
+export function setRouteTaskCompleted(task: ClearingTask, completed: boolean): ClearingTask {
+  return task.kind === "navigation" || !task.kind || task.kind === "clearing" ? { ...task, progressPercent: completed ? 100 : 0 } : task;
 }
 
 export type BreachSettings = { height: string; direction: ClearingDirection; before: number; after: number };

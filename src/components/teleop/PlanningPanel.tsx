@@ -6,6 +6,7 @@ import { PlanningRouteTask } from "./PlanningRouteTask";
 import { DEFAULT_AUTO } from "./autoDrive";
 import type { TaskKind } from "@/lib/planning";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, CirclePlus } from "lucide-react";
+import { canCombineTask, TASK_COMBINATION_WARNING } from "@/lib/planning";
 const PlanningMap = lazy(() => import("./PlanningMap"));
 
 /** Reference-based operation draft; no operation is submitted or persisted here. */
@@ -18,6 +19,7 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
   const [phase, setPhase] = useState(false);
   const [name, setName] = useState("operation18");
   const [message, setMessage] = useState("");
+  const [combinationWarning, setCombinationWarning] = useState(false);
   const [routeTask, setRouteTask] = useState(false);
   const [route, setRoute] = useState(EMPTY_AREA);
   const [routeName, setRouteName] = useState("Route clearing1");
@@ -32,17 +34,22 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
   const [construction, setConstruction] = useState(DEFAULT_CONSTRUCTION);
   const [breach, setBreach] = useState(DEFAULT_BREACH);
   const startTask = (taskKind: TaskKind = "clearing") => {
+    if (!canCombineTask(tasks, taskKind)) { setMessage(""); setCombinationWarning(true); return; }
+    setCombinationWarning(false);
     setConstruction(DEFAULT_CONSTRUCTION); setKind(taskKind); setAuto(DEFAULT_AUTO); setBreach(DEFAULT_BREACH);
     setEditingId(null); setRoute(taskKind === "construction" ? { ...EMPTY_AREA, drawing: true } : EMPTY_AREA); setRouteName(`${taskKind === "construction" ? "Belt construction" : taskKind === "navigation" ? "Navigation" : taskKind === "breach" ? "Belt breach" : "Route clearing"}${tasks.length + 1}`);
     setBladeHeight(-10); setDirection("Right"); setRouteTask(true); setMessage("");
   };
   const editTask = (task: ClearingTask) => {
+    setCombinationWarning(false);
     if (task.kind === "construction") { setMessage("Saved construction work areas are locked."); return; }
     setKind(task.kind ?? "clearing"); setAuto(task.auto ?? DEFAULT_AUTO); setBreach(task.breach ?? DEFAULT_BREACH);
     setEditingId(task.id); setRoute(task.route); setRouteName(task.name);
     setBladeHeight(task.bladeHeight); setDirection(task.direction); setRouteTask(true); setMessage("");
   };
   const saveTask = () => {
+    if (!canCombineTask(tasks, kind, editingId)) { setMessage(""); setCombinationWarning(true); return; }
+    setCombinationWarning(false);
     const saved = route.complete ? route : finishRoute(route);
     if (!saved.complete) { setMessage("Add at least 2 distinct way points before saving the task."); return; }
     const id = editingId ?? crypto.randomUUID();
@@ -87,6 +94,7 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
     <div className="relative isolate min-w-0 flex-1">
       <ClientOnly fallback={<div className="absolute inset-0 bg-map-grid" />}><Suspense fallback={<div className="absolute inset-0 bg-map-grid" />}><PlanningMap construction={construction} onRouteMove={setRoute} breach={breach} area={area} name={name} route={route} routeName={routeName} kind={kind} direction={direction} savedTasks={tasks.filter((task) => !routeTask || task.id !== editingId)} onRoutePoint={(point) => setRoute((s) => kind === "construction" ? fitConstructionRoute(addBreachPoint(s, point), construction) : kind === "breach" ? addBreachPoint(s, point) : addAreaPoint(s, point))} onRouteFinish={saveRoute} onPoint={(point) => setArea((s) => addAreaPoint(s, point))} onFinish={finish} /></Suspense></ClientOnly>
       {message && <p role="status" className="pointer-events-none absolute left-14 top-4 z-[500] max-w-[calc(100%-100px)] rounded-sm bg-panel/90 px-4 py-3 text-sm">{message}</p>}
+      {combinationWarning && <div role="alert" className="absolute left-14 top-4 z-[500] max-w-[calc(100%-100px)] rounded-sm border border-destructive bg-panel px-4 py-3 text-sm shadow-lg"><p>{TASK_COMBINATION_WARNING}</p><button type="button" onClick={() => setCombinationWarning(false)} className="mt-2 min-h-11 rounded-sm border border-input px-4">Dismiss</button></div>}
     </div>
   </section>;
 }

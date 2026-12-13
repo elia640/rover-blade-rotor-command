@@ -78,3 +78,6 @@
 - [x] Test construction rules and SAVE/READY flow at 2160×1440; all 152 tests pass, including construction locking and progress.
 
 - [x] Point construction arrows toward the thick belt edge in both directions and replace menu rotation with a draft-only orthophoto handle; verified drag, SAVE lock and Vehicle at 2160×1440.
+
+- [x] Restrict task combinations to navigation/clearing; warn and preserve tasks for incompatible additions. Verified all ordering combinations and touch flow.
+- [x] Show completed-task feedback in the stage strip, independently of the selected task, and verify simulation completion. Green checkmark and separate active highlight verified at 2160×1440; all 178 tests pass.

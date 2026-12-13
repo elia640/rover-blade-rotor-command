@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { IntercomSimulation } from "@/components/intercom/IntercomSimulation";
 import type { Intercom } from "@/components/intercom/useIntercom";
 
-import { constructionProgress, taskPercent, type ClearingTask } from "@/lib/planning";
+import { constructionProgress, isTaskCompleted, taskPercent, type ClearingTask } from "@/lib/planning";
 
 interface Props {
   xboxAnchor: RefObject<HTMLButtonElement | null>;
@@ -20,6 +20,7 @@ interface Props {
   onTaskChange: (id: string) => void;
   onConstructionProgress: (completed: number) => void;
   onBreachPercent: (percent: number) => void;
+  onTaskCompleted: (completed: boolean) => void;
   state: ImplementState;
   attitude: VehicleAttitude;
   onImplement: (key: keyof ImplementState, value: number) => void;
@@ -40,7 +41,7 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, onBreachPercent, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, onBreachPercent, onTaskCompleted, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const activeTask = tasks.find((task) => task.id === activeTaskId);
   const progress = activeTask ? constructionProgress(activeTask) : null;
   const fields = [
@@ -66,6 +67,7 @@ export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, act
           {tasks.map((task, index) => <option key={task.id} value={task.id}>{index + 1}. {task.name}</option>)}
         </select>
       </label>
+      {activeTask && activeTask.kind !== "breach" && activeTask.kind !== "construction" && <div className="mb-3 border-y border-input py-2"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" aria-label="Simulate task completed" checked={isTaskCompleted(activeTask)} onChange={(e) => onTaskCompleted(e.target.checked)} className="size-5 accent-success" />Task completed</label><p className="text-muted-foreground">Simulation only — no vehicle command.</p></div>}
       {activeTask?.kind === "breach" && <div className="mb-3 space-y-2 border-y border-input py-2">
         <label className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1"><span>Breach execution</span><output className="tabular-nums">{taskPercent(activeTask)}%</output>
           <input type="range" aria-label="Breach execution percent" min={0} max={100} step={1} value={taskPercent(activeTask)} onChange={(e) => onBreachPercent(Number(e.target.value))} className="col-span-2 h-11 w-full touch-pan-y accent-active" /></label>
