@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Settings, ChevronUp, Folder, Bell, MapPin, Monitor, Wifi, Moon,
   Gamepad2, Sun, ChevronRight, ChevronLeft, Layers, ZoomIn, ZoomOut, Compass, Focus, LocateFixed, Hand,
-  Expand, Factory, Bug, Video, Play, Pause, Footprints, Square, Grid2x2Plus, Navigation, ArrowRight, Check,
+  Expand, Factory, Bug, Video, Play, Pause, Footprints, Square, Grid2x2Plus, Navigation, ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -317,13 +317,13 @@ function Index() {
             </div>
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
             {routesVisible && activeTask?.kind === "construction" && <div aria-label="Construction strip legend" className="pointer-events-none absolute bottom-16 left-2 z-10 flex gap-3 rounded-sm bg-panel/85 px-2 py-1 text-[10px]"><span className="flex items-center gap-1"><span className="h-3 w-5 border border-success bg-success/60" />Completed</span><span className="flex items-center gap-1"><span className="h-3 w-5 border border-dashed border-[var(--route-clearing)]" />Remaining</span></div>}
-            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1 overflow-x-auto border-t border-input/40 bg-panel/50 px-2 py-1 backdrop-blur-sm" style={{ direction: "ltr" }}>
+            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-2 bottom-2 z-10 flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-md border border-foreground/10 bg-panel/30 px-1.5 py-1 shadow-[0_2px_10px_oklch(0_0_0/0.35)] backdrop-blur-[3px]" style={{ direction: "ltr" }}>
               {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}${isTaskCompleted(task) ? " — Completed" : ""}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={`${task.name}${isTaskCompleted(task) ? " — Completed" : ""}`} className="flex shrink-0 items-center gap-1">
-                <div className={cn("relative flex size-11 items-center justify-center rounded-sm border", isTaskCompleted(task) ? "border-success bg-success/25 text-success" : task.id === activeTaskId ? "border-active/80 bg-active/35 text-foreground shadow-glow-active" : "border-input/40 bg-panel/25 text-muted-foreground", isTaskCompleted(task) && task.id === activeTaskId && "ring-2 ring-active")}>
+                <div className={cn("relative flex size-11 items-center justify-center rounded-sm border", task.id === activeTaskId ? "border-active/80 bg-active/30 text-foreground shadow-glow-active" : "border-foreground/15 bg-panel/20 text-foreground/80")}>
                   {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={task.kind === "construction" ? beltConstruction.url : task.kind === "breach" ? beltBreach.url : routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
-                  {isTaskCompleted(task) && <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-success text-panel"><Check aria-hidden="true" className="size-4" /></span>}
+                  <span aria-hidden="true" className={cn("absolute -left-1 -top-1 flex size-4 items-center justify-center rounded-full border text-[10px] font-bold leading-none tabular-nums", isTaskCompleted(task) ? "border-success bg-success text-panel" : "border-foreground/30 bg-panel/80 text-foreground")}>{index + 1}</span>
                 </div>
-                {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />}
+                {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground/50" />}
               </div>)}
             </div>}
             </div>
