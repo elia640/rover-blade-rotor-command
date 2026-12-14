@@ -5,7 +5,8 @@ import { PlanningPhase } from "./PlanningPhase";
 import { PlanningRouteTask } from "./PlanningRouteTask";
 import { DEFAULT_AUTO } from "./autoDrive";
 import type { TaskKind } from "@/lib/planning";
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, CirclePlus } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, CirclePlus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { canCombineTask, TASK_COMBINATION_WARNING } from "@/lib/planning";
 const PlanningMap = lazy(() => import("./PlanningMap"));
 
@@ -95,6 +96,15 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
       <ClientOnly fallback={<div className="absolute inset-0 bg-map-grid" />}><Suspense fallback={<div className="absolute inset-0 bg-map-grid" />}><PlanningMap construction={construction} onRouteMove={setRoute} breach={breach} area={area} name={name} route={route} routeName={routeName} kind={kind} direction={direction} savedTasks={tasks.filter((task) => !routeTask || task.id !== editingId)} onRoutePoint={(point) => setRoute((s) => kind === "construction" ? fitConstructionRoute(addBreachPoint(s, point), construction) : kind === "breach" ? addBreachPoint(s, point) : addAreaPoint(s, point))} onRouteFinish={saveRoute} onPoint={(point) => setArea((s) => addAreaPoint(s, point))} onFinish={finish} /></Suspense></ClientOnly>
       {message && <p role="status" className="pointer-events-none absolute left-14 top-4 z-[500] max-w-[calc(100%-100px)] rounded-sm bg-panel/90 px-4 py-3 text-sm">{message}</p>}
     </div>
-    {combinationWarning && <div className="pointer-events-none fixed inset-0 z-[1000] flex items-center justify-center p-4"><div role="alert" className="pointer-events-auto w-full max-w-lg rounded-sm border border-destructive bg-panel px-4 py-3 text-sm shadow-lg"><p>{TASK_COMBINATION_WARNING}</p><button type="button" onClick={() => setCombinationWarning(false)} className="mt-2 min-h-11 rounded-sm border border-input px-4">Dismiss</button></div></div>}
+    {combinationWarning && <div className="pointer-events-none fixed inset-0 z-[1000] flex items-center justify-center p-4">
+      <div role="alert" className="pointer-events-auto flex w-full max-w-lg items-start gap-2 rounded-sm border border-current bg-panel/90 px-4 py-3 text-sm leading-snug text-warning">
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <b>Task combination not allowed</b>
+          <p className="mt-1 text-xs text-muted-foreground">{TASK_COMBINATION_WARNING}</p>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setCombinationWarning(false)} className="mt-2 min-h-11 min-w-11 rounded-sm">Dismiss</Button>
+        </div>
+      </div>
+    </div>}
   </section>;
 }

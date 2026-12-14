@@ -5,3 +5,4 @@
 - Construction arrows point toward the belt edge; expose draft rotation with an orthophoto handle only, committing its center-preserving transform on drag end so saved geometry remains locked.
 - Draw orthophoto rotate/move handles through teleop/mapHandles.ts and material-direction icons through clearingIcons.tsx so both map hosts and the AUTO rail share one look.
 - Keep task compatibility and completion predicates in browser-safe planning.ts; guard both task entry and upsert, and derive stage completion from recorded progress rather than selection order so rejected additions and completed feedback stay consistent.
+- Style centered planning warnings with the NADAV&IZHAKI/intercom alert pattern (panel/90, severity-colored outline and icon, bold heading, muted explanation, ghost action) so operator alerts share one visual language.

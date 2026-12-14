@@ -81,3 +81,4 @@
 
 - [x] Restrict task combinations to navigation/clearing; warn and preserve tasks for incompatible additions. Verified all ordering combinations and touch flow.
 - [x] Show completed-task feedback in the stage strip, independently of the selected task, and verify simulation completion. Green checkmark and separate active highlight verified at 2160×1440; all 178 tests pass.
+- [x] Match the centered combination warning to NADAV&IZHAKI alerts; verify breach/construction warnings and dismissal at 2160×1440 and 1280×1800.
