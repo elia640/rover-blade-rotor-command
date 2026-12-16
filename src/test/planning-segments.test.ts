@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTaskCompleted, segmentStatuses, setRouteTaskCompleted, setSegmentStatus, type ClearingTask } from "@/lib/planning";
+import { isTaskCompleted, segmentStatuses, setRouteTaskCompleted, setSegmentStatus, stageFlow, type ClearingTask } from "@/lib/planning";
 
 const points = [{ lat: 32, lng: 34 }, { lat: 32, lng: 34.001 }, { lat: 32.001, lng: 34.001 }, { lat: 32.001, lng: 34.002 }];
 const task: ClearingTask = { id: "c", name: "Clearing", kind: "clearing", route: { points, complete: true, drawing: false }, bladeHeight: -10, direction: "Left" };
@@ -23,10 +23,29 @@ describe("Clearing segment results", () => {
     expect(segmentStatuses(done)).toEqual(["done", "done", "done"]);
     expect(segmentStatuses(setRouteTaskCompleted(done, false))).toEqual(["pending", "pending", "pending"]);
   });
-  it("ignores out-of-range segments and non-clearing tasks", () => {
+  it("ignores out-of-range segments and tasks without a route", () => {
     expect(setSegmentStatus(task, 3, "done")).toBe(task);
+    const breach: ClearingTask = { ...task, kind: "breach" };
+    expect(setSegmentStatus(breach, 0, "done")).toBe(breach);
+    expect(segmentStatuses(breach)).toEqual([]);
+  });
+  it("records navigation segments the same way", () => {
     const nav: ClearingTask = { ...task, kind: "navigation" };
-    expect(setSegmentStatus(nav, 0, "done")).toBe(nav);
-    expect(segmentStatuses(nav)).toEqual([]);
+    expect(segmentStatuses(setSegmentStatus(nav, 0, "done"))).toEqual(["done", "pending", "pending"]);
+    expect(segmentStatuses(setRouteTaskCompleted(nav, true))).toEqual(["done", "done", "done"]);
+  });
+});
+
+describe("Stage strip indications", () => {
+  const a: ClearingTask = { ...task, id: "a", kind: "navigation" }, b: ClearingTask = { ...task, id: "b" }, c: ClearingTask = { ...task, id: "c2", kind: "navigation" };
+  const doneA = setRouteTaskCompleted(a, true);
+  it("shows the stage in progress and the future stages", () => {
+    expect(stageFlow([a, b, c], "a")).toEqual({ stages: ["active", "upcoming", "upcoming"], links: ["upcoming", "upcoming"] });
+  });
+  it("turns the arrow blue while the vehicle is between a finished stage and the next", () => {
+    expect(stageFlow([doneA, b, c], "a")).toEqual({ stages: ["done", "upcoming", "upcoming"], links: ["active", "upcoming"] });
+  });
+  it("turns the arrow green once the vehicle has moved on to the next stage", () => {
+    expect(stageFlow([doneA, b, c], "b")).toEqual({ stages: ["done", "active", "upcoming"], links: ["done", "upcoming"] });
   });
 });

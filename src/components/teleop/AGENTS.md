@@ -7,3 +7,5 @@
 - Keep task compatibility and completion predicates in browser-safe planning.ts; guard both task entry and upsert, and derive stage completion from recorded progress rather than selection order so rejected additions and completed feedback stay consistent.
 - Style centered planning warnings with the NADAV&IZHAKI/intercom alert pattern (panel/90, severity-colored outline and icon, bold heading, muted explanation, ghost action) so operator alerts share one visual language.
 - Keep clearing blade-height names and per-segment results (pending/done/unknown) in browser-safe planning.ts and draw them through clearingSegments.ts in both map hosts, so labels and segment colors agree between Planning, Vehicle and Simulation.
+
+- Derive stage-strip states (done/active/upcoming stages and the arrows between them) in browser-safe planning.ts via stageFlow and render them in the vehicle status bar, whose left cell reuses the left-column width constant, so the strip stays under the video and the indications stay testable.

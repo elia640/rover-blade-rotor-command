@@ -16,7 +16,7 @@ import beltConstruction from "@/assets/belt-construction.png.asset.json";
 import beltBreach from "@/assets/belt-breach.png.asset.json";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
 import { TaskBehavior } from "@/components/teleop/TaskBehavior";
-import { isTaskCompleted, setRouteTaskCompleted, setSegmentStatus, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask } from "@/lib/planning";
+import { stageFlow, setRouteTaskCompleted, setSegmentStatus, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask, type StageState } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -60,6 +60,21 @@ export const Route = createFileRoute("/")({
   }),
   component: IndexGate,
 });
+
+/** Shared by the left column and the status-bar cell under it, so the coordinates stay under the map. */
+const LEFT_COLUMN_WIDTH = "w-[clamp(260px,calc((100dvh/var(--ui-zoom,1)-130px)/2),calc(36vw/var(--ui-zoom,1)))]";
+const STAGE_TILE: Record<StageState, string> = {
+  done: "border-success bg-success/15 text-foreground",
+  active: "border-active bg-active/30 text-foreground shadow-glow-active",
+  upcoming: "border-foreground/15 bg-panel/40 text-foreground/60",
+};
+const STAGE_NUMBER: Record<StageState, string> = {
+  done: "border-success bg-success text-panel",
+  active: "border-active bg-active text-foreground",
+  upcoming: "border-foreground/30 bg-panel text-foreground/70",
+};
+const STAGE_LINK: Record<StageState, string> = { done: "text-success", active: "text-active", upcoming: "text-foreground/40" };
+const STAGE_LABEL: Record<StageState, string> = { done: "Completed", active: "In progress", upcoming: "Upcoming" };
 
 function useClock() {
   const [t, setT] = useState("--:--:--");
@@ -174,6 +189,9 @@ function Index() {
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [routesVisible, setRoutesVisible] = useState(false);
   const activeTask = tasks.find((task) => task.id === activeTaskId);
+  const [stagesOpen, setStagesOpen] = useState(false);
+  const showStages = routesVisible && tasks.length > 0;
+  const flow = stageFlow(tasks, activeTaskId);
   const changeTaskBehavior = (change: { auto?: AutoSettings; bladeHeight?: number; direction?: MaterialDirection }) => {
     setTasks((items) => items.map((task) => task.id === activeTaskId ? updateTaskBehavior(task, change) : task));
   };
@@ -283,7 +301,7 @@ function Index() {
       <div className="flex min-h-0 flex-1">
         {/* Left column */}
         {/* Map on top is a perfect square; the satellite view below takes the rest — equal squares when the width allows (half the column height). */}
-        <aside className="flex w-[clamp(260px,calc((100dvh/var(--ui-zoom,1)-130px)/2),calc(36vw/var(--ui-zoom,1)))] shrink-0 flex-col border-r-2 border-header2">
+        <aside className={cn("flex shrink-0 flex-col border-r-2 border-header2", LEFT_COLUMN_WIDTH)}>
           <div
             className="relative aspect-square w-full shrink-0 bg-map-grid"
             style={{
@@ -317,15 +335,6 @@ function Index() {
             </div>
             <span className="absolute right-0 top-10 z-10 flex h-20 w-10 items-center justify-center rounded-l-full bg-panel"><ChevronLeft className="h-4 w-4" /></span>
             {routesVisible && activeTask?.kind === "construction" && <div aria-label="Construction strip legend" className="pointer-events-none absolute bottom-16 left-2 z-10 flex gap-3 rounded-sm bg-panel/85 px-2 py-1 text-[10px]"><span className="flex items-center gap-1"><span className="h-3 w-5 border border-success bg-success/60" />Completed</span><span className="flex items-center gap-1"><span className="h-3 w-5 border border-dashed border-[var(--route-clearing)]" />Remaining</span></div>}
-            {routesVisible && tasks.length > 0 && <div role="list" aria-label="Task stages" className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1 overflow-x-auto border-t border-foreground/10 bg-panel/50 px-2 py-1 backdrop-blur-[3px]" style={{ direction: "ltr" }}>
-              {tasks.map((task, index) => <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name}${isTaskCompleted(task) ? " — Completed" : ""}`} aria-current={task.id === activeTaskId ? "step" : undefined} title={`${task.name}${isTaskCompleted(task) ? " — Completed" : ""}`} className="flex shrink-0 items-center gap-1">
-                <div className={cn("relative flex size-11 items-center justify-center rounded-sm border", isTaskCompleted(task) ? "border-success bg-success/15 text-foreground" : task.id === activeTaskId ? "border-active/80 bg-active/30 text-foreground shadow-glow-active" : "border-foreground/15 bg-panel/20 text-foreground/80", isTaskCompleted(task) && task.id === activeTaskId && "ring-2 ring-active")}>
-                  {task.kind === "navigation" ? <Navigation className="size-6" /> : <img src={task.kind === "construction" ? beltConstruction.url : task.kind === "breach" ? beltBreach.url : routeClearing.url} alt="" width={24} height={24} className="size-6 object-contain" />}
-                  <span aria-hidden="true" className={cn("absolute -left-1 -top-1 flex size-4 items-center justify-center rounded-full border text-[10px] font-bold leading-none tabular-nums", isTaskCompleted(task) ? "border-success bg-success text-panel" : "border-foreground/30 bg-panel/80 text-foreground")}>{index + 1}</span>
-                </div>
-                {index < tasks.length - 1 && <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-foreground/50" />}
-              </div>)}
-            </div>}
             </div>
           </div>
         </aside>
@@ -381,7 +390,7 @@ function Index() {
           <DraggableWindow anchor={hAnchor} label="Vehicle indicator window">
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
-          <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
+          <div data-implement-ui className={cn("absolute right-3 max-w-[calc(100%-24px)] overflow-y-auto", showStages && stagesOpen ? "bottom-9 max-h-[calc(100%-48px)]" : "bottom-3 max-h-[calc(100%-24px)]")}>
             {simulationOpen ? <SimulationPanel onSegmentStatus={(index, status) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setSegmentStatus(task, index, status) : task))} onTaskCompleted={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setRouteTaskCompleted(task, completed) : task))} onBreachPercent={(percent) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setTaskPercent(task, percent) : task))} onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
@@ -441,9 +450,33 @@ function Index() {
       </div>
 
       {/* Status bar */}
-      <footer className="flex h-6 items-center justify-end gap-16 bg-header2 px-4 text-sm">
-        <span>Lat: 32.003445, Lon: 34.911947</span>
-        <span>Lat: 32.003445, Lon: 34.911998</span>
+      <footer className="flex h-6 shrink-0 bg-header2 text-xs">
+        {/* Under the map: coordinates */}
+        <div className={cn("@container flex shrink-0 items-center overflow-hidden border-r-2 border-transparent px-2", LEFT_COLUMN_WIDTH)}>
+          <div className="flex gap-[3cqw] whitespace-nowrap text-[min(12px,3cqw)] tabular-nums">
+          <span>Lat: 32.003445, Lon: 34.911947</span>
+          <span>Lat: 32.003445, Lon: 34.911998</span>
+          </div>
+        </div>
+        {/* Under the video only: task stages, opening upward to twice the row height */}
+        <div className="relative min-w-0 flex-1">
+          {showStages && <div className={cn("absolute inset-x-0 bottom-0 z-20 flex items-stretch bg-header2", stagesOpen ? "h-12 border-t border-border" : "h-6")}>
+            <button type="button" onClick={() => setStagesOpen((o) => !o)} aria-expanded={stagesOpen} aria-controls="task-stages" aria-label={stagesOpen ? "Collapse task stages" : "Show task stages"} title={stagesOpen ? "Collapse task stages" : "Show task stages"}
+              className={cn("relative flex w-12 shrink-0 touch-manipulation items-center justify-center text-foreground hover:bg-accent", !stagesOpen && "before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']")}>
+              <ChevronUp className={cn("size-5", stagesOpen && "rotate-180")} />
+            </button>
+            {stagesOpen && <div id="task-stages" role="list" aria-label="Task stages" className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none]" style={{ direction: "ltr" }}>
+              {tasks.map((task, index) => { const state = flow.stages[index] ?? "upcoming"; const link = flow.links[index]; return <div key={task.id} role="listitem" aria-label={`Task stage ${index + 1}: ${task.name} — ${STAGE_LABEL[state]}`} aria-current={task.id === activeTaskId ? "step" : undefined} data-state={state} title={`${task.name} — ${STAGE_LABEL[state]}`} className="flex shrink-0 items-center gap-1.5">
+                <div className={cn("relative flex size-9 items-center justify-center rounded-sm border", STAGE_TILE[state])}>
+                  {task.kind === "navigation" ? <Navigation className="size-5" /> : <img src={task.kind === "construction" ? beltConstruction.url : task.kind === "breach" ? beltBreach.url : routeClearing.url} alt="" width={20} height={20} className={cn("size-5 object-contain", state === "upcoming" && "opacity-60")} />}
+                  <span aria-hidden="true" className={cn("absolute -left-1 -top-1 flex size-4 items-center justify-center rounded-full border text-[10px] font-bold leading-none tabular-nums", STAGE_NUMBER[state])}>{index + 1}</span>
+                </div>
+                {link && <ArrowRight role="img" aria-label={`Transition after stage ${index + 1} — ${STAGE_LABEL[link]}`} data-state={link} className={cn("size-5 shrink-0", STAGE_LINK[link])} strokeWidth={link === "upcoming" ? 1.5 : 2.5} />}
+              </div>; })}
+            </div>}
+          </div>}
+        </div>
+        <div className="w-[66px] shrink-0" />
       </footer>
       </div>
       {xboxOpen && <div className="relative z-50"><DraggableWindow anchor={xboxAnchor} label="Xbox controller window"><XboxController onClose={() => setXboxOpen(false)} /></DraggableWindow></div>}

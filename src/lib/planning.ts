@@ -80,21 +80,21 @@ export function isTaskCompleted(task: ClearingTask): boolean {
   if (task.kind === "construction") { const p = constructionProgress(task); return p.total > 0 && p.completed === p.total; }
   return Number.isFinite(task.progressPercent) && (task.progressPercent ?? 0) >= 100;
 }
+/** Navigation and clearing routes record a result per segment. */
+const hasSegments = (task: ClearingTask) => !task.kind || task.kind === "clearing" || task.kind === "navigation";
 export function setRouteTaskCompleted(task: ClearingTask, completed: boolean): ClearingTask {
-  if (task.kind === "navigation") return { ...task, progressPercent: completed ? 100 : 0 };
-  if (task.kind && task.kind !== "clearing") return task;
+  if (!hasSegments(task)) return task;
   return { ...task, progressPercent: completed ? 100 : 0, segments: segmentStatuses(task).map(() => completed ? "done" as const : "pending" as const) };
 }
-const isClearing = (task: ClearingTask) => !task.kind || task.kind === "clearing";
 /** One status per segment between consecutive way points; anything not recorded is pending. */
 export function segmentStatuses(task: ClearingTask): SegmentStatus[] {
-  if (!isClearing(task)) return [];
+  if (!hasSegments(task)) return [];
   return Array.from({ length: Math.max(0, task.route.points.length - 1) }, (_, i) => { const s = task.segments?.[i]; return s === "done" || s === "unknown" ? s : "pending"; });
 }
 /** Callers supply simulation or verified telemetry; the task is completed once every segment is done. */
 export function setSegmentStatus(task: ClearingTask, index: number, status: SegmentStatus): ClearingTask {
   const segments = segmentStatuses(task);
-  if (!isClearing(task) || !Number.isInteger(index) || index < 0 || index >= segments.length || !(status in SEGMENT_STATUS_LABELS)) return task;
+  if (!hasSegments(task) || !Number.isInteger(index) || index < 0 || index >= segments.length || !(status in SEGMENT_STATUS_LABELS)) return task;
   segments[index] = status;
   return { ...task, segments, progressPercent: segments.every((s) => s === "done") ? 100 : 0 };
 }
@@ -263,4 +263,21 @@ export function fitConstructionRoute(route: AreaDraft, settings: ConstructionSet
   if (!route.complete) return route;
   void settings;
   return route;
+}
+
+export type StageState = "done" | "active" | "upcoming";
+/**
+ * Stage-strip indications. A stage is done once completed, active while selected and unfinished, otherwise upcoming.
+ * The link after a done stage is active while the vehicle is still on that stage (moving on to the next one)
+ * and done once a later stage has been reached.
+ */
+export function stageFlow(tasks: ClearingTask[], activeTaskId: string | null): { stages: StageState[]; links: StageState[] } {
+  const activeIndex = tasks.findIndex((task) => task.id === activeTaskId);
+  const stages = tasks.map((task, i): StageState => isTaskCompleted(task) ? "done" : i === activeIndex ? "active" : "upcoming");
+  const links = tasks.slice(0, -1).map((_, i): StageState => {
+    if (stages[i] !== "done") return "upcoming";
+    if (activeIndex > i || stages[i + 1] === "done") return "done";
+    return activeIndex === i ? "active" : "upcoming";
+  });
+  return { stages, links };
 }
