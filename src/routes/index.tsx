@@ -460,9 +460,9 @@ function Index() {
         </div>
         {/* Under the video only: task stages, opening upward to twice the row height */}
         <div className="relative min-w-0 flex-1">
-          {showStages && <div className={cn("absolute inset-x-0 bottom-0 z-20 flex items-stretch bg-header2", stagesOpen ? "h-12 border-t border-border" : "h-6")}>
+          {showStages && <div className={cn("absolute inset-x-0 bottom-0 z-20 flex items-stretch", stagesOpen ? "h-12 border-t border-border bg-header2/70 backdrop-blur-[3px]" : "h-6")}>
             <button type="button" onClick={() => setStagesOpen((o) => !o)} aria-expanded={stagesOpen} aria-controls="task-stages" aria-label={stagesOpen ? "Collapse task stages" : "Show task stages"} title={stagesOpen ? "Collapse task stages" : "Show task stages"}
-              className={cn("relative flex w-12 shrink-0 touch-manipulation items-center justify-center text-foreground hover:bg-accent", !stagesOpen && "before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']")}>
+              className={cn("absolute left-1/2 flex h-6 w-12 -translate-x-1/2 touch-manipulation items-center justify-center text-foreground before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']", stagesOpen ? "bottom-full rounded-t-sm border border-b-0 border-border bg-header2/70 backdrop-blur-[3px]" : "bottom-0 hover:bg-accent")}>
               <ChevronUp className={cn("size-5", stagesOpen && "rotate-180")} />
             </button>
             {stagesOpen && <div id="task-stages" role="list" aria-label="Task stages" className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none]" style={{ direction: "ltr" }}>
