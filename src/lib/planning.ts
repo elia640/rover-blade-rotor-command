@@ -8,8 +8,14 @@ export type MaterialDirection = ClearingDirection | "Auto" | "None";
 export const MATERIAL_DIRECTIONS: MaterialDirection[] = ["Left", "Right", "Auto", "None"];
 export const MATERIAL_DIRECTION_LABELS: Record<MaterialDirection, string> = { Left: "Left", Right: "Right", Auto: "Automatic", None: "No clearing" };
 export const BLADE_HEIGHTS = [-10, -20, -30, -40] as const;
+/** Operator-facing names of the four clearing blade heights, in the same order. */
+export const BLADE_HEIGHT_LABELS: Record<number, string> = { [-10]: "ZZ", [-20]: "XX", [-30]: "CC", [-40]: "BB" };
+export const bladeHeightLabel = (height: number): string => BLADE_HEIGHT_LABELS[height] ?? `${height}`;
+/** Per-segment clearing result between consecutive way points. */
+export type SegmentStatus = "pending" | "done" | "unknown";
+export const SEGMENT_STATUS_LABELS: Record<SegmentStatus, string> = { pending: "Pending", done: "Completed", unknown: "Unknown" };
 export type TaskKind = "clearing" | "navigation" | "breach" | "construction";
-export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: MaterialDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings; construction?: ConstructionSettings; completedStrips?: number; progressPercent?: number };
+export type ClearingTask = { id: string; name: string; route: AreaDraft; bladeHeight: number; direction: MaterialDirection; kind?: TaskKind; auto?: AutoSettings; breach?: BreachSettings; construction?: ConstructionSettings; completedStrips?: number; progressPercent?: number; segments?: SegmentStatus[] };
 export const TASK_COMBINATION_WARNING = "Only Navigation and Route clearing can be combined. Belt breach and Belt construction must be planned as standalone tasks.";
 export function canCombineTask(tasks: ClearingTask[], kind: TaskKind, editingId?: string | null): boolean {
   const others = tasks.filter((task) => task.id !== editingId);
@@ -75,7 +81,22 @@ export function isTaskCompleted(task: ClearingTask): boolean {
   return Number.isFinite(task.progressPercent) && (task.progressPercent ?? 0) >= 100;
 }
 export function setRouteTaskCompleted(task: ClearingTask, completed: boolean): ClearingTask {
-  return task.kind === "navigation" || !task.kind || task.kind === "clearing" ? { ...task, progressPercent: completed ? 100 : 0 } : task;
+  if (task.kind === "navigation") return { ...task, progressPercent: completed ? 100 : 0 };
+  if (task.kind && task.kind !== "clearing") return task;
+  return { ...task, progressPercent: completed ? 100 : 0, segments: segmentStatuses(task).map(() => completed ? "done" as const : "pending" as const) };
+}
+const isClearing = (task: ClearingTask) => !task.kind || task.kind === "clearing";
+/** One status per segment between consecutive way points; anything not recorded is pending. */
+export function segmentStatuses(task: ClearingTask): SegmentStatus[] {
+  if (!isClearing(task)) return [];
+  return Array.from({ length: Math.max(0, task.route.points.length - 1) }, (_, i) => { const s = task.segments?.[i]; return s === "done" || s === "unknown" ? s : "pending"; });
+}
+/** Callers supply simulation or verified telemetry; the task is completed once every segment is done. */
+export function setSegmentStatus(task: ClearingTask, index: number, status: SegmentStatus): ClearingTask {
+  const segments = segmentStatuses(task);
+  if (!isClearing(task) || !Number.isInteger(index) || index < 0 || index >= segments.length || !(status in SEGMENT_STATUS_LABELS)) return task;
+  segments[index] = status;
+  return { ...task, segments, progressPercent: segments.every((s) => s === "done") ? 100 : 0 };
 }
 
 export type BreachSettings = { height: string; direction: ClearingDirection; before: number; after: number };

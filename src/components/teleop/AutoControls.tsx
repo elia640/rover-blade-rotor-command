@@ -36,7 +36,7 @@ export function Flyout({ caption, value, spoken, title, children, wide }: { capt
 
 function SliderBody({ field, value, unit, onValue }: { field: "speed" | "corridor"; value: number; unit: string; onValue: (v: number) => void }) {
   const { min, max, step } = AUTO_LIMITS[field];
-  const label = field === "speed" ? "Speed" : "Corridor width";
+  const label = field === "speed" ? "Velocity" : "Corridor width";
   return (
     <>
       <div className="text-center text-2xl font-bold tabular-nums">{value}<span className="ml-1 text-sm font-normal text-muted-foreground">{unit}</span></div>
@@ -66,7 +66,7 @@ export function AutoControls({ settings, onChange, panel = false, showPresets = 
   if (!obstacle) return null;
   return (
     <div aria-label="Auto drive settings" role="group" className={cn("w-full gap-0.5 rounded-sm border-2 border-active bg-btn-idle p-1", panel ? "grid grid-cols-2 [&>div.h-px]:hidden" : "flex flex-col")}>
-      <Flyout caption="Speed" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Speed (km/h)" wide>
+      <Flyout caption="Velocity" value={`${settings.speed}`} spoken={`${settings.speed} km/h`} title="Velocity (km/h)" wide>
         <SliderBody field="speed" value={settings.speed} unit="km/h" onValue={(v) => set("speed", v)} />
       </Flyout>
       <div className="mx-1 h-px bg-border" />

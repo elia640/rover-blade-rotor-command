@@ -17,6 +17,7 @@ import { taskMapPoints, DEFAULT_CONSTRUCTION, DEFAULT_BREACH, taskRouteColor, ty
 import { drawConstructionArea } from "../teleop/constructionMap";
 import { drawBreachArea } from "../teleop/breachMap";
 import { materialMarkerHtml } from "../teleop/clearingIcons";
+import { drawClearingSegments } from "../teleop/clearingSegments";
 import { C2_ROOM_SVG, TOOL_SVG } from "./c2-icons";
 
 export type MapViewProps = {
@@ -339,6 +340,7 @@ export default function MapView(props: MapViewProps) {
       const points = task.route.points.map((p) => [p.lat, p.lng] as [number, number]);
       const color = taskRouteColor(task.kind);
       L.polyline(points, { color, weight: task.id === props.activeTaskId ? 5 : 3, className: "vehicle-task-route", interactive: false }).bindTooltip(task.name).addTo(group);
+      drawClearingSegments(group, task, task.id === props.activeTaskId ? 6 : 4, 18);
       if (task.kind === "construction") drawConstructionArea(group, task.route.points, task.construction ?? DEFAULT_CONSTRUCTION, task);
       if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
       points.forEach((point) => (task.kind === "breach" || task.kind === "construction") ? L.marker(point, { interactive: false, icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6], html: '<span style="display:block;width:12px;height:12px;background:var(--breach-point);border-radius:50%"></span>' }) }).addTo(group) : L.circleMarker(point, { radius: 5, color: "var(--destructive)", fillOpacity: 1, interactive: false }).addTo(group));

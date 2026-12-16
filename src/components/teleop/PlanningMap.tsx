@@ -8,6 +8,7 @@ import { drawConstructionArea } from "./constructionMap";
 import { drawBreachArea } from "./breachMap";
 import { attachMoveHandle, attachRotationHandle } from "./mapHandles";
 import { materialMarkerHtml } from "./clearingIcons";
+import { drawClearingSegments } from "./clearingSegments";
 
 type NestedCoordinates = L.LatLng | NestedCoordinates[];
 function shiftCoordinates(coordinates: NestedCoordinates, dlat: number, dlng: number): NestedCoordinates {
@@ -152,6 +153,7 @@ export default function PlanningMap(props: { construction: ConstructionSettings;
       L.polyline(pts, { color, weight: 12, opacity: 0.35, interactive: false }).addTo(group);
       const line = L.polyline(pts, { color, weight: 3, interactive: false }).addTo(group);
       line.bindTooltip(task.name, { permanent: task.kind !== "breach", direction: "top" });
+      drawClearingSegments(group, task, 4, 22);
       if (task.kind === "construction") drawConstructionArea(group, task.route.points, task.construction ?? DEFAULT_CONSTRUCTION);
       if (task.kind === "breach") drawBreachArea(group, task.route.points, task.breach ?? DEFAULT_BREACH);
       if (!task.kind || task.kind === "clearing") drawMaterialArrows(group, task.route.points, task.direction);

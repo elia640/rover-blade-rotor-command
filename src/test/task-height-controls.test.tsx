@@ -8,12 +8,12 @@ vi.mock("@/components/teleop/AutoControls", () => ({ Flyout: ({ children }: { ch
 const task: ClearingTask = { id: "clearing", name: "Clearing", route: { points: [], complete: true, drawing: false }, bladeHeight: -30, direction: "Left" };
 
 describe("Clearing AUTO controls", () => {
-  it("offers exactly -10, -20, -30, -40 cm height buttons", () => {
+  it("offers exactly the ZZ, XX, CC, BB height buttons", () => {
     const onChange = vi.fn();
     render(<TaskBehavior task={task} onChange={onChange} />);
-    [-10, -20, -30, -40].forEach((h) => expect(screen.getByRole("button", { name: `Blade height ${h} cm` })).toBeInTheDocument());
+    ["ZZ", "XX", "CC", "BB"].forEach((h) => expect(screen.getByRole("button", { name: `Blade height ${h}` })).toHaveTextContent(h));
     expect(screen.queryByRole("slider")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Blade height -20 cm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Blade height XX" }));
     expect(onChange).toHaveBeenLastCalledWith({ bladeHeight: -20 });
   });
   it("lets the operator change material clearing to automatic or none", () => {

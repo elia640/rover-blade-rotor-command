@@ -1,4 +1,4 @@
-import { BLADE_HEIGHTS, MATERIAL_DIRECTIONS, MATERIAL_DIRECTION_LABELS, constructionProgress, taskPercent, type ClearingTask, type MaterialDirection } from "@/lib/planning";
+import { BLADE_HEIGHTS, bladeHeightLabel, MATERIAL_DIRECTIONS, MATERIAL_DIRECTION_LABELS, constructionProgress, taskPercent, type ClearingTask, type MaterialDirection } from "@/lib/planning";
 import { type AutoSettings } from "./autoDrive";
 import { Flyout } from "./AutoControls";
 import { MaterialDirectionIcon } from "./clearingIcons";
@@ -37,9 +37,8 @@ export function TaskBehavior({ task, onChange }: Props) {
   </div>;
   const label = MATERIAL_DIRECTION_LABELS[task.direction] ?? task.direction;
   return <div role="group" aria-label="Clearing task settings" className={GROUP}>
-    <Flyout caption="Blade height" value={task.bladeHeight} spoken={`${task.bladeHeight} cm`} title="Task blade height" wide>
-      <div className="grid grid-cols-4 gap-1">{BLADE_HEIGHTS.map((height) => <button key={height} type="button" aria-label={`Blade height ${height} cm`} aria-pressed={task.bladeHeight === height} onClick={() => onChange({ bladeHeight: height })} className={`h-11 rounded-sm border border-input text-sm font-bold tabular-nums ${task.bladeHeight === height ? "bg-gradient-active text-foreground" : "hover:bg-accent"}`}>{height}</button>)}</div>
-      <p className="text-center text-[10px] text-muted-foreground">cm</p>
+    <Flyout caption="Blade height" value={bladeHeightLabel(task.bladeHeight)} spoken={bladeHeightLabel(task.bladeHeight)} title="Task blade height" wide>
+      <div className="grid grid-cols-4 gap-1">{BLADE_HEIGHTS.map((height) => <button key={height} type="button" aria-label={`Blade height ${bladeHeightLabel(height)}`} aria-pressed={task.bladeHeight === height} onClick={() => onChange({ bladeHeight: height })} className={`h-11 rounded-sm border border-input text-sm font-bold ${task.bladeHeight === height ? "bg-gradient-active text-foreground" : "hover:bg-accent"}`}>{bladeHeightLabel(height)}</button>)}</div>
     </Flyout>
     <div className="mx-1 h-px bg-border" />
     <Flyout caption="Material" value={<MaterialDirectionIcon direction={task.direction} className="block size-5" />} spoken={label} title="Material clearing" wide>

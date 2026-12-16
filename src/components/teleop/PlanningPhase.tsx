@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Home, Plus, Trash2, Copy, ArrowRight, Navigation, Save } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { UI_ZOOM_CLASS } from "./uiScale";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
 import beltBreach from "@/assets/belt-breach.png.asset.json";
-import { MATERIAL_DIRECTION_LABELS } from "@/lib/planning";
+import { MATERIAL_DIRECTION_LABELS, bladeHeightLabel } from "@/lib/planning";
 import beltConstruction from "@/assets/belt-construction.png.asset.json";
-import type { ClearingTask } from "@/lib/planning";
+import type { ClearingTask, TaskKind } from "@/lib/planning";
 
-const ENGINEERING_OPTIONS = [
-  { label: "Route clearing", icon: routeClearing.url },
-  { label: "BELT BREACH", icon: beltBreach.url },
-  { label: "BELT CONSTRUCTION", icon: beltConstruction.url },
+/** One icon-only tab per task type; the plus opens that type's creation screen directly. */
+const TASK_TABS: { kind: TaskKind; label: string; icon?: string }[] = [
+  { kind: "navigation", label: "Navigation" },
+  { kind: "clearing", label: "Route clearing", icon: routeClearing.url },
+  { kind: "breach", label: "Belt breach", icon: beltBreach.url },
+  { kind: "construction", label: "Belt construction", icon: beltConstruction.url },
 ];
 
 export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask, onNavigation, onBreach, onConstruction, onSave }: { name: string; onBack: () => void; onSave?: () => void; onRouteClearing?: () => void; onNavigation?: () => void; onBreach?: () => void; onConstruction?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {
   const [open, setOpen] = useState<string[]>(["Tasks"]);
   const [expandedTasks, setExpandedTasks] = useState<string[]>([]);
-  const [tab, setTab] = useState("NAVIGATION");
-  const [engineeringOpen, setEngineeringOpen] = useState(false);
+  const [tab, setTab] = useState<TaskKind>("navigation");
+  const activeTab = TASK_TABS.find((t) => t.kind === tab) ?? TASK_TABS[0]!;
   return <>
     <header className="flex min-h-[80px] items-center gap-2 bg-header1 px-3">
       <button type="button" aria-label="Back to operation details" onClick={onBack} className="flex size-11 items-center justify-center"><ChevronLeft /></button>
@@ -29,14 +29,9 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
     {["General", "Constraints", "Enemies", "Non-Combatant", "Tasks", "Timeline"].map((title) => <div key={title}>
       <button type="button" aria-expanded={open.includes(title)} onClick={() => setOpen((s) => s.includes(title) ? s.filter((t) => t !== title) : [...s, title])} className="mt-1 flex h-12 w-full touch-manipulation items-center justify-between bg-header2 px-3 text-lg">{title}{open.includes(title) ? <ChevronUp className="size-7 text-muted-foreground" /> : <ChevronDown className="size-7 text-muted-foreground" />}</button>
       {open.includes(title) && (title === "Tasks" ? <>
-        <div role="tablist" aria-label="Task type" className="grid grid-cols-2 bg-header2">{["NAVIGATION", "ENGINEERING"].map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setEngineeringOpen(false); }} className={`h-11 border-b-2 text-sm ${tab === t ? "border-info text-info" : "border-input"}`}>{t}</button>)}</div>
-        <div className="flex min-h-12 items-center justify-end gap-3 border-b border-input px-3"><span className="text-right text-sm text-muted-foreground">{tab.toLowerCase()}:<br /><span className="text-foreground">{tasks.filter((task) => tab === "ENGINEERING" ? task.kind !== "navigation" : task.kind === "navigation").length}</span></span>
-          {tab === "ENGINEERING" ? <Popover open={engineeringOpen} onOpenChange={setEngineeringOpen}>
-            <PopoverTrigger asChild><button type="button" aria-label="Add engineering task" className="flex size-11 touch-manipulation items-center justify-center rounded-full bg-info focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-6" /></button></PopoverTrigger>
-            <PopoverContent side="right" align="start" sideOffset={12} collisionPadding={12} aria-label="Engineering task options" className={`${UI_ZOOM_CLASS} w-60 border-input bg-panel p-2 text-foreground`}>
-              <div className="flex flex-col">{ENGINEERING_OPTIONS.map((option) => <button key={option.label} type="button" onClick={() => { setEngineeringOpen(false); if (option.label === "BELT CONSTRUCTION") onConstruction?.(); else if (option.label === "BELT BREACH") onBreach?.(); else onRouteClearing?.(); }} className="flex min-h-12 touch-manipulation items-center gap-3 rounded-sm px-3 text-left text-sm hover:bg-header2"><img src={option.icon} alt="" width={32} height={32} className="size-8 shrink-0 object-contain" /><span>{option.label}</span></button>)}</div>
-            </PopoverContent>
-          </Popover> : <button type="button" aria-label="Add navigation task" onClick={onNavigation} className="flex size-11 items-center justify-center rounded-full bg-info"><Plus className="size-6" /></button>}
+        <div role="tablist" aria-label="Task type" className="grid grid-cols-4 bg-header2">{TASK_TABS.map((t) => <button key={t.kind} type="button" role="tab" aria-label={t.label} title={t.label} aria-selected={tab === t.kind} onClick={() => setTab(t.kind)} className={`flex h-12 touch-manipulation items-center justify-center border-b-2 ${tab === t.kind ? "border-info bg-info/15 text-info" : "border-input opacity-70"}`}>{t.icon ? <img src={t.icon} alt="" width={32} height={32} className="size-8 object-contain" /> : <Navigation aria-hidden className="size-7" />}</button>)}</div>
+        <div className="flex min-h-12 items-center justify-end gap-3 border-b border-input px-3"><span className="text-right text-sm text-muted-foreground">{activeTab.label}:<br /><span className="tabular-nums text-foreground">{tasks.filter((task) => (task.kind ?? "clearing") === tab).length}</span></span>
+          <button type="button" aria-label={`Add ${activeTab.label} task`} onClick={() => ({ navigation: onNavigation, clearing: onRouteClearing, breach: onBreach, construction: onConstruction })[tab]?.()} className="flex size-11 touch-manipulation items-center justify-center rounded-full bg-info focus-visible:ring-2 focus-visible:ring-ring"><Plus className="size-6" /></button>
         </div>
         {!tasks.length && <p className="border-b border-input py-2 text-center text-sm">Click to add + items</p>}
       </> : <p className="p-3 text-sm text-muted-foreground">{title === "General" ? name : "No items to display."}</p>)}
@@ -56,7 +51,7 @@ export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEdi
             <button type="button" aria-label={`Show details for ${task.name}`} aria-expanded={expandedTasks.includes(task.id)} onClick={() => setExpandedTasks((s) => s.includes(task.id) ? s.filter((id) => id !== task.id) : [...s, task.id])} className="flex size-11 items-center justify-center">{expandedTasks.includes(task.id) ? <ChevronDown /> : <ChevronRight />}</button>
           </div>
         </div>
-        {expandedTasks.includes(task.id) && <div className="border-t border-input py-3"><div className="grid grid-cols-2 gap-2 pb-3 text-sm"><span>Way points: {task.route.points.length}</span>{task.kind === "navigation" ? <><span>Speed: {task.auto?.speed} km/h</span><span>Gear: {task.auto?.gear}</span><span>Corridor: {task.auto?.corridor} m</span><span className="col-span-2">Obstacles: {task.auto?.obstacles}</span></> : task.kind === "construction" ? <><span>Belt height: 3 m</span><span>Belt length: {task.construction?.width ?? 0} m</span><span>Work depth: {task.construction?.length ?? 80} m</span><span>Direction: {task.construction?.direction}</span><span className="col-span-2 text-muted-foreground">Work area locked after SAVE</span></> : task.kind === "breach" ? <><span>Breach height: {task.breach?.height}</span><span>Direction: {task.breach?.direction}</span><span>Before: {task.breach?.before} m</span><span>After: {task.breach?.after} m</span></> : <><span>Blade: {task.bladeHeight} cm</span><span className="col-span-2">Material clearing: {MATERIAL_DIRECTION_LABELS[task.direction] ?? task.direction}</span></>}</div><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" disabled={task.kind === "construction"} title={task.kind === "construction" ? "Saved construction is locked" : "Edit task"} onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info disabled:opacity-40">{task.kind === "construction" ? "Locked" : "Edit task"}</button></div>}
+        {expandedTasks.includes(task.id) && <div className="border-t border-input py-3"><div className="grid grid-cols-2 gap-2 pb-3 text-sm"><span>Way points: {task.route.points.length}</span>{task.kind === "navigation" ? <><span>Velocity: {task.auto?.speed} km/h</span><span>Gear: {task.auto?.gear}</span><span>Corridor: {task.auto?.corridor} m</span><span className="col-span-2">Obstacles: {task.auto?.obstacles}</span></> : task.kind === "construction" ? <><span>Belt height: 3 m</span><span>Belt length: {task.construction?.width ?? 0} m</span><span>Work depth: {task.construction?.length ?? 80} m</span><span>Direction: {task.construction?.direction}</span><span className="col-span-2 text-muted-foreground">Work area locked after SAVE</span></> : task.kind === "breach" ? <><span>Breach height: {task.breach?.height}</span><span>Direction: {task.breach?.direction}</span><span>Before: {task.breach?.before} m</span><span>After: {task.breach?.after} m</span></> : <><span>Blade: {bladeHeightLabel(task.bladeHeight)}</span><span className="col-span-2">Material clearing: {MATERIAL_DIRECTION_LABELS[task.direction] ?? task.direction}</span></>}</div><ol className="max-h-40 overflow-y-auto text-xs">{task.route.points.map((point, i) => <li key={i} className="py-2">{i + 1}. {point.lat.toFixed(6)}, {point.lng.toFixed(6)}</li>)}</ol><button type="button" disabled={task.kind === "construction"} title={task.kind === "construction" ? "Saved construction is locked" : "Edit task"} onClick={() => onEditTask?.(task)} className="mt-2 h-11 rounded-sm border border-info px-3 text-sm text-info disabled:opacity-40">{task.kind === "construction" ? "Locked" : "Edit task"}</button></div>}
       </section>)}
     </div>
   </>;

@@ -16,7 +16,7 @@ import beltConstruction from "@/assets/belt-construction.png.asset.json";
 import beltBreach from "@/assets/belt-breach.png.asset.json";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
 import { TaskBehavior } from "@/components/teleop/TaskBehavior";
-import { isTaskCompleted, setRouteTaskCompleted, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask } from "@/lib/planning";
+import { isTaskCompleted, setRouteTaskCompleted, setSegmentStatus, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -382,7 +382,7 @@ function Index() {
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
           <div data-implement-ui className="absolute bottom-3 right-3 max-h-[calc(100%-24px)] max-w-[calc(100%-24px)] overflow-y-auto">
-            {simulationOpen ? <SimulationPanel onTaskCompleted={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setRouteTaskCompleted(task, completed) : task))} onBreachPercent={(percent) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setTaskPercent(task, percent) : task))} onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
+            {simulationOpen ? <SimulationPanel onSegmentStatus={(index, status) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setSegmentStatus(task, index, status) : task))} onTaskCompleted={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setRouteTaskCompleted(task, completed) : task))} onBreachPercent={(percent) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setTaskPercent(task, percent) : task))} onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
