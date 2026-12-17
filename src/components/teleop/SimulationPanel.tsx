@@ -16,6 +16,9 @@ interface Props {
   xboxOpen: boolean;
   onXboxToggle: () => void;
   tasks: ClearingTask[];
+  /** 0 = none, 1 = sample tasks for this vehicle, 2 = also a sample second vehicle in the stage strip. */
+  sampleVehicles: 0 | 1 | 2;
+  onSampleVehicles: (count: 0 | 1 | 2) => void;
   activeTaskId: string | null;
   onTaskChange: (id: string) => void;
   onConstructionProgress: (completed: number) => void;
@@ -42,7 +45,7 @@ interface Props {
   onZuptSeconds: (s: number) => void;
 }
 
-export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, onBreachPercent, onTaskCompleted, onSegmentStatus, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
+export function SimulationPanel({ sampleVehicles, onSampleVehicles, xboxAnchor, xboxOpen, onXboxToggle, tasks, activeTaskId, onTaskChange, onConstructionProgress, onBreachPercent, onTaskCompleted, onSegmentStatus, state, attitude, onImplement, onAttitude, onReset, onClose, systemHealth, platformHealth, onCycleHealth, intercom, satellites, onSatellites, timerSeconds, onTimerSeconds, zuptSeconds, onZuptSeconds }: Props) {
   const activeTask = tasks.find((task) => task.id === activeTaskId);
   const progress = activeTask ? constructionProgress(activeTask) : null;
   const fields = [
@@ -62,6 +65,13 @@ export function SimulationPanel({ xboxAnchor, xboxOpen, onXboxToggle, tasks, act
         </div>
       </div>
       <Button ref={xboxAnchor} variant="outline" aria-label="Xbox controller" aria-pressed={xboxOpen} onClick={onXboxToggle} className={cn("mb-3 h-11 w-full justify-start border-input", xboxOpen && "bg-info")}><Gamepad2 className="size-6" /> Xbox controller</Button>
+      <label className="mb-3 flex flex-col gap-1 text-muted-foreground">Sample tasks
+        <select aria-label="Simulation sample tasks" value={sampleVehicles} onChange={(e) => onSampleVehicles(Number(e.target.value) as 0 | 1 | 2)} className="h-11 w-full rounded-sm border border-input bg-panel px-2 text-sm text-foreground">
+          <option value={0}>None</option>
+          <option value={1}>1 task (this vehicle)</option>
+          <option value={2}>2 tasks (2 vehicles)</option>
+        </select>
+      </label>
       <label className="mb-3 flex flex-col gap-1 text-muted-foreground">Current task
         <select aria-label="Simulation current task" disabled={!tasks.length} value={activeTaskId ?? ""} onChange={(e) => onTaskChange(e.target.value)} className="h-11 w-full rounded-sm border border-input bg-panel px-2 text-sm text-foreground disabled:opacity-50">
           {!tasks.length && <option value="">No ready tasks</option>}

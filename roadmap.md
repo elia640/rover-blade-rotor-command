@@ -86,3 +86,4 @@
 - [x] Four icon-only task tabs with direct plus; blade heights named ZZ/XX/CC/BB; SPEED renamed VELOCITY; clearing segments green with check when completed and "?" when unknown (simulation-driven).
 - [x] Move the task stages into the bottom status row under the video (expandable upward, stage and arrow states), Lat/Lon under the map; unknown and navigation segments green. Checked at 2160×1440 and 1080×720.
 - [x] Show the bottom status row on every screen with an openable stage strip; Planning previews two vehicles (second is sample data), each collapsible. Checked at 2160×1440 and 1080×720.
+- [x] Strip rises with the coordinates on Vehicle, vehicle name + toggle for a single vehicle too, C2 cursor band removed, Simulation "Sample tasks" (None/1/2). Checked at 2160×1440.

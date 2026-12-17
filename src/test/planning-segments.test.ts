@@ -49,3 +49,15 @@ describe("Stage strip indications", () => {
     expect(stageFlow([doneA, b, c], "b")).toEqual({ stages: ["done", "active", "upcoming"], links: ["done", "upcoming"] });
   });
 });
+
+import { canCombineTask, sampleTasks, withoutSampleTasks } from "@/lib/planning";
+describe("simulation sample tasks", () => {
+  it("loads one navigation and one clearing task that may be combined, and removes only the samples", () => {
+    const sample = sampleTasks();
+    expect(sample.map((task) => task.kind)).toEqual(["navigation", "clearing"]);
+    expect(sample.every((task) => task.route.complete && task.route.points.length >= 2)).toBe(true);
+    expect(canCombineTask([sample[0]!], "clearing")).toBe(true);
+    const mine = { ...sample[0]!, id: "mine" };
+    expect(withoutSampleTasks([mine, ...sample])).toEqual([mine]);
+  });
+});

@@ -14,7 +14,7 @@ import d9CabPov from "@/assets/d9-olive-blade-pov.mp4.asset.json";
 import { ImplementControl } from "@/components/teleop/ImplementControl";
 import { StatusBar } from "@/components/teleop/StatusBar";
 import { TaskBehavior } from "@/components/teleop/TaskBehavior";
-import { setRouteTaskCompleted, setSegmentStatus, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask } from "@/lib/planning";
+import { sampleTasks, withoutSampleTasks, SAMPLE_TASK_PREFIX, setRouteTaskCompleted, setSegmentStatus, setConstructionProgress, setTaskPercent, updateTaskBehavior, type MaterialDirection, type ClearingTask } from "@/lib/planning";
 import { AutoControls } from "@/components/teleop/AutoControls";
 import { DEFAULT_AUTO, type AutoSettings, type DriveMode } from "@/components/teleop/autoDrive";
 import { ImplementHud } from "@/components/teleop/ImplementHud";
@@ -177,6 +177,15 @@ function Index() {
   const activeTask = tasks.find((task) => task.id === activeTaskId);
   const [stagesOpen, setStagesOpen] = useState(false);
   const showStages = routesVisible && tasks.length > 0;
+  // Simulation shortcut: ready-made tasks for one vehicle, or for two (the second exists only in the stage strip)
+  const [sampleVehicles, setSampleVehicles] = useState<0 | 1 | 2>(0);
+  const changeSampleVehicles = (count: 0 | 1 | 2) => {
+    setSampleVehicles(count);
+    if (count === 0) { setTasks(withoutSampleTasks); setActiveTaskId((id) => id?.startsWith(SAMPLE_TASK_PREFIX) ? null : id); return; }
+    if (tasks.length) return;
+    const sample = sampleTasks();
+    setTasks(sample); setActiveTaskId(sample[0]?.id ?? null); setRoutesVisible(true);
+  };
   const changeTaskBehavior = (change: { auto?: AutoSettings; bladeHeight?: number; direction?: MaterialDirection }) => {
     setTasks((items) => items.map((task) => task.id === activeTaskId ? updateTaskBehavior(task, change) : task));
   };
@@ -376,7 +385,7 @@ function Index() {
             <ImplementHud state={imp} mode={mode} locked={locked} attitude={attitude} bladeFloat={bladeFloat} command={command} minimized={hudMin} onToggleMinimize={() => setHudMin((v) => !v)} />
           </DraggableWindow>
           <div data-implement-ui className={cn("absolute right-3 max-w-[calc(100%-24px)] overflow-y-auto", showStages && stagesOpen ? "bottom-9 max-h-[calc(100%-48px)]" : "bottom-3 max-h-[calc(100%-24px)]")}>
-            {simulationOpen ? <SimulationPanel onSegmentStatus={(index, status) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setSegmentStatus(task, index, status) : task))} onTaskCompleted={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setRouteTaskCompleted(task, completed) : task))} onBreachPercent={(percent) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setTaskPercent(task, percent) : task))} onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
+            {simulationOpen ? <SimulationPanel sampleVehicles={sampleVehicles} onSampleVehicles={changeSampleVehicles} onSegmentStatus={(index, status) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setSegmentStatus(task, index, status) : task))} onTaskCompleted={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setRouteTaskCompleted(task, completed) : task))} onBreachPercent={(percent) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setTaskPercent(task, percent) : task))} onConstructionProgress={(completed) => setTasks((items) => items.map((task) => task.id === activeTaskId ? setConstructionProgress(task, completed) : task))} xboxAnchor={xboxAnchor} xboxOpen={xboxOpen} onXboxToggle={() => setXboxOpen((o) => !o)} tasks={routesVisible ? tasks : []} activeTaskId={activeTaskId} onTaskChange={setActiveTaskId} state={imp} attitude={attitude}
               systemHealth={systemHealth} platformHealth={platformHealth} onCycleHealth={cycleHealth} intercom={intercom}
               satellites={satellites} onSatellites={setSatellites} timerSeconds={timerSeconds} onTimerSeconds={setTimerSeconds} zuptSeconds={zuptSeconds} onZuptSeconds={setZuptSeconds}
               onImplement={(key, value) => {
@@ -436,7 +445,7 @@ function Index() {
 
       </div>
       {/* Status row shared by every screen */}
-      <StatusBar screen={screen} tasks={tasks} activeTaskId={activeTaskId} routesVisible={routesVisible} open={stagesOpen} onOpenChange={setStagesOpen} leftColumnClass={LEFT_COLUMN_WIDTH} />
+      <StatusBar secondVehicle={sampleVehicles === 2 || (sampleVehicles === 0 && screen === "planning")} screen={screen} tasks={tasks} activeTaskId={activeTaskId} routesVisible={routesVisible} open={stagesOpen} onOpenChange={setStagesOpen} leftColumnClass={LEFT_COLUMN_WIDTH} />
       {xboxOpen && <div className="relative z-50"><DraggableWindow anchor={xboxAnchor} label="Xbox controller window"><XboxController onClose={() => setXboxOpen(false)} /></DraggableWindow></div>}
     </div>
   );

@@ -38,10 +38,10 @@ export const SAMPLE_SECOND_VEHICLE: StageGroup = {
   activeId: "sample-2",
 };
 
-function StageList({ group, label, id }: { group: StageGroup; label: string; id?: string }) {
+function StageList({ group, label }: { group: StageGroup; label: string }) {
   if (!group.stages.length) return <span className="px-1 text-xs text-foreground/50">No tasks</span>;
   return (
-    <div id={id} role="list" aria-label={label} className="flex h-full min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none]" style={{ direction: "ltr" }}>
+    <div role="list" aria-label={label} className="flex h-full min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none]" style={{ direction: "ltr" }}>
       {group.stages.map((task, index) => {
         const state = group.flow.stages[index] ?? "upcoming";
         const link = group.flow.links[index];
@@ -61,57 +61,51 @@ function StageList({ group, label, id }: { group: StageGroup; label: string; id?
 
 /**
  * Status row shared by every screen: coordinates at the left and the task-stage strip, which opens upward to twice the row height.
- * Vehicle keeps the strip under the video (the left cell matches the map column); on other screens the opened strip spans the full width with the coordinates at its left.
- * Planning previews two vehicles packed from the left, each collapsible to its name.
+ * The opened strip rises as one piece, coordinates included. On Vehicle it stops at the right rail so ABORT stays uncovered and the
+ * stages start under the video; in Planning they start at the left menu's edge. Every vehicle is a group that collapses to its name.
  */
-export function StatusBar({ screen, tasks, activeTaskId, routesVisible, open, onOpenChange, leftColumnClass }: {
-  screen: AppScreen; tasks: ClearingTask[]; activeTaskId: string | null; routesVisible: boolean; open: boolean; onOpenChange: (open: boolean) => void; leftColumnClass: string;
+export function StatusBar({ screen, tasks, activeTaskId, routesVisible, secondVehicle, open, onOpenChange, leftColumnClass }: {
+  screen: AppScreen; tasks: ClearingTask[]; activeTaskId: string | null; routesVisible: boolean; secondVehicle: boolean; open: boolean; onOpenChange: (open: boolean) => void; leftColumnClass: string;
 }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const vehicle = screen === "vehicle";
   const own: StageGroup = { vehicle: OWN_VEHICLE_NAME, stages: tasks, flow: stageFlow(tasks, activeTaskId), activeId: activeTaskId };
-  const groups = screen === "planning" ? [own, SAMPLE_SECOND_VEHICLE] : [own];
-  const show = screen === "planning" || (tasks.length > 0 && (routesVisible || !vehicle));
+  const groups = secondVehicle ? [own, SAMPLE_SECOND_VEHICLE] : [own];
+  const show = secondVehicle || (tasks.length > 0 && (routesVisible || !vehicle));
+  const up = show && open;
   const surface = "bg-header2/70 backdrop-blur-[3px]";
-  // Outside Vehicle the opened strip spans the whole screen width and carries the coordinates at its left
-  const wide = !vehicle && show && open;
-  const menuWidth = screen === "planning" ? { width: PLANNING_MENU_WIDTH } : undefined; // Planning: the strip content starts at the left menu's edge
-  const coords = <><span>Lat: 32.003445, Lon: 34.911947</span><span>Lat: 32.003445, Lon: 34.911998</span></>;
   return (
-    <footer className="relative z-30 flex h-6 shrink-0 bg-header2 text-xs">
-      <div style={menuWidth} className={cn("flex shrink-0 items-center overflow-hidden px-2", wide && "invisible", vehicle ? cn("@container border-r-2 border-transparent", leftColumnClass) : "pr-4")}>
-        <div className={cn("flex whitespace-nowrap tabular-nums", vehicle ? "gap-[3cqw] text-[min(12px,3cqw)]" : "gap-3")}>
-          {coords}
+    <footer className="relative z-30 h-6 shrink-0 bg-header2 text-xs">
+      <div className={cn("absolute bottom-0 left-0 flex items-stretch", vehicle ? "right-[66px]" : "right-0", up ? cn("h-12 border-t border-border", surface) : "h-6")}>
+        <div style={screen === "planning" ? { width: PLANNING_MENU_WIDTH } : undefined} className={cn("flex shrink-0 items-center overflow-hidden px-2", up && "border-r border-border", vehicle ? cn("@container", leftColumnClass) : "pr-4")}>
+          <div className={cn("flex whitespace-nowrap tabular-nums", vehicle ? "gap-[3cqw] text-[min(12px,3cqw)]" : "gap-3")}>
+            <span>Lat: 32.003445, Lon: 34.911947</span>
+            <span>Lat: 32.003445, Lon: 34.911998</span>
+          </div>
         </div>
-      </div>
-      <div className={cn("min-w-0 flex-1", vehicle && "relative")}>
-        {show && <div className={cn("absolute inset-x-0 bottom-0 z-20 flex items-stretch", open ? cn("h-12 border-t border-border", surface) : "h-6")}>
-          <button type="button" onClick={() => onOpenChange(!open)} aria-expanded={open} aria-label={open ? "Collapse task stages" : "Show task stages"} title={open ? "Collapse task stages" : "Show task stages"}
+        <div className="relative flex min-w-0 flex-1 items-stretch">
+          {show && <button type="button" onClick={() => onOpenChange(!open)} aria-expanded={open} aria-label={open ? "Collapse task stages" : "Show task stages"} title={open ? "Collapse task stages" : "Show task stages"}
             className={cn("absolute left-1/2 flex h-6 w-12 -translate-x-1/2 touch-manipulation items-center justify-center text-foreground before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']", open ? cn("bottom-full rounded-t-sm border border-b-0 border-border", surface) : "bottom-0 hover:bg-accent")}>
             <ChevronUp className={cn("size-5", open && "rotate-180")} />
-          </button>
-          {wide && <div style={menuWidth} className="flex shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap border-r border-border px-2 tabular-nums">{coords}</div>}
-          {open && (groups.length === 1
-            ? <div className="flex min-w-0 flex-1 items-center px-1"><StageList group={own} label="Task stages" id="task-stages" /></div>
-            : <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">{groups.map((group, i) => {
-              const closed = collapsed[group.vehicle] ?? false;
-              return (
-                <section key={group.vehicle} aria-label={`${group.vehicle} tasks`} className={cn("flex min-w-0 items-center gap-1", "shrink-0 items-center pr-2", i > 0 && "border-l border-border")}>
-                  <button type="button" aria-expanded={!closed} aria-label={`${closed ? "Show" : "Hide"} ${group.vehicle} tasks`} title={`${closed ? "Show" : "Hide"} ${group.vehicle} tasks`} onClick={() => setCollapsed((c) => ({ ...c, [group.vehicle]: !closed }))}
-                    className="flex h-11 min-w-11 shrink-0 touch-manipulation items-center gap-1 rounded-sm px-2 text-left hover:bg-accent">
-                    <ChevronRight className={cn("size-4 shrink-0", !closed && "rotate-90")} strokeWidth={1.5} />
-                    <span className="flex flex-col leading-tight">
-                      <b className="whitespace-nowrap text-xs">{group.vehicle}</b>
-                      {group.sample && <span className="text-[10px] text-foreground/50">Sample</span>}
-                    </span>
-                  </button>
-                  {!closed && <StageList group={group} label={`${group.vehicle} task stages`} />}
-                </section>
-              );
-            })}</div>)}
-        </div>}
+          </button>}
+          {up && <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">{groups.map((group, i) => {
+            const closed = collapsed[group.vehicle] ?? false;
+            return (
+              <section key={group.vehicle} aria-label={`${group.vehicle} tasks`} className={cn("flex min-w-0 shrink-0 items-center gap-1 pr-2", i > 0 && "border-l border-border")}>
+                <button type="button" aria-expanded={!closed} aria-label={`${closed ? "Show" : "Hide"} ${group.vehicle} tasks`} title={`${closed ? "Show" : "Hide"} ${group.vehicle} tasks`} onClick={() => setCollapsed((c) => ({ ...c, [group.vehicle]: !closed }))}
+                  className="flex h-11 min-w-11 shrink-0 touch-manipulation items-center gap-1 rounded-sm px-2 text-left hover:bg-accent">
+                  <ChevronRight className={cn("size-4 shrink-0", !closed && "rotate-90")} strokeWidth={1.5} />
+                  <span className="flex flex-col leading-tight">
+                    <b className="whitespace-nowrap text-xs">{group.vehicle}</b>
+                    {group.sample && <span className="text-[10px] text-foreground/50">Sample</span>}
+                  </span>
+                </button>
+                {!closed && <StageList group={group} label={`${group.vehicle} task stages`} />}
+              </section>
+            );
+          })}</div>}
+        </div>
       </div>
-      {vehicle && <div className="w-[66px] shrink-0" />}
     </footer>
   );
 }

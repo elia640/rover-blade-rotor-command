@@ -265,6 +265,17 @@ export function fitConstructionRoute(route: AreaDraft, settings: ConstructionSet
   return route;
 }
 
+/** Ready-made tasks loaded from Simulation so the stage strip can be reviewed without planning a task first. */
+export const SAMPLE_TASK_PREFIX = "sample-";
+export function sampleTasks(): ClearingTask[] {
+  const route = (points: LatLng[]): AreaDraft => ({ points, drawing: false, complete: true });
+  return [
+    { id: `${SAMPLE_TASK_PREFIX}navigation`, name: "Navigation1", kind: "navigation", bladeHeight: -10, direction: "Right", route: route([{ lat: 32.00345, lng: 34.91195 }, { lat: 32.004, lng: 34.9128 }, { lat: 32.0046, lng: 34.9131 }]) },
+    { id: `${SAMPLE_TASK_PREFIX}clearing`, name: "Route clearing1", kind: "clearing", bladeHeight: -10, direction: "Right", route: route([{ lat: 32.0046, lng: 34.9131 }, { lat: 32.0051, lng: 34.914 }, { lat: 32.0049, lng: 34.915 }]) },
+  ];
+}
+export const withoutSampleTasks = (tasks: ClearingTask[]): ClearingTask[] => tasks.filter((task) => !task.id.startsWith(SAMPLE_TASK_PREFIX));
+
 export type StageState = "done" | "active" | "upcoming";
 /**
  * Stage-strip indications. A stage is done once completed, active while selected and unfinished, otherwise upcoming.

@@ -31,7 +31,6 @@ export function C2Console({ popView = null }: { popView?: { az: number; fov: num
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<SettingsDraft>(() => draftFromSettings(INITIAL_SETTINGS));
   const [pickMode, setPickMode] = useState(false);
-  const [cursor, setCursor] = useState<LatLng | null>(null);
   const [videoTarget, setVideoTarget] = useState<{ toolId: string; roomId: string | null } | null>(
     null,
   );
@@ -84,7 +83,7 @@ export function C2Console({ popView = null }: { popView?: { az: number; fov: num
     <TooltipProvider delayDuration={600}>
       <div className="relative isolate min-h-0 flex-1 overflow-hidden bg-panel">
         {/* Orthophoto map */}
-        <div className="absolute inset-x-0 bottom-6 top-0 isolate z-0">
+        <div className="absolute inset-0 isolate z-0">
           <ClientOnly fallback={<div className="absolute inset-0 bg-panel" />}>
             <Suspense fallback={<div className="absolute inset-0 bg-panel" />}>
               <MapView
@@ -95,7 +94,6 @@ export function C2Console({ popView = null }: { popView?: { az: number; fov: num
                 settings={settings}
                 pickMode={pickMode}
                 onPick={handlePick}
-                onCursor={setCursor}
                 onOpenVideo={openVideo}
                 popView={popView}
               />
@@ -154,13 +152,6 @@ export function C2Console({ popView = null }: { popView?: { az: number; fov: num
             />
           }
         />
-
-        {/* Status bar */}
-        <footer className="absolute inset-x-0 bottom-0 z-[200] flex h-6 items-center justify-end gap-6 bg-panel px-4 font-mono text-xs text-muted-foreground">
-          <span>
-            Lat: {cursor ? formatCoord(cursor.lat) : "-"}, Lon: {cursor ? formatCoord(cursor.lng) : "-"}
-          </span>
-        </footer>
 
         {videoInfo && (
           <VideoCard key={videoInfo.toolId} info={videoInfo} onClose={() => setVideoTarget(null)} />

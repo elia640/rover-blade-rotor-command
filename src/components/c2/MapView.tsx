@@ -30,7 +30,7 @@ export type MapViewProps = {
   settings: C2Settings;
   pickMode: boolean;
   onPick: (p: LatLng) => void;
-  onCursor: (p: LatLng | null) => void;
+  onCursor?: (p: LatLng | null) => void;
   /** Double-click on a vehicle; roomId is null for my own (blue) tools. */
   onOpenVideo: (toolId: string, roomId: string | null) => void;
   /** Starting zoom (defaults to the full-screen C2 zoom). */
@@ -253,9 +253,9 @@ export default function MapView(props: MapViewProps) {
       }
     });
     map.on("mousemove", (e: L.LeafletMouseEvent) =>
-      propsRef.current.onCursor({ lat: e.latlng.lat, lng: e.latlng.lng }),
+      propsRef.current.onCursor?.({ lat: e.latlng.lat, lng: e.latlng.lng }),
     );
-    map.on("mouseout", () => propsRef.current.onCursor(null));
+    map.on("mouseout", () => propsRef.current.onCursor?.(null));
 
     mapRef.current = map;
     // Small or initially hidden containers (e.g. the console mini map) need a size refresh.
