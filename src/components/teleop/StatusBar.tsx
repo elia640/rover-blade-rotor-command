@@ -6,6 +6,7 @@ import beltBreach from "@/assets/belt-breach.png.asset.json";
 import routeClearing from "@/assets/route-clearing.png.asset.json";
 import { stageFlow, type ClearingTask, type StageState, type TaskKind } from "@/lib/planning";
 import type { AppScreen } from "./ScreenMenu";
+import { PLANNING_MENU_WIDTH } from "./PlanningPanel";
 
 const STAGE_TILE: Record<StageState, string> = {
   done: "border-success bg-success/15 text-foreground",
@@ -40,7 +41,7 @@ export const SAMPLE_SECOND_VEHICLE: StageGroup = {
 function StageList({ group, label, id }: { group: StageGroup; label: string; id?: string }) {
   if (!group.stages.length) return <span className="px-1 text-xs text-foreground/50">No tasks</span>;
   return (
-    <div id={id} role="list" aria-label={label} className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 [scrollbar-width:none]" style={{ direction: "ltr" }}>
+    <div id={id} role="list" aria-label={label} className="flex h-full min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-2 [scrollbar-width:none]" style={{ direction: "ltr" }}>
       {group.stages.map((task, index) => {
         const state = group.flow.stages[index] ?? "upcoming";
         const link = group.flow.links[index];
@@ -74,11 +75,12 @@ export function StatusBar({ screen, tasks, activeTaskId, routesVisible, open, on
   const surface = "bg-header2/70 backdrop-blur-[3px]";
   // Outside Vehicle the opened strip spans the whole screen width and carries the coordinates at its left
   const wide = !vehicle && show && open;
+  const menuWidth = screen === "planning" ? { width: PLANNING_MENU_WIDTH } : undefined; // Planning: the strip content starts at the left menu's edge
   const coords = <><span>Lat: 32.003445, Lon: 34.911947</span><span>Lat: 32.003445, Lon: 34.911998</span></>;
   return (
     <footer className="relative z-30 flex h-6 shrink-0 bg-header2 text-xs">
-      <div className={cn("flex shrink-0 items-center overflow-hidden px-2", wide && "invisible", vehicle ? cn("@container border-r-2 border-transparent", leftColumnClass) : "pr-4")}>
-        <div className={cn("flex whitespace-nowrap tabular-nums", vehicle ? "gap-[3cqw] text-[min(12px,3cqw)]" : "gap-4")}>
+      <div style={menuWidth} className={cn("flex shrink-0 items-center overflow-hidden px-2", wide && "invisible", vehicle ? cn("@container border-r-2 border-transparent", leftColumnClass) : "pr-4")}>
+        <div className={cn("flex whitespace-nowrap tabular-nums", vehicle ? "gap-[3cqw] text-[min(12px,3cqw)]" : "gap-3")}>
           {coords}
         </div>
       </div>
@@ -88,7 +90,7 @@ export function StatusBar({ screen, tasks, activeTaskId, routesVisible, open, on
             className={cn("absolute left-1/2 flex h-6 w-12 -translate-x-1/2 touch-manipulation items-center justify-center text-foreground before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']", open ? cn("bottom-full rounded-t-sm border border-b-0 border-border", surface) : "bottom-0 hover:bg-accent")}>
             <ChevronUp className={cn("size-5", open && "rotate-180")} />
           </button>
-          {wide && <div className="flex shrink-0 items-center gap-4 whitespace-nowrap border-r border-border px-2 tabular-nums">{coords}</div>}
+          {wide && <div style={menuWidth} className="flex shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap border-r border-border px-2 tabular-nums">{coords}</div>}
           {open && (groups.length === 1
             ? <div className="flex min-w-0 flex-1 items-center px-1"><StageList group={own} label="Task stages" id="task-stages" /></div>
             : <div className="flex min-w-0 flex-1 items-stretch overflow-x-auto [scrollbar-width:none]">{groups.map((group, i) => {

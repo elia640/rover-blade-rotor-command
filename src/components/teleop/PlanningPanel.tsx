@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { canCombineTask, TASK_COMBINATION_WARNING } from "@/lib/planning";
 const PlanningMap = lazy(() => import("./PlanningMap"));
 
+/** Shared with the status row, so the vehicles in the opened stage strip start at the menu's right edge. */
+export const PLANNING_MENU_WIDTH = "min(400px, 75vw / var(--ui-zoom, 1))";
+
 /** Reference-based operation draft; no operation is submitted or persisted here. */
 export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSaveOperation }: { onBack: () => void; tasks?: ClearingTask[]; onTasksChange?: (tasks: ClearingTask[]) => void; onSaveOperation?: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -68,7 +71,7 @@ export function PlanningPanel({ onBack, tasks: sharedTasks, onTasksChange, onSav
     setArea(closed); setPhase(true); setMessage("AO polygon saved for this session.");
   };
   return <section aria-label="Planning screen" className="flex min-h-0 flex-1 bg-map-grid">
-    <div className="relative flex min-h-0 shrink-0" style={{ width: collapsed ? 0 : "min(400px, 75vw / var(--ui-zoom, 1))" }}>
+    <div className="relative flex min-h-0 shrink-0" style={{ width: collapsed ? 0 : PLANNING_MENU_WIDTH }}>
       <aside aria-label="Planning menu" className={`w-full overflow-y-auto bg-panel ${collapsed ? "hidden" : ""}`}>
         {routeTask ? <PlanningRouteTask construction={construction} onConstruction={(settings) => { setConstruction(settings); setRoute((s) => fitConstructionRoute(s, settings)); }} onResize={(meters) => setRoute((s) => resizeConstructionRoute(s, meters))} breach={breach} onBreach={setBreach} kind={kind} auto={auto} onAuto={setAuto} route={route} name={routeName} height={bladeHeight} direction={direction} onName={setRouteName} onHeight={(value) => setBladeHeight(clampBladeHeight(value))} onDirection={setDirection} onDraw={() => { setRoute((s) => (kind === "breach" || kind === "construction") ? { ...EMPTY_AREA, drawing: true } : ({ ...s, drawing: true, complete: false })); setMessage((kind === "breach" || kind === "construction") ? "Tap two distinct belt endpoints. The work area appears after the second point." : "Tap the orthophoto to add way points. Double-tap the last point to save the route."); }} onClear={() => { setRoute(EMPTY_AREA); setMessage(""); }} onSave={saveTask} onBack={() => { setRouteTask(false); setRoute((s) => ({ ...s, drawing: false })); setMessage(""); }} /> : phase ? <PlanningPhase onSave={onSaveOperation ?? onBack} name={name} onBack={() => setPhase(false)} onRouteClearing={() => startTask("clearing")} onNavigation={() => startTask("navigation")} onBreach={() => startTask("breach")} onConstruction={() => startTask("construction")} tasks={tasks} onEditTask={editTask} /> : <>
         <header className="flex h-[68px] items-center gap-3 bg-header1 px-3">
