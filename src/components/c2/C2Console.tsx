@@ -82,7 +82,7 @@ export function C2Console({ popView = null }: { popView?: { az: number; fov: num
 
   return (
     <TooltipProvider delayDuration={600}>
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-panel">
+      <div className="relative isolate min-h-0 flex-1 overflow-hidden bg-panel">
         {/* Orthophoto map */}
         <div className="absolute inset-x-0 bottom-6 top-0 isolate z-0">
           <ClientOnly fallback={<div className="absolute inset-0 bg-panel" />}>
