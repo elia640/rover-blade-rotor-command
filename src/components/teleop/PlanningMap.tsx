@@ -48,8 +48,8 @@ export default function PlanningMap(props: { construction: ConstructionSettings;
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     const pts = props.area.points.map((p) => [p.lat, p.lng] as [number, number]);
-    const style = { color: "var(--destructive)", weight: 3, interactive: false };
-    if (props.area.complete) L.polygon(pts, { ...style, fillOpacity: 0.15 }).bindTooltip(props.name, { permanent: true, direction: "top" }).addTo(group);
+    const style = { color: "var(--foreground)", weight: 3, dashArray: "8 6", interactive: false };
+    if (props.area.complete) L.polygon(pts, { ...style, fill: false }).bindTooltip(props.name, { permanent: true, direction: "top" }).addTo(group);
     else if (pts.length > 1) L.polyline(pts, style).addTo(group);
     props.area.points.forEach((point, i) => {
       const last = i === props.area.points.length - 1;
