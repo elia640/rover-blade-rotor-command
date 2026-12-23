@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronLeft, Home, Plus, Save } from "lucide-react";
 import type { AreaDraft, ConstructionSettings, BreachSettings, MaterialDirection, TaskKind } from "@/lib/planning";
-import { BREACH_HEIGHTS, BLADE_HEIGHTS, bladeHeightLabel, MATERIAL_DIRECTIONS, MATERIAL_DIRECTION_LABELS, CONSTRUCTION_DEPTH_LIMITS, setConstructionDepth, setBreachDistance, constructionLength } from "@/lib/planning";
+import { BREACH_HEIGHTS, MATERIAL_DIRECTIONS, MATERIAL_DIRECTION_LABELS, CONSTRUCTION_DEPTH_LIMITS, setConstructionDepth, setBreachDistance, constructionLength } from "@/lib/planning";
 import { PlanningValueControl } from "./PlanningValueControl";
 import { MaterialDirectionIcon } from "./clearingIcons";
 import { AUTO_LIMITS, GEARS, OBSTACLE_POLICIES, setAutoValue, type AutoSettings } from "./autoDrive";
@@ -55,7 +55,7 @@ export function PlanningRouteTask(props: Props) {
         <fieldset><legend className="mb-2 text-sm">Breach direction (relative to points 1 → 2)</legend><div className="grid grid-cols-2">{(["Left", "Right"] as const).map((direction) => <button key={direction} type="button" aria-label={`Breach direction ${direction}`} aria-pressed={props.breach?.direction === direction} onClick={() => props.breach && props.onBreach?.({ ...props.breach, direction })} className={`h-12 border border-input text-sm ${props.breach?.direction === direction ? "bg-info" : "bg-panel"}`}>{direction}</button>)}</div></fieldset>
         {(["before", "after"] as const).map((key) => <PlanningValueControl key={key} label={`Distance ${key} belt`} value={props.breach?.[key] ?? 0} min={0} max={Math.max(200, Math.ceil((props.breach?.[key] ?? 0) / 100) * 100)} unit="m" onChange={(value) => props.breach && props.onBreach?.({ ...props.breach, [key]: setBreachDistance(value) })} />)}
       </div> : <div className="space-y-5 p-4">
-        <fieldset><legend className="mb-3 text-sm">Blade height</legend><div className="grid grid-cols-4">{BLADE_HEIGHTS.map((height) => <button key={height} type="button" aria-label={`Blade height ${bladeHeightLabel(height)}`} aria-pressed={props.height === height} onClick={() => props.onHeight(height)} className={`h-12 border border-input text-sm font-bold ${props.height === height ? "bg-info text-foreground" : "bg-panel"}`}>{bladeHeightLabel(height)}</button>)}</div></fieldset>
+        <PlanningValueControl buttonsOnly label="Blade height" value={props.height} min={-40} max={-10} step={10} unit="cm" onChange={props.onHeight} />
         <fieldset><legend className="mb-3 text-sm">Material clearing direction</legend><div className="grid grid-cols-2">{MATERIAL_DIRECTIONS.map((direction) => <button key={direction} type="button" aria-label={`Material clearing ${MATERIAL_DIRECTION_LABELS[direction]}`} aria-pressed={props.direction === direction} onClick={() => props.onDirection(direction)} className={`flex h-12 items-center justify-center gap-2 border border-input text-sm ${props.direction === direction ? "bg-info text-foreground" : "bg-panel"}`}><MaterialDirectionIcon direction={direction} className="size-5" />{MATERIAL_DIRECTION_LABELS[direction]}</button>)}</div></fieldset>
       </div>)}
     </div>)}

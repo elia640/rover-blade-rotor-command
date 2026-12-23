@@ -10,8 +10,8 @@ import type { ClearingTask, TaskKind } from "@/lib/planning";
 const TASK_TABS: { kind: TaskKind; label: string; icon?: string }[] = [
   { kind: "navigation", label: "Navigation" },
   { kind: "clearing", label: "Route clearing", icon: routeClearing.url },
-  { kind: "breach", label: "Belt breach", icon: beltBreach.url },
   { kind: "construction", label: "Belt construction", icon: beltConstruction.url },
+  { kind: "breach", label: "Belt breach", icon: beltBreach.url },
 ];
 
 export function PlanningPhase({ name, onBack, onRouteClearing, tasks = [], onEditTask, onNavigation, onBreach, onConstruction, onSave }: { name: string; onBack: () => void; onSave?: () => void; onRouteClearing?: () => void; onNavigation?: () => void; onBreach?: () => void; onConstruction?: () => void; tasks?: ClearingTask[]; onEditTask?: (task: ClearingTask) => void }) {

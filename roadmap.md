@@ -87,3 +87,6 @@
 - [x] Move the task stages into the bottom status row under the video (expandable upward, stage and arrow states), Lat/Lon under the map; unknown and navigation segments green. Checked at 2160×1440 and 1080×720.
 - [x] Show the bottom status row on every screen with an openable stage strip; Planning previews two vehicles (second is sample data), each collapsible. Checked at 2160×1440 and 1080×720.
 - [x] Strip rises with the coordinates on Vehicle, vehicle name + toggle for a single vehicle too, C2 cursor band removed, Simulation "Sample tasks" (None/1/2). Checked at 2160×1440.
+
+- [x] Replace Planning clearing height buttons with numeric minus/plus (-40..-10, step 10). Verified at 2160×1440, 1280×1800 and 1080×720; tests cover each step and limits.
+- [x] Swap Construction/Breach TASK tabs; correct editors verified at all three check sizes.
